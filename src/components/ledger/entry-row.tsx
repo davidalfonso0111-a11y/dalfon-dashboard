@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { deleteLedgerEntry, updateLedgerEntry } from "@/app/(app)/boekhouding/actions";
 import { IconPencil, IconTrash } from "@/components/icons";
 import { cx } from "@/components/ui";
-import { CATEGORY_LABEL, centsToSignedInput, formatSignedEuro, type LedgerEntry } from "@/lib/ledger/logic";
+import { CATEGORY_LABEL, SOURCE_LABEL, centsToSignedInput, formatSignedEuro, type LedgerEntry } from "@/lib/ledger/logic";
 import { LedgerFields } from "./ledger-fields";
 
 export function EntryRow({ entry }: { entry: LedgerEntry }) {
@@ -40,6 +40,7 @@ export function EntryRow({ entry }: { entry: LedgerEntry }) {
             month={entry.entry_month.slice(0, 7)}
             amount={centsToSignedInput(entry.amount_cents)}
             category={entry.category}
+            source={entry.source}
             description={entry.description}
           />
           <div className="flex gap-2">
@@ -73,7 +74,9 @@ export function EntryRow({ entry }: { entry: LedgerEntry }) {
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <p className="break-words text-[15px]">{entry.description}</p>
-          <p className="text-xs text-faint">{CATEGORY_LABEL[entry.category]}</p>
+          <p className="text-xs text-faint">
+            {SOURCE_LABEL[entry.source]} · {CATEGORY_LABEL[entry.category]}
+          </p>
         </div>
         <p
           className={cx(

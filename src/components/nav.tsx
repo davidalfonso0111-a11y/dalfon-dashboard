@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   IconBulb,
   IconCalendar,
+  IconCoins,
   IconFlow,
   IconInbox,
   IconKey,
@@ -25,6 +26,7 @@ export const NAV_ITEMS = [
   { href: "/postvak", label: "AI-postvak", Icon: IconInbox },
   { href: "/betalingen", label: "Betalingen", Icon: IconWallet },
   { href: "/trading", label: "Trading", Icon: IconCalendar },
+  { href: "/financien", label: "Financiën", Icon: IconCoins },
   { href: "/boekhouding", label: "Boekhouding", Icon: IconLedger },
   { href: "/projecten", label: "Projecten", Icon: IconProjects },
   { href: "/n8n", label: "n8n", Icon: IconFlow },

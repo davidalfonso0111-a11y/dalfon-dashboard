@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CATEGORIES } from "./logic";
+import { CATEGORIES, SOURCES } from "./logic";
 
 const MAX_CENTS = 100_000_000; // € 1.000.000
 
@@ -37,6 +37,7 @@ export const ledgerFields = z.object({
   month,
   amount,
   category: z.enum(CATEGORIES, { message: "Kies een categorie." }),
+  source: z.enum(SOURCES, { message: "Kies een bron." }),
   description: z.string().trim().min(1, "Geef een omschrijving, bv. Topstep 100k.").max(120, "Maximaal 120 tekens."),
 });
 

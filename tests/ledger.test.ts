@@ -20,6 +20,7 @@ const e = (month: string, cents: number, category: Category, description: string
   entry_month: `${month}-01`,
   amount_cents: cents,
   category,
+  source: "trading",
   description,
   created_at: `2026-11-15T10:00:${String(n).padStart(2, "0")}Z`,
 });
@@ -93,13 +94,14 @@ describe("boekhouding: bedragen", () => {
   });
 
   it("valideert een volledige regel", () => {
-    const ok = ledgerFields.parse({ month: "2026-09", amount: "-138,15", category: "account", description: " Topstep 100k " });
-    expect(ok).toEqual({ month: "2026-09-01", amount: -13815, category: "account", description: "Topstep 100k" });
+    const ok = ledgerFields.parse({ month: "2026-09", amount: "-138,15", category: "account", source: "clipping", description: " Topstep 100k " });
+    expect(ok).toEqual({ month: "2026-09-01", amount: -13815, category: "account", source: "clipping", description: "Topstep 100k" });
     const bad = (x: object) =>
-      ledgerFields.safeParse({ month: "2026-09", amount: "-1", category: "account", description: "x", ...x }).success;
+      ledgerFields.safeParse({ month: "2026-09", amount: "-1", category: "account", source: "trading", description: "x", ...x }).success;
     expect(bad({ month: "2026-13" })).toBe(false);
     expect(bad({ month: "2026-09-01" })).toBe(false);
     expect(bad({ category: "loon" })).toBe(false);
+    expect(bad({ source: "loterij" })).toBe(false);
     expect(bad({ description: "  " })).toBe(false);
     expect(bad({ amount: "" })).toBe(false);
   });

@@ -11,12 +11,25 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   other: "Overig",
 };
 
+/** Bron: waar het geld vandaan komt (of waarvoor het uitgegeven werd). */
+export const SOURCES = ["trading", "ai", "clipping", "projects", "other"] as const;
+export type Source = (typeof SOURCES)[number];
+
+export const SOURCE_LABEL: Record<Source, string> = {
+  trading: "Trading",
+  ai: "AI",
+  clipping: "Clipping",
+  projects: "Projecten",
+  other: "Andere",
+};
+
 /** Negatief = uitgave, positief = inkomst. */
 export type LedgerEntry = {
   id: string;
   entry_month: string; // YYYY-MM-01
   amount_cents: number;
   category: Category;
+  source: Source;
   description: string;
   created_at: string;
 };

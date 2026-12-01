@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { LoadResult } from "@/lib/result";
 import type { LedgerEntry } from "./logic";
 
-const COLUMNS = "id, entry_month, amount_cents, category, description, created_at";
+const COLUMNS = "id, entry_month, amount_cents, category, source, description, created_at";
 
 /** Alle boekhoudregels van jou. Faalt zichtbaar, nooit stil. */
 export async function loadLedger(): Promise<LoadResult<LedgerEntry[]>> {
