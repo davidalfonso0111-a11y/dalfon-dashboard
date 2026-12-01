@@ -4,7 +4,7 @@ import { useState } from "react";
 import { cx } from "@/components/ui";
 import { fieldClass } from "@/components/trading/trade-form";
 import { SignToggle } from "@/components/trading/sign-toggle";
-import { CATEGORIES, CATEGORY_LABEL, type Category } from "@/lib/ledger/logic";
+import { CATEGORIES, CATEGORY_LABEL, SOURCES, SOURCE_LABEL, type Category, type Source } from "@/lib/ledger/logic";
 
 /** Velden van één boekhoudregel. Negatief bedrag = uitgave, positief = inkomst (knop ± voor gsm). */
 export function LedgerFields({
@@ -12,12 +12,14 @@ export function LedgerFields({
   month,
   amount = "",
   category = "account",
+  source = "trading",
   description = "",
 }: {
   idPrefix: string;
   month: string;
   amount?: string;
   category?: Category;
+  source?: Source;
   description?: string;
 }) {
   const [value, setValue] = useState(amount);
@@ -73,6 +75,18 @@ export function LedgerFields({
         </select>
       </div>
       <div>
+        <label htmlFor={`${idPrefix}-source`} className="mb-1 block text-xs text-muted">
+          Bron
+        </label>
+        <select id={`${idPrefix}-source`} name="source" defaultValue={source} className={field}>
+          {SOURCES.map((s) => (
+            <option key={s} value={s}>
+              {SOURCE_LABEL[s]}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="sm:col-span-2">
         <label htmlFor={`${idPrefix}-description`} className="mb-1 block text-xs text-muted">
           Omschrijving
         </label>

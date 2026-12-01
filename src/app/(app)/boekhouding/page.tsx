@@ -30,7 +30,7 @@ export default async function LedgerPage() {
   if (!result.ok) {
     return (
       <>
-        <PageHeader title="Boekhouding">Je trading-inkomsten en -uitgaven per maand.</PageHeader>
+        <PageHeader title="Boekhouding">Je inkomsten en uitgaven per maand (trading, AI, clipping, projecten).</PageHeader>
         <LoadError what="Je boekhouding" />
       </>
     );
@@ -46,7 +46,7 @@ export default async function LedgerPage() {
   return (
     <>
       <PageHeader title="Boekhouding">
-        Je trading-inkomsten en -uitgaven per maand. Een bedrag met een min is een uitgave, zonder min een inkomst.
+        Je inkomsten en uitgaven per maand (trading, AI, clipping, projecten). Een bedrag met een min is een uitgave, zonder min een inkomst.
       </PageHeader>
 
       <section aria-labelledby="totaal-titel" className="mb-8">

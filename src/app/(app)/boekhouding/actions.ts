@@ -15,6 +15,7 @@ function parse(formData: FormData) {
     month: formData.get("month") ?? "",
     amount: formData.get("amount") ?? "",
     category: formData.get("category") ?? "",
+    source: formData.get("source") ?? "trading",
     description: formData.get("description") ?? "",
   });
 }
@@ -24,6 +25,7 @@ function row(data: ReturnType<typeof parse> & { success: true }) {
     entry_month: data.data.month,
     amount_cents: data.data.amount,
     category: data.data.category,
+    source: data.data.source,
     description: data.data.description,
   };
 }
@@ -37,6 +39,7 @@ export async function createLedgerEntry(formData: FormData): Promise<ActionResul
   const { error } = await supabase.from("ledger_entries").insert({ user_id: user.id, ...row(parsed) });
   if (error) return { ok: false, error: SAVE_FAILED };
   revalidatePath("/boekhouding");
+  revalidatePath("/financien");
   return { ok: true };
 }
 
@@ -56,6 +59,7 @@ export async function updateLedgerEntry(formData: FormData): Promise<ActionResul
     .select("id");
   if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
   revalidatePath("/boekhouding");
+  revalidatePath("/financien");
   return { ok: true };
 }
 
@@ -68,5 +72,6 @@ export async function deleteLedgerEntry(id: string): Promise<ActionResult> {
   const { error } = await supabase.from("ledger_entries").delete().eq("id", parsed.data).eq("user_id", user.id);
   if (error) return { ok: false, error: "Verwijderen mislukt. Probeer het opnieuw." };
   revalidatePath("/boekhouding");
+  revalidatePath("/financien");
   return { ok: true };
 }

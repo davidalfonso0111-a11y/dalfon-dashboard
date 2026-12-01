@@ -155,11 +155,12 @@ describe("uitgaande netwerkcalls", () => {
   const FOREX_FILE = "lib/forex/client.ts";
   const EXPORT_FILE = "components/trading/export-panel.tsx";
   const MAIL_FILE = "lib/mail/send.ts";
+  const BTC_FILE = "lib/finance/btc-price.ts";
   const USAGE_FILES = ["lib/usage/tavily.ts", "lib/usage/openai.ts"];
 
   it("alleen de online-check, de GitHub-, n8n-, kalender-lezer en de mailverzender mogen naar buiten bellen", () => {
     for (const f of files) {
-      if ([CHECK_FILE, GITHUB_FILE, N8N_FILE, FOREX_FILE, EXPORT_FILE, MAIL_FILE, ...USAGE_FILES].includes(rel(f))) continue;
+      if ([CHECK_FILE, GITHUB_FILE, N8N_FILE, FOREX_FILE, EXPORT_FILE, MAIL_FILE, BTC_FILE, ...USAGE_FILES].includes(rel(f))) continue;
       expect(read(f), rel(f)).not.toMatch(/\bfetch\(|XMLHttpRequest|axios|undici/);
     }
   });
@@ -220,6 +221,20 @@ describe("uitgaande netwerkcalls", () => {
       /FEED_URL = "https:\/\/nfs\.faireconomy\.media\/ff_calendar_thisweek\.json"/,
     );
     // Geen sleutels of cookies meesturen.
+    expect(src).not.toMatch(/authorization|cookie|api[-_]?key|bearer/i);
+  });
+
+  it("de BTC-koerslezer doet alleen GET naar één vast CoinGecko-adres, zonder sleutels, body of redirects", () => {
+    const src = read(join(SRC, BTC_FILE));
+    expect(src.match(/\bfetch\(/g)?.length).toBe(1);
+    expect(src).toMatch(/fetch\(BTC_PRICE_URL/);
+    expect(src).toMatch(/method: "GET"/);
+    expect(src).toMatch(/redirect: "manual"/);
+    expect(src).not.toMatch(/\bbody:/);
+    expect(src).not.toMatch(/"(POST|PUT|PATCH|DELETE)"/i);
+    expect(read(join(SRC, "lib/finance/rules.ts"))).toMatch(
+      /BTC_PRICE_URL = "https:\/\/api\.coingecko\.com\/api\/v3\/simple\/price\?ids=bitcoin&vs_currencies=eur"/,
+    );
     expect(src).not.toMatch(/authorization|cookie|api[-_]?key|bearer/i);
   });
 

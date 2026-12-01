@@ -146,6 +146,14 @@ export const IconWallet = (p: IconProps) => (
   </Base>
 );
 
+export const IconCoins = (p: IconProps) => (
+  <Base {...p}>
+    <ellipse cx="9" cy="7" rx="5.5" ry="2.5" />
+    <path d="M3.5 7v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5V7" />
+    <path d="M9.5 16.4c.9 1 2.8 1.6 5 1.6 3 0 5.5-1.1 5.5-2.5v-4c0-1.2-1.8-2.2-4.3-2.4" />
+  </Base>
+);
+
 export const IconBulb = (p: IconProps) => (
   <Base {...p}>
     <path d="M9.5 18h5M10.5 21h3" />
