@@ -1,0 +1,252 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireAdmin, requireFeature } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import type { ActionResult } from "@/lib/result";
+import { reorderIds } from "@/lib/projects/logic";
+import {
+  addLinkSchema,
+  createProjectSchema,
+  id as idSchema,
+  moveProjectSchema,
+  renameProjectSchema,
+  setRepoSchema,
+  updateLinkSchema,
+} from "@/lib/projects/schema";
+
+/**
+ * Beheer van je eigen projecten en onderdelen. Alleen jouw database:
+ * deze acties raken nooit GitHub, Vercel, Railway of n8n.
+ * Elke actie: gebruiker opnieuw controleren → invoer valideren → alleen eigen rijen.
+ */
+
+const SAVE_FAILED = "Opslaan mislukt. Probeer het opnieuw.";
+const DELETE_FAILED = "Verwijderen mislukt. Probeer het opnieuw.";
+
+function refresh() {
+  revalidatePath("/");
+  revalidatePath("/projecten");
+}
+
+function firstIssue(error: { issues: Array<{ message: string }> }): string {
+  return error.issues[0]?.message ?? SAVE_FAILED;
+}
+
+export async function createProject(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const user = await requireFeature("projects");
+  const parsed = createProjectSchema.safeParse({ name: formData.get("name") ?? "" });
+  if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
+
+  const supabase = await createClient();
+  const { data: last, error: lastError } = await supabase
+    .from("projects")
+    .select("sort_order")
+    .eq("user_id", user.id)
+    .order("sort_order", { ascending: false })
+    .limit(1);
+  if (lastError) return { ok: false, error: SAVE_FAILED };
+
+  const { error } = await supabase.from("projects").insert({
+    user_id: user.id,
+    name: parsed.data.name,
+    sort_order: (last?.[0]?.sort_order ?? -1) + 1,
+  });
+  if (error) return { ok: false, error: SAVE_FAILED };
+
+  refresh();
+  return { ok: true };
+}
+
+export async function renameProject(id: string, name: string): Promise<ActionResult> {
+  const user = await requireFeature("projects");
+  const parsed = renameProjectSchema.safeParse({ id, name });
+  if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("projects")
+    .update({ name: parsed.data.name })
+    .eq("id", parsed.data.id)
+    .eq("user_id", user.id)
+    .select("id");
+  if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
+
+  refresh();
+  return { ok: true };
+}
+
+export async function moveProject(
+  id: string,
+  direction: "up" | "down",
+): Promise<ActionResult> {
+  const user = await requireFeature("projects");
+  const parsed = moveProjectSchema.safeParse({ id, direction });
+  if (!parsed.success) return { ok: false, error: SAVE_FAILED };
+
+  const supabase = await createClient();
+  const { data: rows, error } = await supabase
+    .from("projects")
+    .select("id, sort_order")
+    .eq("user_id", user.id)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error || !rows) return { ok: false, error: SAVE_FAILED };
+
+  const before = rows.map((r) => r.id as string);
+  const after = reorderIds(before, parsed.data.id, parsed.data.direction);
+
+  // Alleen de rijen wijzigen waarvan de positie echt verandert.
+  const changes = after
+    .map((rowId, index) => ({ rowId, index }))
+    .filter(({ rowId, index }) => {
+      const current = rows.find((r) => r.id === rowId);
+      return current?.sort_order !== index;
+    });
+
+  const results = await Promise.all(
+    changes.map(({ rowId, index }) =>
+      supabase
+        .from("projects")
+        .update({ sort_order: index })
+        .eq("id", rowId)
+        .eq("user_id", user.id),
+    ),
+  );
+  if (results.some((r) => r.error)) return { ok: false, error: SAVE_FAILED };
+
+  refresh();
+  return { ok: true };
+}
+
+export async function deleteProject(id: string): Promise<ActionResult> {
+  const user = await requireFeature("projects");
+  const parsed = idSchema.safeParse(id);
+  if (!parsed.success) return { ok: false, error: DELETE_FAILED };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("projects")
+    .delete()
+    .eq("id", parsed.data)
+    .eq("user_id", user.id)
+    .select("id");
+  if (error || !data?.length) return { ok: false, error: DELETE_FAILED };
+
+  refresh();
+  return { ok: true };
+}
+
+export async function addLink(
+  projectId: string,
+  label: string,
+  url: string,
+  kind: string,
+): Promise<ActionResult> {
+  const user = await requireFeature("projects");
+  const parsed = addLinkSchema.safeParse({ projectId, label, url, kind });
+  if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
+
+  const supabase = await createClient();
+  const { data: project } = await supabase
+    .from("projects")
+    .select("id")
+    .eq("id", parsed.data.projectId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (!project) return { ok: false, error: SAVE_FAILED };
+
+  const { data: last, error: lastError } = await supabase
+    .from("project_links")
+    .select("sort_order")
+    .eq("project_id", parsed.data.projectId)
+    .eq("user_id", user.id)
+    .order("sort_order", { ascending: false })
+    .limit(1);
+  if (lastError) return { ok: false, error: SAVE_FAILED };
+
+  const { error } = await supabase.from("project_links").insert({
+    user_id: user.id,
+    project_id: parsed.data.projectId,
+    label: parsed.data.label,
+    url: parsed.data.url,
+    kind: parsed.data.kind,
+    sort_order: (last?.[0]?.sort_order ?? -1) + 1,
+  });
+  if (error) return { ok: false, error: SAVE_FAILED };
+
+  refresh();
+  return { ok: true };
+}
+
+export async function updateLink(
+  id: string,
+  label: string,
+  url: string,
+  kind: string,
+): Promise<ActionResult> {
+  const user = await requireFeature("projects");
+  const parsed = updateLinkSchema.safeParse({ id, label, url, kind });
+  if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("project_links")
+    .update({
+      label: parsed.data.label,
+      url: parsed.data.url,
+      kind: parsed.data.kind,
+      // Een nieuw adres betekent: oud controleresultaat is niet meer geldig.
+      last_state: null,
+      last_status: null,
+      last_checked_at: null,
+      last_ok_at: null,
+    })
+    .eq("id", parsed.data.id)
+    .eq("user_id", user.id)
+    .select("id");
+  if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
+
+  refresh();
+  return { ok: true };
+}
+
+export async function deleteLink(id: string): Promise<ActionResult> {
+  const user = await requireFeature("projects");
+  const parsed = idSchema.safeParse(id);
+  if (!parsed.success) return { ok: false, error: DELETE_FAILED };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("project_links")
+    .delete()
+    .eq("id", parsed.data)
+    .eq("user_id", user.id)
+    .select("id");
+  if (error || !data?.length) return { ok: false, error: DELETE_FAILED };
+
+  refresh();
+  return { ok: true };
+}
+
+export async function setProjectRepo(id: string, repo: string): Promise<ActionResult> {
+  // GitHub-koppeling gebruikt het token van de beheerder: alleen voor hem.
+  const user = await requireAdmin();
+  const parsed = setRepoSchema.safeParse({ id, repo });
+  if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("projects")
+    .update({ github_repo: parsed.data.repo })
+    .eq("id", parsed.data.id)
+    .eq("user_id", user.id)
+    .select("id");
+  if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
+
+  refresh();
+  return { ok: true };
+}

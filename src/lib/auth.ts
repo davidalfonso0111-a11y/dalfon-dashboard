@@ -1,0 +1,71 @@
+import "server-only";
+import { cache } from "react";
+import { notFound, redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { allowedUserId } from "@/lib/env";
+import { FEATURES, canUse, isAllowedUser, parseFeatures, type Feature } from "@/lib/auth-rules";
+
+export type AuthorizedUser = {
+  id: string;
+  email: string | null;
+  /** De superadmin (ALLOWED_USER_ID): alle functies plus postvak, n8n, GitHub en gebruikersbeheer. */
+  isAdmin: boolean;
+  features: Feature[];
+};
+
+type Resolved =
+  | { state: "anon" }
+  | { state: "denied" }
+  | { state: "ok"; user: AuthorizedUser };
+
+/**
+ * Data Access Layer: de enige plek die bepaalt of iemand toegang heeft en waartoe.
+ * getUser() controleert de sessie bij de Supabase Auth-server zelf (niet alleen de cookie),
+ * dus een ingetrokken of verwijderd account werkt meteen niet meer.
+ * Toegang = de superadmin, of een rij in user_access (die je alleen kunt LEZEN als die van jou is).
+ */
+const resolve = cache(async (): Promise<Resolved> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) return { state: "anon" };
+
+  const base = { id: data.user.id, email: data.user.email ?? null };
+  if (isAllowedUser(data.user.id, allowedUserId())) {
+    return { state: "ok", user: { ...base, isAdmin: true, features: [...FEATURES] } };
+  }
+
+  const access = await supabase
+    .from("user_access")
+    .select("features")
+    .eq("user_id", data.user.id)
+    .maybeSingle();
+  if (access.error || !access.data) return { state: "denied" };
+  return { state: "ok", user: { ...base, isAdmin: false, features: parseFeatures(access.data.features) } };
+});
+
+export const getAuthorizedUser = cache(async (): Promise<AuthorizedUser | null> => {
+  const resolved = await resolve();
+  return resolved.state === "ok" ? resolved.user : null;
+});
+
+/** Gebruik in elke pagina, actie en datafunctie. Stuurt door als het niet klopt. */
+export async function requireUser(): Promise<AuthorizedUser> {
+  const resolved = await resolve();
+  if (resolved.state === "anon") redirect("/login");
+  if (resolved.state === "denied") redirect("/geen-toegang");
+  return resolved.user;
+}
+
+/** Zoals requireUser, maar ook de functie moet voor deze gebruiker aan staan. */
+export async function requireFeature(feature: Feature): Promise<AuthorizedUser> {
+  const user = await requireUser();
+  if (!canUse(user, feature)) redirect("/");
+  return user;
+}
+
+/** Alleen de superadmin. Anderen krijgen "niet gevonden", alsof de pagina niet bestaat. */
+export async function requireAdmin(): Promise<AuthorizedUser> {
+  const user = await requireUser();
+  if (!user.isAdmin) notFound();
+  return user;
+}

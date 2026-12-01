@@ -1,0 +1,102 @@
+import Link from "next/link";
+import { requireUser } from "@/lib/auth";
+import { SideNav } from "@/components/nav";
+import { MobileMenu } from "@/components/mobile-menu";
+import { loadInboxCount } from "@/lib/ai-inbox/data";
+import { loadExpiringCount } from "@/lib/credentials/data";
+import { MENU_PATHS, canOpen } from "@/lib/auth-rules";
+import { IconLogout } from "@/components/icons";
+import { Brand } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { readAppearance } from "@/lib/appearance-server";
+import { signOut } from "./actions";
+
+export default async function AppLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const user = await requireUser();
+  const { theme } = await readAppearance();
+  const visible = MENU_PATHS.filter((href) => canOpen(user, href));
+  const [inboxCount, expiringCount] = user.isAdmin
+    ? await Promise.all([loadInboxCount(), loadExpiringCount()])
+    : [0, 0];
+  const badges = { "/postvak": inboxCount, "/tokens": expiringCount };
+
+  return (
+    <div className="min-h-dvh md:grid md:grid-cols-[232px_1fr]">
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-panel px-3 py-5 md:flex">
+        <Link
+          href="/"
+          className="mb-7 block px-3"
+        >
+          <Brand />
+        </Link>
+        <SideNav badges={badges} visible={visible} />
+        <div className="mt-auto border-t border-line px-3 pt-4">
+          {user.email ? (
+            <p className="mb-2 truncate text-xs text-faint" title={user.email}>
+              {user.email}
+            </p>
+          ) : null}
+          <div className="flex items-center justify-between">
+            <form action={signOut}>
+              <button
+                type="submit"
+                className="-mx-1 flex items-center gap-2 rounded-md px-1 py-1 text-sm text-muted hover:text-text"
+              >
+                <IconLogout width={18} height={18} />
+                Uitloggen
+              </button>
+            </form>
+            <div className="flex items-center">
+              <ThemeToggle theme={theme} />
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div className="min-w-0">
+        {/* Bovenbalk op gsm: logo en hamburgerknop */}
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-ink px-4 md:hidden">
+          <Link href="/">
+            <Brand />
+          </Link>
+          <MobileMenu
+            badges={badges}
+            visible={visible}
+            footer={
+              <div className="space-y-3">
+                {user.email ? (
+                  <p className="truncate text-xs text-faint" title={user.email}>
+                    {user.email}
+                  </p>
+                ) : null}
+                <div className="flex items-center justify-between">
+                  <form action={signOut}>
+                    <button
+                      type="submit"
+                      className="flex h-10 items-center gap-2 rounded-lg px-2 text-sm text-muted hover:bg-raised hover:text-text"
+                    >
+                      <IconLogout width={18} height={18} />
+                      Uitloggen
+                    </button>
+                  </form>
+                  <div className="flex items-center">
+                    <ThemeToggle theme={theme} />
+                  </div>
+                </div>
+              </div>
+            }
+          />
+        </header>
+
+        <main className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 md:px-10 md:pt-12">
+          {children}
+        </main>
+      </div>
+
+    </div>
+  );
+}

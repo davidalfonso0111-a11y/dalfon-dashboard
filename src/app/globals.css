@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+/*
+  AB structured — ontwerp
+  Nachtblauwe werkplek, rustig en leesbaar. Eén accentkleur (iris) voor
+  focus en hoofdknoppen. Statuskleuren betekenen altijd hetzelfde:
+  groen = werkt, rood = probleem, amber = let op, grijs = onbekend/niet gekoppeld.
+*/
+
+@theme {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #131826;
+  --color-panel: #1a2133;
+  --color-raised: #222b40;
+  --color-line: #2c3650;
+  --color-line-strong: #3a4664;
+  --color-text: #e9ecf4;
+  --color-muted: #8e97ae;
+  --color-faint: #7b84a0;
+  --color-accent: #a9b4ff;
+  --color-accent-ink: #141a33;
+  --color-accent-hover: #bcc5ff;
+  --color-ok: #5ed3a0;
+  --color-bad: #f07a72;
+  --color-bad-text: #ffb3ad;
+  --color-warn: #e9b866;
+  --color-orange: #f29a4a;
+  --color-unknown: #8e97ae;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  font-feature-settings: "tnum" 1;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+/* Zichtbare toetsenbordfocus overal */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/*
+ * Datum- en maandvelden: Safari op iPhone geeft ze een vaste minimale breedte,
+ * waardoor de hele pagina breder werd dan het scherm. Zo krimpen ze netjes mee.
+ */
+input[type="date"],
+input[type="month"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+}
+input[type="date"]::-webkit-date-and-time-value,
+input[type="month"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+/* Datumveld: kalendericoon leesbaar op donker */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.75);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Licht thema ---------- */
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-ink: #f3f5fa;
+  --color-panel: #ffffff;
+  --color-raised: #e8ecf5;
+  --color-line: #d3d9e8;
+  --color-line-strong: #b5bfd6;
+  --color-text: #151a2c;
+  --color-muted: #525d78;
+  --color-faint: #66718c;
+  --color-ok: #0f7a54;
+  --color-bad: #c0352b;
+  --color-bad-text: #a8271e;
+  --color-warn: #94600a;
+  --color-orange: #c2620a;
+  --color-unknown: #525d78;
+}
+
+html[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator,
+html[data-theme="light"] input[type="month"]::-webkit-calendar-picker-indicator {
+  filter: none;
+}
+
+/* ---------- Accentkleuren (donker = standaard, licht = donkerder tint) ---------- */
+[data-accent="iris"] {
+  --color-accent: #a9b4ff;
+  --color-accent-ink: #141a33;
+  --color-accent-hover: #bcc5ff;
+}
+html[data-theme="light"][data-accent="iris"],
+html[data-theme="light"] [data-accent="iris"] {
+  --color-accent: #4a55cf;
+  --color-accent-ink: #ffffff;
+  --color-accent-hover: #3b46b8;
+}
+[data-accent="blue"] {
+  --color-accent: #7cc4ff;
+  --color-accent-ink: #0b2236;
+  --color-accent-hover: #98d1ff;
+}
+html[data-theme="light"][data-accent="blue"],
+html[data-theme="light"] [data-accent="blue"] {
+  --color-accent: #1565b3;
+  --color-accent-ink: #ffffff;
+  --color-accent-hover: #0f5399;
+}
+[data-accent="teal"] {
+  --color-accent: #4fd1d9;
+  --color-accent-ink: #082a2d;
+  --color-accent-hover: #6ddde4;
+}
+html[data-theme="light"][data-accent="teal"],
+html[data-theme="light"] [data-accent="teal"] {
+  --color-accent: #0c7480;
+  --color-accent-ink: #ffffff;
+  --color-accent-hover: #095f69;
+}
+[data-accent="orange"] {
+  --color-accent: #ffb066;
+  --color-accent-ink: #33200a;
+  --color-accent-hover: #ffc185;
+}
+html[data-theme="light"][data-accent="orange"],
+html[data-theme="light"] [data-accent="orange"] {
+  --color-accent: #b04f06;
+  --color-accent-ink: #ffffff;
+  --color-accent-hover: #964305;
+}
+[data-accent="pink"] {
+  --color-accent: #ff9ec7;
+  --color-accent-ink: #3a0f22;
+  --color-accent-hover: #ffb4d4;
+}
+html[data-theme="light"][data-accent="pink"],
+html[data-theme="light"] [data-accent="pink"] {
+  --color-accent: #be2468;
+  --color-accent-ink: #ffffff;
+  --color-accent-hover: #a41d58;
+}
+[data-accent="violet"] {
+  --color-accent: #c8a2ff;
+  --color-accent-ink: #25103f;
+  --color-accent-hover: #d6b8ff;
+}
+html[data-theme="light"][data-accent="violet"],
+html[data-theme="light"] [data-accent="violet"] {
+  --color-accent: #7437cc;
+  --color-accent-ink: #ffffff;
+  --color-accent-hover: #622bb0;
+}
+
+/* Licht: invoervelden krijgen een duidelijkere rand, zodat ze ook op de pagina-achtergrond opvallen. */
+html[data-theme="light"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html[data-theme="light"] textarea,
+html[data-theme="light"] select {
+  border-color: var(--color-line-strong);
+}

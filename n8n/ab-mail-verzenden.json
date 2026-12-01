@@ -1,0 +1,83 @@
+{
+  "name": "AB mail verzenden",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ab-mail-verzenden",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "7ab165ea-747d-411c-bcd5-e26b14e60f6e",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "ef7adf3b-1896-4847-b8e6-573a74262022"
+    },
+    {
+      "parameters": {
+        "fromEmail": "VUL_HIER_JE_NIEUWE_MAILADRES_IN",
+        "toEmail": "={{ $json.body.to }}",
+        "subject": "={{ $json.body.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.body.text }}",
+        "options": {}
+      },
+      "id": "16bb8d45-85eb-4c58-8631-0bd9b9859933",
+      "name": "Mail verzenden",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true } }}",
+        "options": {}
+      },
+      "id": "d73ef875-e408-4766-8568-0e72d4485fa4",
+      "name": "Antwoord ok",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Mail verzenden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail verzenden": {
+      "main": [
+        [
+          {
+            "node": "Antwoord ok",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

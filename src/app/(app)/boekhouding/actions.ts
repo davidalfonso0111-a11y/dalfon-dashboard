@@ -1,0 +1,72 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireFeature } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { ledgerFields, ledgerId } from "@/lib/ledger/schema";
+import type { ActionResult } from "@/lib/result";
+
+/** Boekhouding: alleen jouw eigen regels. Gebruiker controleren → invoer valideren → alleen eigen rijen. */
+
+const SAVE_FAILED = "Opslaan mislukt. Probeer het opnieuw.";
+
+function parse(formData: FormData) {
+  return ledgerFields.safeParse({
+    month: formData.get("month") ?? "",
+    amount: formData.get("amount") ?? "",
+    category: formData.get("category") ?? "",
+    description: formData.get("description") ?? "",
+  });
+}
+
+function row(data: ReturnType<typeof parse> & { success: true }) {
+  return {
+    entry_month: data.data.month,
+    amount_cents: data.data.amount,
+    category: data.data.category,
+    description: data.data.description,
+  };
+}
+
+export async function createLedgerEntry(formData: FormData): Promise<ActionResult> {
+  const user = await requireFeature("accounting");
+  const parsed = parse(formData);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? SAVE_FAILED };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("ledger_entries").insert({ user_id: user.id, ...row(parsed) });
+  if (error) return { ok: false, error: SAVE_FAILED };
+  revalidatePath("/boekhouding");
+  return { ok: true };
+}
+
+export async function updateLedgerEntry(formData: FormData): Promise<ActionResult> {
+  const user = await requireFeature("accounting");
+  const id = ledgerId.safeParse(formData.get("id"));
+  const parsed = parse(formData);
+  if (!id.success) return { ok: false, error: "Onbekende regel." };
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? SAVE_FAILED };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("ledger_entries")
+    .update(row(parsed))
+    .eq("id", id.data)
+    .eq("user_id", user.id)
+    .select("id");
+  if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
+  revalidatePath("/boekhouding");
+  return { ok: true };
+}
+
+export async function deleteLedgerEntry(id: string): Promise<ActionResult> {
+  const user = await requireFeature("accounting");
+  const parsed = ledgerId.safeParse(id);
+  if (!parsed.success) return { ok: false, error: "Onbekende regel." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("ledger_entries").delete().eq("id", parsed.data).eq("user_id", user.id);
+  if (error) return { ok: false, error: "Verwijderen mislukt. Probeer het opnieuw." };
+  revalidatePath("/boekhouding");
+  return { ok: true };
+}

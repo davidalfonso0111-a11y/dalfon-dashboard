@@ -1,0 +1,304 @@
+import { describe, expect, it } from "vitest";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+
+/**
+ * Statische veiligheidscontroles op de broncode. Deze tests falen als iemand
+ * (ik, jij of een AI) later per ongeluk een gevaarlijk patroon toevoegt.
+ */
+
+const SRC = join(__dirname, "..", "src");
+
+function walk(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const full = join(dir, name);
+    return statSync(full).isDirectory() ? walk(full) : [full];
+  });
+}
+
+const files = walk(SRC).filter((f) => /\.(ts|tsx)$/.test(f));
+const read = (f: string) => readFileSync(f, "utf8");
+const rel = (f: string) => relative(SRC, f).replaceAll("\\", "/");
+
+describe("geheimen en sleutels", () => {
+  it("de Supabase-sleutel met volledige rechten staat alleen in env.ts en wordt alleen door de bot-lezer gebruikt", () => {
+    for (const f of files) {
+      if (rel(f) === "lib/env.ts") continue;
+      expect(read(f), rel(f)).not.toMatch(/SERVICE_ROLE|service_role|SUPABASE_SECRET|sb_secret_/);
+      if (!["lib/bot/db.ts", "lib/admin/users.ts"].includes(rel(f))) expect(read(f), rel(f)).not.toMatch(/serviceRoleKey/);
+    }
+  });
+
+  it("de bot-sleutel wordt alleen in env.ts en de sleutelcontrole gebruikt", () => {
+    for (const f of files) {
+      if (["lib/env.ts", "lib/bot/auth.ts"].includes(rel(f))) continue;
+      expect(read(f), rel(f)).not.toMatch(/BOT_API_KEY|botApiKey/);
+    }
+  });
+
+  it("de mailsleutel wordt alleen in env.ts en de mailverzender gebruikt", () => {
+    for (const f of files) {
+      if (["lib/env.ts", "lib/mail/send.ts"].includes(rel(f))) continue;
+      expect(read(f), rel(f)).not.toMatch(/MAIL_WEBHOOK_KEY|mailWebhookKey/);
+    }
+  });
+
+  it("de mailverzender doet precies één vaste POST naar je eigen webhook, zonder redirects", () => {
+    const src = read(join(SRC, "lib/mail/send.ts"));
+    expect(src.match(/\bfetch\(/g)?.length).toBe(1);
+    expect(src).toMatch(/method: "POST"/);
+    expect(src).toMatch(/redirect: "manual"/);
+    expect(src).toMatch(/validateCheckUrl\(/);
+    expect(src).not.toMatch(/"(GET|PUT|PATCH|DELETE)"/i);
+  });
+
+  it("alleen de twee publieke Supabase-variabelen mogen naar de browser", () => {
+    const allowed = new Set([
+      "NEXT_PUBLIC_SUPABASE_URL",
+      "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    ]);
+    for (const f of [...files, join(SRC, "..", "next.config.ts")]) {
+      for (const m of read(f).matchAll(/NEXT_PUBLIC_[A-Z0-9_]+/g)) {
+        expect(allowed.has(m[0]), `${rel(f)}: ${m[0]}`).toBe(true);
+      }
+    }
+  });
+
+  it("server-modules met env/auth zijn gemarkeerd als server-only", () => {
+    for (const name of [
+      "lib/env.ts",
+      "lib/auth.ts",
+      "lib/supabase/server.ts",
+      "lib/tasks/data.ts",
+      "lib/projects/data.ts",
+      "lib/payments/data.ts",
+      "lib/trading/data.ts",
+      "lib/ideas/data.ts",
+      "lib/certificates/data.ts",
+      "lib/today-layout/data.ts",
+      "lib/forex/client.ts",
+      "lib/appearance-server.ts",
+      "lib/status/check.ts",
+      "lib/status/record.ts",
+      "lib/github/client.ts",
+      "lib/n8n/client.ts",
+      "lib/bot/auth.ts",
+      "lib/bot/db.ts",
+      "lib/bot/data.ts",
+      "lib/ai-inbox/data.ts",
+      "lib/mail/send.ts",
+      "lib/admin/users.ts",
+      "lib/usage/tavily.ts",
+      "lib/usage/openai.ts",
+      "lib/credentials/data.ts",
+      "lib/ledger/data.ts",
+    ]) {
+      expect(read(join(SRC, name)), name).toMatch(/import "server-only"/);
+    }
+  });
+});
+
+describe("toegang", () => {
+  it("elke pagina achter de login roept requireUser() aan", () => {
+    const pages = files.filter((f) => rel(f).startsWith("app/(app)/") && f.endsWith("page.tsx"));
+    expect(pages.length).toBeGreaterThan(0);
+    for (const p of pages) {
+      expect(read(p), rel(p)).toMatch(/await require(User|Feature|Admin)\(/);
+    }
+  });
+
+  it("elke route achter de login controleert de gebruiker en blijft alleen-lezen", () => {
+    const routes = files.filter((f) => rel(f).startsWith("app/(app)/") && /\/route\.ts$/.test(f));
+    expect(routes.length).toBeGreaterThan(0);
+    for (const f of routes) {
+      const src = read(f);
+      expect(src, rel(f)).toMatch(/await require(User|Feature|Admin)\(/);
+      expect(src, rel(f)).not.toMatch(/export async function (POST|PUT|PATCH|DELETE)\b/);
+    }
+  });
+
+  it("elke server-actie achter de login controleert de gebruiker", () => {
+    const actionFiles = files.filter(
+      (f) => rel(f).startsWith("app/(app)/") && read(f).startsWith('"use server"'),
+    );
+    expect(actionFiles.length).toBeGreaterThan(0);
+    for (const f of actionFiles) {
+      const parts = read(f).split(/export async function /).slice(1);
+      for (const part of parts) {
+        const name = part.slice(0, part.indexOf("("));
+        if (name === "signOut") continue; // uitloggen mag altijd
+        expect(part, `${rel(f)} → ${name}`).toMatch(/await require(User|Feature|Admin)\(/);
+      }
+    }
+  });
+
+  it("elke update/delete in de app filtert ook op user_id", () => {
+    let checked = 0;
+    for (const f of files) {
+      const src = read(f);
+      for (const m of src.matchAll(/\.(update|delete)\(/g)) {
+        // Het gebruikersbeheer werkt bewust op een ander account; daar geldt een eigen test hieronder.
+        if (rel(f) === "lib/admin/users.ts") continue;
+        const statement = src.slice(m.index, src.indexOf(";", m.index));
+        expect(statement, `${rel(f)} @${m.index}`).toContain('.eq("user_id", user.id)');
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+});
+
+describe("uitgaande netwerkcalls", () => {
+  const CHECK_FILE = "lib/status/check.ts";
+  const GITHUB_FILE = "lib/github/client.ts";
+  const N8N_FILE = "lib/n8n/client.ts";
+  const FOREX_FILE = "lib/forex/client.ts";
+  const EXPORT_FILE = "components/trading/export-panel.tsx";
+  const MAIL_FILE = "lib/mail/send.ts";
+  const USAGE_FILES = ["lib/usage/tavily.ts", "lib/usage/openai.ts"];
+
+  it("alleen de online-check, de GitHub-, n8n-, kalender-lezer en de mailverzender mogen naar buiten bellen", () => {
+    for (const f of files) {
+      if ([CHECK_FILE, GITHUB_FILE, N8N_FILE, FOREX_FILE, EXPORT_FILE, MAIL_FILE, ...USAGE_FILES].includes(rel(f))) continue;
+      expect(read(f), rel(f)).not.toMatch(/\bfetch\(|XMLHttpRequest|axios|undici/);
+    }
+  });
+
+  it("de online-check doet alleen GET, zonder body en zonder redirects te volgen", () => {
+    const src = read(join(SRC, CHECK_FILE));
+    expect(src).toMatch(/method: "GET"/);
+    expect(src).toMatch(/redirect: "manual"/);
+    expect(src).not.toMatch(/\bbody:/);
+    expect(src).not.toMatch(/"(POST|PUT|PATCH|DELETE)"/);
+    // Elke URL gaat eerst door de validatie.
+    expect(src).toMatch(/validateCheckUrl\(/);
+    // Geen sleutels of cookies meesturen.
+    expect(src).not.toMatch(/authorization|cookie|api[-_]?key|bearer/i);
+  });
+
+  it("de GitHub-lezer doet alleen GET naar api.github.com, zonder body of redirects", () => {
+    const src = read(join(SRC, GITHUB_FILE));
+    expect(src).toMatch(/method: "GET"/);
+    expect(src).toMatch(/redirect: "manual"/);
+    expect(src).not.toMatch(/\bbody:/);
+    expect(src).not.toMatch(/"(POST|PUT|PATCH|DELETE)"/i);
+    // Eén vaste host, repo-naam eerst gevalideerd.
+    expect(src).toMatch(/https:\/\/api\.github\.com\/repos\//);
+    expect(src).toMatch(/parseRepo\(/);
+    // Alleen het commit-endpoint, geen andere paden.
+    const urls = [...src.matchAll(/https:\/\/api\.github\.com[^`"']*/g)].map((m) => m[0]);
+    expect(urls.length).toBeGreaterThan(0);
+    for (const u of urls) expect(u).toMatch(/\/commits\?per_page=1$/);
+    // Token alleen uit de server-omgeving, nooit uit invoer.
+    expect(src).toMatch(/githubToken\(\)/);
+    // Geen schrijf-endpoints.
+    expect(src).not.toMatch(/\/(git\/|issues|pulls|hooks|dispatches|statuses|contents|releases)/);
+  });
+
+  it("de n8n-lezer doet alleen GET naar het adres uit de omgeving, zonder sleutels", () => {
+    const src = read(join(SRC, N8N_FILE));
+    expect(src).toMatch(/method: "GET"/);
+    expect(src).toMatch(/redirect: "manual"/);
+    expect(src).not.toMatch(/\bbody:/);
+    expect(src).not.toMatch(/"(POST|PUT|PATCH|DELETE)"/i);
+    // Adres uit N8N_STATUS_URL, eerst gevalideerd (https, domeinnaam).
+    expect(src).toMatch(/n8nStatusUrls\(\)/);
+    expect(src).toMatch(/validateCheckUrl\(/);
+    // Geen sleutels, cookies of n8n-API-paden: Personal OS kent geen n8n-sleutel.
+    expect(src).not.toMatch(/authorization|cookie|api[-_]?key|bearer|\/api\/v1/i);
+  });
+
+  it("de kalender-lezer doet alleen GET naar één vast adres, zonder sleutels, body of redirects", () => {
+    const src = read(join(SRC, FOREX_FILE));
+    expect(src).toMatch(/method: "GET"/);
+    expect(src).toMatch(/redirect: "manual"/);
+    expect(src).not.toMatch(/\bbody:/);
+    expect(src).not.toMatch(/"(POST|PUT|PATCH|DELETE)"/i);
+    // Vast adres uit de regels, niet uit invoer.
+    expect(src).toMatch(/fetch\(FEED_URL/);
+    expect(read(join(SRC, "lib/forex/rules.ts"))).toMatch(
+      /FEED_URL = "https:\/\/nfs\.faireconomy\.media\/ff_calendar_thisweek\.json"/,
+    );
+    // Geen sleutels of cookies meesturen.
+    expect(src).not.toMatch(/authorization|cookie|api[-_]?key|bearer/i);
+  });
+
+  it("de exportknop leest alleen je eigen app (/trading/…), met GET en zonder externe adressen", () => {
+    const src = read(join(SRC, EXPORT_FILE));
+    expect(src.match(/\bfetch\(/g)?.length).toBe(1);
+    expect(src).toMatch(/startsWith\("\/trading\/"\)/);
+    expect(src).toMatch(/method: "GET"/);
+    expect(src).not.toMatch(/https?:\/\//);
+    expect(src).not.toMatch(/\bbody:/);
+    expect(src).not.toMatch(/"(POST|PUT|PATCH|DELETE)"/i);
+  });
+
+  it("alleen de GitHub-lezer kent api.github.com; geen Vercel-, Railway- of n8n-API's", () => {
+    for (const f of files) {
+      if (rel(f) !== GITHUB_FILE) {
+        expect(read(f), rel(f)).not.toMatch(/api\.github\.com/i);
+      }
+      expect(read(f), rel(f)).not.toMatch(
+        /api\.vercel\.com|railway\.(app|com)\/graphql|\/api\/v1\/(workflows|executions)|X-N8N-API-KEY/i,
+      );
+    }
+  });
+
+  it("het GitHub-token komt alleen in env.ts en de GitHub-lezer voor", () => {
+    for (const f of files) {
+      if (["lib/env.ts", GITHUB_FILE].includes(rel(f))) continue;
+      expect(read(f), rel(f)).not.toMatch(/GITHUB_TOKEN|githubToken/);
+    }
+  });
+});
+
+describe("bot-adressen (lezen, en alleen toevoegen aan het AI-postvak)", () => {
+  const botFiles = files.filter((f) => rel(f).startsWith("lib/bot/") || rel(f).startsWith("app/api/bot/"));
+
+  it("bevat bestanden om te controleren", () => {
+    expect(botFiles.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it("kan niets wijzigen, verwijderen, uploaden of naar buiten bellen", () => {
+    for (const f of botFiles) {
+      expect(read(f), rel(f)).not.toMatch(
+        /\.(update|delete|upsert|rpc)\(|\.storage\b|\bfetch\(|\.auth\.admin|functions\.invoke/,
+      );
+    }
+  });
+
+  it("de enige schrijfactie is één insert in ai_inbox, in de database-module", () => {
+    const inserts = botFiles.flatMap((f) =>
+      [...read(f).matchAll(/\.insert\(/g)].map((m) => ({ file: rel(f), at: m.index ?? 0 })),
+    );
+    expect(inserts).toHaveLength(1);
+    expect(inserts[0].file).toBe("lib/bot/db.ts");
+    const src = read(join(SRC, "lib/bot/db.ts"));
+    const statement = src.slice(src.lastIndexOf("await client", inserts[0].at), inserts[0].at + 40);
+    expect(statement).toContain('.from("ai_inbox")');
+    // Het gebruikers-ID komt uit de omgeving, nooit uit de aanvraag.
+    expect(src).toMatch(/user_id: userId/);
+  });
+
+  it("het adres kent alleen GET en POST, POST alleen voor het postvak, en controleert eerst de sleutel", () => {
+    const src = read(join(SRC, "app/api/bot/[topic]/route.ts"));
+    expect(src).toMatch(/export async function GET\b/);
+    expect(src).toMatch(/export async function POST\b/);
+    expect(src).not.toMatch(/export async function (PUT|PATCH|DELETE)\b/);
+    const post = src.slice(src.indexOf("export async function POST"));
+    expect(post).toMatch(/topic !== "postvak"/);
+    for (const part of [src.slice(0, src.indexOf("export async function POST")), post]) {
+      expect(part.indexOf("botKeyMatches(")).toBeGreaterThan(-1);
+    }
+    expect(post.indexOf("botKeyMatches(")).toBeLessThan(post.indexOf("addToInbox("));
+    expect(src.indexOf("botKeyMatches(")).toBeLessThan(src.indexOf("answer("));
+  });
+
+  it("de database-lezer geeft de client nooit door en filtert altijd op je eigen gebruiker", () => {
+    const src = read(join(SRC, "lib/bot/db.ts"));
+    expect(src).not.toMatch(/export (const|let|function) (client|supabase|admin)/i);
+    expect(src.match(/createClient\(/g)?.length).toBe(1);
+    expect(src).toMatch(/\.eq\("user_id", userId\)/);
+    expect(src).toMatch(/BOT_TABLES/);
+  });
+});
