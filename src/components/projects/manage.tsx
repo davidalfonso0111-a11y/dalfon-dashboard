@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import {
   deleteLink,
-  deleteProject,
   renameProject,
   setProjectRepo,
   setProjectVercel,
@@ -36,7 +35,6 @@ export function ProjectManage({
   vercelOptions?: { id: string; name: string; taken: boolean }[] | null;
 }) {
   const [error, setError] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
   const [pending, startTransition] = useTransition();
 
   function run(action: () => Promise<{ ok: true } | { ok: false; error: string }>) {
@@ -132,37 +130,6 @@ export function ProjectManage({
         </form>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-1">
-        <div className="ml-auto">
-          {confirming ? (
-            <span className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => run(() => deleteProject(id))}
-                disabled={pending}
-                className="h-9 rounded-md border border-bad/50 px-3 text-[13px] text-bad hover:bg-bad/10"
-              >
-                Ja, project en onderdelen verwijderen
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirming(false)}
-                className="h-9 rounded-md px-3 text-[13px] text-muted hover:text-text"
-              >
-                Nee
-              </button>
-            </span>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirming(true)}
-              className="h-9 rounded-md px-3 text-[13px] text-muted hover:bg-raised hover:text-bad"
-            >
-              Project verwijderen
-            </button>
-          )}
-        </div>
-      </div>
       {error ? (
         <p role="alert" className="text-sm text-bad">
           {error}

@@ -18,6 +18,7 @@ import { GithubCommit, GithubCommitPending } from "./github-commit";
 import { VercelInfo, VercelInfoPending } from "./vercel-info";
 import { LinkManageRow, ProjectManage } from "./manage";
 import { ProjectMoveButtons } from "./move-buttons";
+import { ProjectDeleteButton } from "./delete-button";
 
 export function ProjectCard({
   project,
@@ -84,12 +85,15 @@ export function ProjectCard({
           </h2>
           {project.client ? <p className="text-sm text-muted">voor {project.client}</p> : null}
         </div>
-        <ProjectMoveButtons
-          id={project.id}
-          name={project.name}
-          isFirst={isFirst}
-          isLast={isLast}
-        />
+        <div className="flex shrink-0 items-start">
+          <ProjectMoveButtons
+            id={project.id}
+            name={project.name}
+            isFirst={isFirst}
+            isLast={isLast}
+          />
+          <ProjectDeleteButton id={project.id} name={project.name} />
+        </div>
       </div>
 
       {project.description ? (

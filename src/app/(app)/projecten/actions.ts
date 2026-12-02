@@ -22,7 +22,6 @@ import {
   linkUrl,
 } from "@/lib/projects/schema";
 import { vercelProjectWithDeploys } from "@/lib/vercel/client";
-import { dashboardName } from "@/lib/vercel/rules";
 
 /**
  * Beheer van je eigen projecten en onderdelen. Alleen jouw database:
@@ -285,60 +284,6 @@ export async function setProjectVercel(id: string, vercelId: string): Promise<Ac
   return { ok: true };
 }
 
-/**
- * Nieuw project uit Vercel: naam, GitHub-repo en website-link komen uit Vercel zelf
- * (opnieuw opgehaald op de server, nooit uit het formulier).
- */
-export async function importVercelProject(vercelId: string): Promise<ActionResult> {
-  const user = await requireAdmin();
-  const parsed = vercelProjectId.safeParse(vercelId);
-  if (!parsed.success || !parsed.data) return { ok: false, error: "Kies een Vercel-project." };
-
-  const remote = await vercelProjectWithDeploys(parsed.data);
-  if (remote.state !== "ok") return { ok: false, error: remote.detail };
-  const v = remote.data.project;
-
-  const supabase = await createClient();
-  const { data: last, error: lastError } = await supabase
-    .from("projects")
-    .select("sort_order")
-    .eq("user_id", user.id)
-    .order("sort_order", { ascending: false })
-    .limit(1);
-  if (lastError) return { ok: false, error: SAVE_FAILED };
-
-  const { data: created, error } = await supabase
-    .from("projects")
-    .insert({
-      user_id: user.id,
-      name: dashboardName(v.name),
-      scope: "internal",
-      vercel_project_id: v.id,
-      github_repo: v.repo,
-      sort_order: (last?.[0]?.sort_order ?? -1) + 1,
-    })
-    .select("id")
-    .single();
-  if (error?.code === "23505") return { ok: false, error: "Dit Vercel-project is al geïmporteerd." };
-  if (error || !created) return { ok: false, error: SAVE_FAILED };
-
-  const website = v.productionUrl ? linkUrl.safeParse(v.productionUrl) : null;
-  if (website?.success) {
-    const { error: linkError } = await supabase.from("project_links").insert({
-      user_id: user.id,
-      project_id: created.id,
-      label: "Website",
-      url: website.data,
-      kind: "website",
-      sort_order: 0,
-    });
-    if (linkError) console.error("Website-link bij import mislukt", { code: linkError.code });
-  }
-
-  refresh();
-  return { ok: true };
-}
-
 /** Details van een project: omschrijving, intern/extern, status, klant, budget en deadline. */
 export async function updateProjectDetails(formData: FormData): Promise<ActionResult> {
   const user = await requireFeature("projects");
@@ -392,10 +337,26 @@ export async function setProjectProgress(id: string, progress: number): Promise<
 }
 
 /** Een idee omzetten in een project. Het idee krijgt de status "Uitgewerkt". */
-export async function startProjectFromIdea(ideaId: string, scope: string): Promise<ActionResult> {
+/**
+ * Een project ontstaat altijd uit een idee: naam en omschrijving komen uit het idee.
+ * Optioneel meteen gekoppeld aan een Vercel-project (alleen de beheerder): dan komen
+ * GitHub-repo en website-link uit Vercel zelf, opnieuw opgehaald op de server.
+ */
+export async function startProjectFromIdea(ideaId: string, scope: string, vercelId = ""): Promise<ActionResult> {
   const user = await requireFeature("projects");
   const parsedId = idSchema.safeParse(ideaId);
   if (!parsedId.success) return { ok: false, error: "Onbekend idee." };
+  const parsedVercel = vercelProjectId.safeParse(vercelId);
+  if (!parsedVercel.success) return { ok: false, error: "Kies een Vercel-project uit de lijst." };
+  if (parsedVercel.data && !user.isAdmin) return { ok: false, error: "Vercel koppelen kan alleen de beheerder." };
+
+  let vercel: { id: string; repo: string | null; website: string | null } | null = null;
+  if (parsedVercel.data) {
+    const remote = await vercelProjectWithDeploys(parsedVercel.data);
+    if (remote.state !== "ok") return { ok: false, error: remote.detail };
+    const site = remote.data.project.productionUrl ? linkUrl.safeParse(remote.data.project.productionUrl) : null;
+    vercel = { id: remote.data.project.id, repo: remote.data.project.repo, website: site?.success ? site.data : null };
+  }
 
   const supabase = await createClient();
   const { data: idea, error: ideaError } = await supabase
@@ -416,17 +377,41 @@ export async function startProjectFromIdea(ideaId: string, scope: string): Promi
 
   const name = String(idea.title).trim().slice(0, 60);
   const body = idea.body ? String(idea.body).slice(0, 2000) : null;
-  const { error } = await supabase.from("projects").insert({
-    user_id: user.id,
-    name,
-    description: body,
-    scope: scope === "external" ? "external" : "internal",
-    idea_id: idea.id,
-    sort_order: (last?.[0]?.sort_order ?? -1) + 1,
-  });
-  if (error) {
-    // 23505 = er bestaat al een project voor dit idee.
-    return { ok: false, error: error.code === "23505" ? "Van dit idee bestaat al een project." : SAVE_FAILED };
+  const { data: created, error } = await supabase
+    .from("projects")
+    .insert({
+      user_id: user.id,
+      name,
+      description: body,
+      scope: scope === "external" ? "external" : "internal",
+      idea_id: idea.id,
+      vercel_project_id: vercel?.id ?? null,
+      github_repo: vercel?.repo ?? null,
+      sort_order: (last?.[0]?.sort_order ?? -1) + 1,
+    })
+    .select("id")
+    .single();
+  if (error || !created) {
+    // 23505 = er bestaat al een project voor dit idee, of dit Vercel-project hangt al aan een ander project.
+    if (error?.code === "23505") {
+      return {
+        ok: false,
+        error: vercel ? "Van dit idee bestaat al een project, of dit Vercel-project is al gekoppeld." : "Van dit idee bestaat al een project.",
+      };
+    }
+    return { ok: false, error: SAVE_FAILED };
+  }
+
+  if (vercel?.website) {
+    const { error: linkError } = await supabase.from("project_links").insert({
+      user_id: user.id,
+      project_id: created.id,
+      label: "Website",
+      url: vercel.website,
+      kind: "website",
+      sort_order: 0,
+    });
+    if (linkError) console.error("Website-link bij nieuw project mislukt", { code: linkError.code });
   }
 
   await supabase
