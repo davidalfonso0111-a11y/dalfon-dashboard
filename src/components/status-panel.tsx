@@ -12,7 +12,7 @@ const dot: Record<"ok" | "bad" | "unknown" | "pending", string> = {
 };
 
 const headlineClass =
-  "text-[34px] font-semibold leading-[1.1] tracking-[-0.015em] [font-stretch:85%] md:text-[44px]";
+  "text-[22px] font-semibold leading-[1.15] tracking-[-0.015em] [font-stretch:85%] sm:text-[34px] md:text-[44px]";
 
 /** Laatste controletijdstip van alle checks, of null als er geen is. */
 function latestCheck(checks: StatusCheck[]): string | null {

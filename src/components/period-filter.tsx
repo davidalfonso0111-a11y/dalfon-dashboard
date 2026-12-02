@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cx } from "@/components/ui";
-import { DEFAULT_PERIOD, PERIODS, PERIOD_LABEL, periodHref, type Period } from "@/lib/period";
+import { DEFAULT_PERIOD, PERIODS, PERIOD_LABEL, PERIOD_SHORT, periodHref, type Period } from "@/lib/period";
 
 /** Dezelfde periodeknoppen op elke pagina: Vandaag · Week · Maand · 6 maanden · Jaar · Alles. */
 export function PeriodFilter({
@@ -21,7 +21,7 @@ export function PeriodFilter({
   return (
     <nav
       aria-label="Periode"
-      className={cx("mb-6 flex gap-1 overflow-x-auto rounded-xl border border-line bg-panel p-1", className)}
+      className={cx("mb-5 flex gap-0.5 overflow-x-auto rounded-xl border border-line bg-panel p-1 sm:mb-6 sm:gap-1", className)}
     >
       {PERIODS.map((p) => (
         <Link
@@ -30,11 +30,12 @@ export function PeriodFilter({
           scroll={false}
           aria-current={p === active ? "page" : undefined}
           className={cx(
-            "flex h-8 shrink-0 flex-1 items-center justify-center rounded-lg px-3 text-[13px] font-medium transition-colors",
+            "flex h-9 shrink-0 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2 text-[13px] font-medium transition-colors sm:h-8 sm:px-3",
             p === active ? "bg-accent text-accent-ink" : "text-muted hover:bg-raised hover:text-text",
           )}
         >
-          {PERIOD_LABEL[p]}
+          <span className="sm:hidden">{PERIOD_SHORT[p]}</span>
+          <span className="hidden sm:inline">{PERIOD_LABEL[p]}</span>
         </Link>
       ))}
     </nav>

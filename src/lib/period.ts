@@ -18,6 +18,16 @@ export const PERIOD_LABEL: Record<Period, string> = {
   alles: "Alles",
 };
 
+/** Kortere labels voor smalle schermen (gsm). */
+export const PERIOD_SHORT: Record<Period, string> = {
+  dag: "Vandaag",
+  week: "Week",
+  maand: "Maand",
+  "6m": "6 mnd",
+  jaar: "Jaar",
+  alles: "Alles",
+};
+
 /** In een zin: "vandaag", "deze week", ... */
 export const PERIOD_PHRASE: Record<Period, string> = {
   dag: "vandaag",

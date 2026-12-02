@@ -11,6 +11,7 @@ export function StatTile({
   tone,
   href,
   icon,
+  className,
 }: {
   label: string;
   value: string;
@@ -19,11 +20,12 @@ export function StatTile({
   tone?: "ok" | "bad" | "default";
   href?: string;
   icon?: ReactNode;
+  className?: string;
 }) {
   const body = (
     <>
       <div className="flex items-center justify-between gap-2">
-        <p className="eyebrow !text-[10px] !tracking-[0.16em] !text-muted">{label}</p>
+        <p className="eyebrow !text-[10px] !tracking-[0.1em] !text-muted sm:!tracking-[0.16em]">{label}</p>
         {icon ? <span className="text-accent-soft">{icon}</span> : null}
       </div>
       <p
@@ -39,9 +41,10 @@ export function StatTile({
     </>
   );
   const cls = cx(
-    "block min-w-0 rounded-2xl border border-line bg-panel p-4 transition-colors",
+    "block min-w-0 rounded-2xl border border-line bg-panel p-3.5 transition-colors sm:p-4",
     hero && "card-hero",
     href && "hover:border-line-strong hover:bg-raised/40",
+    className,
   );
   return href ? (
     <Link href={href} className={cls}>
