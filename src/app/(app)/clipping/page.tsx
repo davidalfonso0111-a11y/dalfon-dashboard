@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { requireFeature } from "@/lib/auth";
 import { formatDayMonth, todayISO } from "@/lib/dates";
 import { loadClipping } from "@/lib/clipping/data";
@@ -25,6 +26,7 @@ import { IconExternal } from "@/components/icons";
 import { BarList, LinkTabs, Panel, ProgressBar, StatTile } from "@/components/charts/widgets";
 import { BarChart } from "@/components/charts/bar-chart";
 import { StackedBarChart } from "@/components/charts/stacked-bar-chart";
+import { AiClipperFeed, AiClipperFeedPending } from "@/components/clipping/ai-clipper-feed";
 import { AddCampaignForm, AddClipForm, CampaignActions, ClipRow, PayoutForm } from "@/components/clipping/forms";
 
 export const metadata: Metadata = { title: "AI Clipper" };
@@ -107,6 +109,10 @@ export default async function ClippingPage({
         <StatTile label="Geschat (campagnes)" value={formatEuro(estimated)} sub="views × tarief" />
         <StatTile label="Engagement" value={`${stats.engagementPct.toLocaleString("nl-BE")}%`} sub={`gem. ${compact.format(stats.avgViews)} views/clip`} />
       </div>
+
+      <Suspense fallback={<AiClipperFeedPending />}>
+        <AiClipperFeed from={range.from} to={range.to} />
+      </Suspense>
 
       <div className="mb-6 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
         <Panel title="Views per week" eyebrow="Laatste 12 weken, op postdatum">

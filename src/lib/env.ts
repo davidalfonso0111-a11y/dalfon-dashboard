@@ -126,6 +126,20 @@ export function mailWebhookKey(): string | undefined {
   return value && value.length >= 32 ? value : undefined;
 }
 
+/**
+ * Optioneel: de clips uit je AI Clipper (n8n-workflow "03 Dashboard API").
+ * AICLIPPER_FEED_URL: https://…/webhook/clipper-dashboard. AICLIPPER_FEED_KEY: dezelfde geheime sleutel als in die workflow.
+ */
+export function aiclipperFeedUrl(): string | undefined {
+  const value = read("AICLIPPER_FEED_URL");
+  return value && /^https:\/\/[^\s?#]+$/.test(value) ? value : undefined;
+}
+
+export function aiclipperFeedKey(): string | undefined {
+  const value = read("AICLIPPER_FEED_KEY");
+  return value && value.length >= 16 ? value : undefined;
+}
+
 /** Optioneel: Tavily-sleutel om je verbruik te tonen in Tokens (alleen GET naar api.tavily.com/usage). */
 export function tavilyApiKey(): string | undefined {
   const value = read("TAVILY_API_KEY");
