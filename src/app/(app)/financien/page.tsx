@@ -26,6 +26,10 @@ import { HoldingRow } from "@/components/finance/holding-row";
 import { WisePanel } from "@/components/finance/wise-panel";
 import { MoneyFlow } from "@/components/finance/money-flow";
 import { loadWiseAccount } from "@/lib/wise/client";
+import { loadCryptoChanges } from "@/lib/finance/crypto-data";
+import { buildAuto } from "@/lib/finance/auto-data";
+import { loadBtcWallet } from "@/lib/btcwallet/client";
+import { BtcWalletPanel } from "@/components/finance/btc-wallet-panel";
 
 export const metadata: Metadata = { title: "Financiën" };
 
@@ -36,12 +40,15 @@ function tone(cents: number) {
 export default async function FinancePage({ searchParams }: { searchParams: Promise<{ periode?: string }> }) {
   await requireFeature("accounting");
   const period = parsePeriod((await searchParams).periode);
-  const [ledger, holdings, btcPrice, wise] = await Promise.all([
+  const [ledger, holdings, btcPrice, wise, crypto, wallet] = await Promise.all([
     loadLedger(),
     loadHoldings(),
     loadBtcPriceEur(),
     loadWiseAccount({ withTransactions: true }),
+    loadCryptoChanges(),
+    loadBtcWallet(),
   ]);
+  const auto = buildAuto(wise, crypto, btcPrice, wallet);
   const currentMonth = todayISO().slice(0, 7);
   const currentYear = currentMonth.slice(0, 4);
 
@@ -59,8 +66,12 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
           <LoadError what="Je bezittingen" />
         ) : (
           (() => {
-            const ledgerNet = ledger.ok ? ledger.data.reduce((s, e) => s + e.amount_cents, 0) : 0;
-            const worth = netWorth(holdings.data, btcPrice, ledgerNet, wise.state === "ok" ? wise.data.totals : null);
+            const worth = netWorth(
+              holdings.data,
+              btcPrice,
+              wise.state === "ok" ? wise.data.totals : null,
+              wallet.state === "ok" ? wallet.data.sats : 0,
+            );
             const savings = holdings.data.filter((h) => h.kind === "savings");
             const others = holdings.data.filter((h) => h.kind !== "savings");
             return (
@@ -75,20 +86,14 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                       worth.totalCents === null
                         ? "BTC-koers niet beschikbaar"
                         : worth.wiseCents !== null
-                          ? "Wise live + rekeningen + sparen + BTC + boekhouding"
-                          : "rekeningen + sparen + BTC + boekhouding"
+                          ? "Wise live + rekeningen + sparen + BTC"
+                          : "rekeningen + sparen + BTC"
                     }
                   />
                   <StatTile
-                    label="Uit boekhouding"
-                    href="/boekhouding"
-                    value={formatSignedEuro(worth.ledgerCents)}
-                    tone={worth.ledgerCents > 0 ? "ok" : worth.ledgerCents < 0 ? "bad" : "default"}
-                    sub={
-                      !ledger.ok
-                        ? "kon niet laden"
-                        : `${ledger.data.length} regels, + en −`
-                    }
+                    label="Wise"
+                    value={worth.wiseCents === null ? "—" : formatEuro(worth.wiseCents)}
+                    sub={worth.wiseCents !== null ? "live saldo, rekeningen + potjes" : wise.state === "error" ? "kon niet laden" : "nog niet gekoppeld"}
                   />
                   <StatTile
                     label="Op rekeningen"
@@ -117,6 +122,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                   />
                 </div>
                 <WisePanel wise={wise} />
+                <BtcWalletPanel wallet={wallet} btcPriceEur={btcPrice} />
                 <Panel title="Spaarrekeningen" eyebrow="Sparen" className="mb-4">
                   {savings.length > 0 ? (
                     <>
@@ -174,8 +180,9 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
           Inkomsten en uitgaven per maand
         </h2>
         <MoneyFlow
-          wise={wise.state === "ok" ? wise.data.transactions : wise.state === "error" ? { ok: false, detail: wise.detail } : null}
-          ledger={ledger.ok ? ledger.data.map((e) => ({ date: e.entry_date, cents: e.amount_cents })) : []}
+          auto={auto.items}
+          notes={auto.notes}
+          manual={ledger.ok ? ledger.data.map((e) => ({ date: e.entry_date, cents: e.amount_cents })) : []}
           thisMonth={currentMonth}
         />
       </section>

@@ -159,11 +159,12 @@ describe("uitgaande netwerkcalls", () => {
   const VERCEL_FILE = "lib/vercel/client.ts";
   const AICLIPPER_FILE = "lib/aiclipper/client.ts";
   const WISE_FILE = "lib/wise/client.ts";
+  const WALLET_FILE = "lib/btcwallet/client.ts";
   const USAGE_FILES = ["lib/usage/tavily.ts", "lib/usage/openai.ts"];
 
   it("alleen de online-check, de GitHub-, n8n-, kalender-lezer en de mailverzender mogen naar buiten bellen", () => {
     for (const f of files) {
-      if ([CHECK_FILE, GITHUB_FILE, N8N_FILE, FOREX_FILE, EXPORT_FILE, MAIL_FILE, BTC_FILE, VERCEL_FILE, AICLIPPER_FILE, WISE_FILE, ...USAGE_FILES].includes(rel(f))) continue;
+      if ([CHECK_FILE, GITHUB_FILE, N8N_FILE, FOREX_FILE, EXPORT_FILE, MAIL_FILE, BTC_FILE, VERCEL_FILE, AICLIPPER_FILE, WISE_FILE, WALLET_FILE, ...USAGE_FILES].includes(rel(f))) continue;
       expect(read(f), rel(f)).not.toMatch(/\bfetch\(|XMLHttpRequest|axios|undici/);
     }
   });
@@ -270,6 +271,32 @@ describe("uitgaande netwerkcalls", () => {
       expect(read(f), rel(f)).not.toMatch(/wiseToken|process\.env[^;\n]*WISE|read\("WISE_API_TOKEN"\)/);
       if (rel(f) !== WISE_FILE) expect(read(f), rel(f)).not.toMatch(/api\.(wise|transferwise)\.com/i);
     }
+  });
+
+  it("de wallet-lezer doet alleen GET naar mempool.space (adres, transacties, koers), zonder sleutels", () => {
+    const src = read(join(SRC, WALLET_FILE));
+    expect(src.match(/\bfetch\(/g)?.length).toBe(1);
+    expect(src).toMatch(/method: "GET"/);
+    expect(src).toMatch(/redirect: "manual"/);
+    expect(src).not.toMatch(/\bbody:/);
+    expect(src).not.toMatch(/"(POST|PUT|PATCH|DELETE)"/i);
+    expect(src).not.toMatch(/authorization/i);
+    expect(src).toMatch(/`https:\/\/mempool\.space\$\{path\}/);
+    const paths = [...src.matchAll(/mempoolGet\(`([^`]+)`/g)].map((m) => m[1]);
+    expect(paths).toHaveLength(3);
+    for (const p of paths) {
+      expect(p).toMatch(/^\/api\/address\/\$\{address\}(\/txs)?$|^\/api\/v1\/historical-price\?currency=EUR&timestamp=\$\{ts\}$/);
+    }
+    // Adressen worden eerst gevalideerd.
+    expect(src.match(/isBtcAddress\(address\)/g)?.length).toBe(2);
+    expect(src).toMatch(/viewer\?\.isAdmin/);
+    expect(src).toMatch(/^import "server-only";/);
+  });
+
+  it("de wallet wordt nooit met een private key ingelezen", () => {
+    const rules = read(join(SRC, "lib/btcwallet/rules.ts"));
+    expect(rules).toMatch(/k\.privateKey \? null : k/);
+    expect(rules).not.toMatch(/xprv|zprv|yprv|mnemonic|seed/i);
   });
 
   it("de n8n-lezer doet alleen GET naar het adres uit de omgeving, zonder sleutels", () => {

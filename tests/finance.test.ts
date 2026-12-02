@@ -72,7 +72,6 @@ describe("financiën: vermogen", () => {
     expect(netWorth(list, 80000)).toEqual({
       cashCents: 120050,
       savingsCents: 0,
-      ledgerCents: 0,
       wiseCents: null,
       btcSats: 50_000_000,
       btcCents: 4_000_000,
@@ -93,20 +92,13 @@ describe("financiën: vermogen", () => {
     });
   });
 
-  it("telt de netto boekhouding (inkomsten en uitgaven) mee in het totaal", () => {
-    expect(netWorth([], null, 406772).totalCents).toBe(406772);
-    expect(netWorth(list, 80000, -10000)).toMatchObject({ ledgerCents: -10000, totalCents: 4_110_050 });
-    expect(netWorth(list, null, 5000).totalCents).toBeNull();
-  });
-
-  it("met Wise live: Wise-saldo en boekhouding tellen allebei mee, los van elkaar", () => {
-    const w = netWorth(list, 80000, 10_000, { cashCents: 300_000, savingsCents: 50_000 });
+  it("met Wise live: Wise-saldo telt mee, de boekhouding niet", () => {
+    const w = netWorth(list, 80000, { cashCents: 300_000, savingsCents: 50_000 });
     expect(w).toMatchObject({
       cashCents: 420050,
       savingsCents: 50_000,
       wiseCents: 350_000,
-      ledgerCents: 10_000,
-      totalCents: 4_480_050,
+      totalCents: 4_470_050,
     });
   });
 
