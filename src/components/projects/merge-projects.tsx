@@ -48,11 +48,11 @@ export function MergeProjects({ projects }: { projects: Option[] }) {
     <details className="mb-6 rounded-xl border border-line bg-panel">
       <summary className="cursor-pointer px-4 py-3 text-sm font-medium">Projecten samenvoegen</summary>
       <div className="space-y-4 border-t border-line px-4 py-4">
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="mb-2 text-sm text-muted">1. Vink de projecten aan die één project moeten worden.</legend>
-          <ul className="grid gap-1.5 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
             {projects.map((p) => (
-              <li key={p.id}>
+              <li key={p.id} className="min-w-0">
                 <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm hover:border-line-strong">
                   <input type="checkbox" checked={selected.includes(p.id)} onChange={() => toggle(p.id)} className="h-4 w-4 accent-accent" />
                   <span className="min-w-0 flex-1 truncate">{p.name}</span>
@@ -64,7 +64,7 @@ export function MergeProjects({ projects }: { projects: Option[] }) {
         </fieldset>
 
         {selected.length >= 2 ? (
-          <fieldset>
+          <fieldset className="min-w-0">
             <legend className="mb-2 text-sm text-muted">2. Welk project is de basis?</legend>
             <div className="flex flex-wrap gap-1.5">
               {selected.map((id) => (
