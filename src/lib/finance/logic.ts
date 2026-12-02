@@ -67,6 +67,10 @@ export type NetWorth = {
   savingsCents: number;
   /** Netto van alle boekhoudregels (inkomsten min uitgaven), in eurocent. */
   ledgerCents: number;
+  /** Telt de boekhouding mee in het totaal? Niet als Wise live gekoppeld is (zit al in het saldo). */
+  ledgerCounted: boolean;
+  /** Live Wise-saldo (rekeningen + potjes) in eurocent; null als Wise niet gekoppeld is. */
+  wiseCents: number | null;
   /** Totaal satoshi over alle BTC-regels. */
   btcSats: number;
   /** Waarde van de BTC in eurocent; null als de koers ontbreekt. */
@@ -75,11 +79,23 @@ export type NetWorth = {
   totalCents: number | null;
 };
 
+/** Live Wise-totalen (zie lib/wise): gewone rekeningen en potjes, in eurocent. */
+export type WiseLive = { cashCents: number; savingsCents: number };
+
 /**
  * Totaal vermogen = rekeningen + spaarrekeningen + bitcoin + netto boekhouding.
  * Elke inkomst (+) en uitgave (−) die je in de Boekhouding zet, telt zo meteen mee.
+ *
+ * Is Wise live gekoppeld, dan telt het Wise-saldo mee (rekeningen bij "op rekeningen", potjes bij
+ * "sparen") en telt de boekhouding NIET meer extra mee: wat op Wise binnenkwam of eraf ging,
+ * zit al in dat saldo. Zo wordt niets dubbel geteld.
  */
-export function netWorth(holdings: Holding[], btcPriceEur: number | null, ledgerCents = 0): NetWorth {
+export function netWorth(
+  holdings: Holding[],
+  btcPriceEur: number | null,
+  ledgerCents = 0,
+  wise: WiseLive | null = null,
+): NetWorth {
   let cashCents = 0;
   let savingsCents = 0;
   let btcSats = 0;
@@ -88,15 +104,22 @@ export function netWorth(holdings: Holding[], btcPriceEur: number | null, ledger
     else if (h.kind === "savings") savingsCents += h.amount_cents ?? 0;
     else cashCents += h.amount_cents ?? 0;
   }
+  if (wise) {
+    cashCents += wise.cashCents;
+    savingsCents += wise.savingsCents;
+  }
+  const ledgerCounted = wise === null;
   const btcCents =
     btcSats === 0 ? 0 : btcPriceEur === null ? null : Math.round((btcSats / SATS_PER_BTC) * btcPriceEur * 100);
   return {
     cashCents,
     savingsCents,
     ledgerCents,
+    ledgerCounted,
+    wiseCents: wise ? wise.cashCents + wise.savingsCents : null,
     btcSats,
     btcCents,
-    totalCents: btcCents === null ? null : cashCents + savingsCents + btcCents + ledgerCents,
+    totalCents: btcCents === null ? null : cashCents + savingsCents + btcCents + (ledgerCounted ? ledgerCents : 0),
   };
 }
 

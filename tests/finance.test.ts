@@ -73,6 +73,8 @@ describe("financiën: vermogen", () => {
       cashCents: 120050,
       savingsCents: 0,
       ledgerCents: 0,
+      ledgerCounted: true,
+      wiseCents: null,
       btcSats: 50_000_000,
       btcCents: 4_000_000,
       totalCents: 4_120_050,
@@ -96,6 +98,18 @@ describe("financiën: vermogen", () => {
     expect(netWorth([], null, 406772).totalCents).toBe(406772);
     expect(netWorth(list, 80000, -10000)).toMatchObject({ ledgerCents: -10000, totalCents: 4_110_050 });
     expect(netWorth(list, null, 5000).totalCents).toBeNull();
+  });
+
+  it("met Wise live: saldo telt mee, boekhouding niet dubbel", () => {
+    const w = netWorth(list, 80000, 999_999, { cashCents: 300_000, savingsCents: 50_000 });
+    expect(w).toMatchObject({
+      cashCents: 420050,
+      savingsCents: 50_000,
+      wiseCents: 350_000,
+      ledgerCents: 999_999,
+      ledgerCounted: false,
+      totalCents: 4_470_050,
+    });
   });
 
   it("zegt eerlijk 'onbekend' als de koers ontbreekt, in plaats van nul", () => {

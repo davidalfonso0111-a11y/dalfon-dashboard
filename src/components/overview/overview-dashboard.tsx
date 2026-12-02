@@ -7,6 +7,7 @@ import { SOURCE_LABEL, formatSignedEuro } from "@/lib/ledger/logic";
 import { loadHoldings } from "@/lib/finance/data";
 import { loadBtcPriceEur } from "@/lib/finance/btc-price";
 import { formatEuro, netWorth } from "@/lib/finance/logic";
+import { loadWiseAccount } from "@/lib/wise/client";
 import { loadTasks } from "@/lib/tasks/data";
 import { groupTasks } from "@/lib/tasks/logic";
 import { loadProjects } from "@/lib/projects/data";
@@ -51,7 +52,7 @@ export async function OverviewDashboard({ period }: { period: Period }) {
   const phrase = PERIOD_PHRASE[period];
 
   const accounting = canUse(user, "accounting");
-  const [ledger, holdings, btc, tasks, projects, clipping, trades, payouts] = await Promise.all([
+  const [ledger, holdings, btc, tasks, projects, clipping, trades, payouts, wise] = await Promise.all([
     accounting ? loadLedger() : null,
     accounting ? loadHoldings() : null,
     accounting ? loadBtcPriceEur() : null,
@@ -60,6 +61,7 @@ export async function OverviewDashboard({ period }: { period: Period }) {
     canUse(user, "clipping") ? loadClipping() : null,
     canUse(user, "trading") ? loadMonthTrades(month) : null,
     canUse(user, "trading") ? loadTradingPayouts() : null,
+    accounting ? loadWiseAccount() : null,
   ]);
 
   const entries = ledger?.ok ? ledger.data : null;
@@ -73,7 +75,7 @@ export async function OverviewDashboard({ period }: { period: Period }) {
   const periodClips = clipping?.ok ? clipping.data.clips.filter((c) => inRange(c.posted_on, range)) : null;
   const periodViews = periodClips?.reduce((s, c) => s + c.views, 0) ?? 0;
   const ledgerNet = entries ? entries.reduce((s, e) => s + e.amount_cents, 0) : 0;
-  const worth = holdings?.ok ? netWorth(holdings.data, btc ?? null, ledgerNet) : null;
+  const worth = holdings?.ok ? netWorth(holdings.data, btc ?? null, ledgerNet, wise?.state === "ok" ? wise.data.totals : null) : null;
   const taskGroups = tasks?.ok ? groupTasks(tasks.data, today) : null;
   const pStats = projects?.ok ? projectStats(projects.data) : null;
   const cStats = clipping?.ok ? clipStats(clipping.data.clips, today) : null;
