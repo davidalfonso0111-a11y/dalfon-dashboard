@@ -135,3 +135,13 @@ export const mergeProjectsSchema = z
   .refine((v) => new Set([v.keepId, ...v.otherIds]).size === v.otherIds.length + 1, {
     message: "Kies elk project maar één keer.",
   });
+
+/** Portfoliotekst: leeg = terug naar het voorstel van het dashboard. */
+export const portfolioTextSchema = z.object({
+  id,
+  text: z
+    .string()
+    .trim()
+    .max(4000, "Maximaal 4000 tekens.")
+    .transform((v) => (v === "" ? null : v)),
+});

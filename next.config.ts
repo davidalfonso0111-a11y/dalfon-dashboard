@@ -17,7 +17,8 @@ const contentSecurityPolicy = [
   // Next.js gebruikt inline scripts voor hydration; 'unsafe-eval' alleen in dev.
   `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${supabaseOrigin}`.trim(),
+  // Schermafbeeldingen van je eigen sites in het portfolio (WordPress mShots).
+  `img-src 'self' data: blob: https://s0.wp.com ${supabaseOrigin}`.trim(),
   "font-src 'self'",
   `connect-src 'self' ${supabaseOrigin}`.trim(),
   "frame-ancestors 'none'",

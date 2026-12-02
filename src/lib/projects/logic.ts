@@ -49,6 +49,10 @@ export type Project = {
   /** Na samenvoegen: de andere Vercel-projecten en GitHub-repo's (alleen beheerder). */
   extra_vercel_ids: string[];
   extra_github_repos: string[];
+  /** Eigen portfoliotekst (null = voorstel van het dashboard). */
+  portfolio_text: string | null;
+  /** Wanneer het project afgerond werd (YYYY-MM-DD). */
+  finished_on: string | null;
   /** Netto verdiend (boekhoudregels gekoppeld aan dit project), in eurocent. */
   earned_cents: number;
   links: ProjectLink[];
@@ -308,4 +312,67 @@ export function linksToMove<T extends { id: string; url: string }>(keeperLinks: 
     }
   }
   return { move, duplicate };
+}
+
+/** Portfolio: alle afgeronde externe projecten, laatst afgerond eerst. */
+export function portfolioProjects(projects: Project[]): Project[] {
+  return projects
+    .filter((p) => p.status === "done" && p.scope === "external")
+    .sort((a, b) => (b.finished_on ?? b.created_at).localeCompare(a.finished_on ?? a.created_at));
+}
+
+
+function monthYear(iso: string | null | undefined): string | null {
+  if (!iso || !/^\d{4}-\d{2}/.test(iso)) return null;
+  return `${MONTHS_NL[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+}
+
+/** "maart 2026 – juni 2026", of één maand als begin en einde gelijk zijn. */
+export function portfolioPeriod(p: Pick<Project, "created_at" | "finished_on">): string | null {
+  const start = monthYear(p.created_at);
+  const end = monthYear(p.finished_on);
+  if (!start) return end;
+  if (!end || end === start) return start;
+  return `${start} – ${end}`;
+}
+
+/** De websites van een project (links van het type website), als kale hostnaam + adres. */
+export function portfolioSites(p: Pick<Project, "links">): { host: string; url: string }[] {
+  const out: { host: string; url: string }[] = [];
+  for (const l of p.links) {
+    if (l.kind !== "website") continue;
+    try {
+      const u = new URL(l.url);
+      if (u.protocol === "https:" && !out.some((o) => o.host === u.host)) out.push({ host: u.host, url: u.toString() });
+    } catch {
+      /* ongeldige link overslaan */
+    }
+  }
+  return out;
+}
+
+/**
+ * Voorstel voor een portfoliotekst, opgebouwd uit wat het dashboard weet.
+ * Je kunt hem daarna zelf aanpassen; dan wordt jouw tekst bewaard.
+ */
+export function portfolioTemplate(
+  p: Pick<Project, "name" | "client" | "description" | "created_at" | "finished_on" | "links" | "github_repo" | "extra_github_repos">,
+): string {
+  const parts: string[] = [];
+  const period = portfolioPeriod(p);
+  const forWho = p.client ? ` voor ${p.client}` : "";
+  parts.push(`${p.name} is een project dat ik${forWho} heb gebouwd en opgeleverd${period ? ` (${period})` : ""}.`);
+  const description = p.description?.trim();
+  if (description) {
+    for (const para of description.split(/\n\s*\n/)) {
+      const t = para.replace(/\s+/g, " ").trim();
+      if (t) parts.push(/[.!?]$/.test(t) ? t : `${t}.`);
+    }
+  }
+  const sites = portfolioSites(p);
+  if (sites.length === 1) parts.push(`Het project staat live op ${sites[0]!.host}.`);
+  else if (sites.length > 1) parts.push(`Het project staat live op ${sites.map((s) => s.host).join(", ")}.`);
+  const repos = [p.github_repo, ...p.extra_github_repos].filter(Boolean).length;
+  if (repos > 0) parts.push("Van ontwerp tot oplevering zelf ontwikkeld, met de code beheerd in GitHub.");
+  return parts.join(" ").slice(0, 4000);
 }

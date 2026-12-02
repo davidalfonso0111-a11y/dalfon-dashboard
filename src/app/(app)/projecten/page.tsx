@@ -6,7 +6,7 @@ import { formatDayMonth, todayISO } from "@/lib/dates";
 import { loadProjects } from "@/lib/projects/data";
 import { loadIdeas } from "@/lib/ideas/data";
 import { formatEuro } from "@/lib/finance/logic";
-import { filterProjects, parseView, projectStats, searchProjects, suggestedIdeas } from "@/lib/projects/logic";
+import { filterProjects, parseView, portfolioProjects, projectStats, searchProjects, suggestedIdeas } from "@/lib/projects/logic";
 import { PageHeader } from "@/components/ui";
 import { LoadError } from "@/components/load-error";
 import { BarList, LinkTabs, Panel, StatTile } from "@/components/charts/widgets";
@@ -204,6 +204,7 @@ export default async function ProjectsPage({
           { id: "internal", label: "Intern", href: href("internal"), count: stats.internal },
           { id: "external", label: "Extern", href: href("external"), count: stats.external },
           { id: "done", label: "Afgerond", href: href("done"), count: stats.done },
+          { id: "portfolio", label: "Portfolio", href: "/projecten/portfolio", count: portfolioProjects(all).length },
         ]}
       />
 

@@ -21,6 +21,7 @@ import {
   vercelProjectId,
   linkUrl,
   mergeProjectsSchema,
+  portfolioTextSchema,
 } from "@/lib/projects/schema";
 import { vercelProjectWithDeploys } from "@/lib/vercel/client";
 
@@ -534,5 +535,24 @@ export async function mergeProjects(keepId: string, otherIds: string[], newName 
   if (updateError) return { ok: false, error: "Samengevoegd, maar niet alle gegevens zijn overgenomen. Kijk het project even na." };
 
   revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Eigen portfoliotekst bewaren (leeg = terug naar het voorstel van het dashboard). */
+export async function savePortfolioText(id: string, text: string): Promise<ActionResult> {
+  const user = await requireFeature("projects");
+  const parsed = portfolioTextSchema.safeParse({ id, text });
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? SAVE_FAILED };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("projects")
+    .update({ portfolio_text: parsed.data.text })
+    .eq("id", parsed.data.id)
+    .eq("user_id", user.id)
+    .select("id");
+  if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
+
+  revalidatePath("/projecten/portfolio");
   return { ok: true };
 }
