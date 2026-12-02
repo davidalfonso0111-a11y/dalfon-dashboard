@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireFeature } from "@/lib/auth";
 import { canUse } from "@/lib/auth-rules";
-import { todayISO } from "@/lib/dates";
+import { formatDayMonth, todayISO } from "@/lib/dates";
 import { loadProjects } from "@/lib/projects/data";
 import { loadIdeas } from "@/lib/ideas/data";
 import { formatEuro } from "@/lib/finance/logic";
@@ -18,6 +18,7 @@ import { listVercelProjects } from "@/lib/vercel/client";
 import { unlinkedProjects } from "@/lib/vercel/rules";
 import { ProjectCard } from "@/components/projects/project-card";
 import { SuggestedIdea } from "@/components/projects/suggested-idea";
+import { MergeProjects } from "@/components/projects/merge-projects";
 
 export const metadata: Metadata = { title: "Projecten" };
 
@@ -191,6 +192,10 @@ export default async function ProjectsPage({
           </Link>
         ) : null}
       </form>
+
+      <MergeProjects
+        projects={all.map((p) => ({ id: p.id, name: p.name, date: formatDayMonth(p.created_at.slice(0, 10)) }))}
+      />
 
       <LinkTabs
         active={view}

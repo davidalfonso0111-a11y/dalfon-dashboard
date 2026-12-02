@@ -123,3 +123,10 @@ export const vercelProjectId = z
   .transform((v) => (v === "" ? null : v));
 
 export const setVercelSchema = z.object({ id, vercelId: vercelProjectId });
+
+/** Samenvoegen: het project dat blijft + 1 tot 20 andere (allemaal verschillend). */
+export const mergeProjectsSchema = z
+  .object({ keepId: id, otherIds: z.array(id).min(1, "Kies minstens twee projecten.").max(20) })
+  .refine((v) => new Set([v.keepId, ...v.otherIds]).size === v.otherIds.length + 1, {
+    message: "Kies elk project maar één keer.",
+  });
