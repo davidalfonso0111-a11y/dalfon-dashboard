@@ -162,3 +162,22 @@ describe("validatie", () => {
     expect(createPaymentSchema.safeParse({ ...base, repeat: "weekly" }).success).toBe(false);
   });
 });
+
+describe("paymentLedgerRow", () => {
+  it("boekt een betaalde maandelijkse huur als uitgave", async () => {
+    const { paymentLedgerRow } = await import("../src/lib/payments/logic");
+    expect(paymentLedgerRow({ id: "p1", name: " Huur ", amount_cents: 85000, repeat: "monthly" }, "2026-12-02")).toEqual({
+      entry_date: "2026-12-02",
+      amount_cents: -85000,
+      category: "other",
+      source: "other",
+      payment_id: "p1",
+      description: "Betaling: Huur (maandelijks)",
+    });
+  });
+  it("eenmalig zonder herhaalwoord, en zonder bedrag niets", async () => {
+    const { paymentLedgerRow } = await import("../src/lib/payments/logic");
+    expect(paymentLedgerRow({ id: "p2", name: "Laptop", amount_cents: 120000, repeat: "none" }, "2026-12-02")?.description).toBe("Betaling: Laptop");
+    expect(paymentLedgerRow({ id: "p3", name: "Iets", amount_cents: null, repeat: "yearly" }, "2026-12-02")).toBeNull();
+  });
+});

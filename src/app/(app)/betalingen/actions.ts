@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { requireFeature } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/result";
-import { dayOf, nextDueDate, type Repeat } from "@/lib/payments/logic";
+import { todayISO } from "@/lib/dates";
+import { monthOf } from "@/lib/ledger/logic";
+import { dayOf, nextDueDate, paymentLedgerRow, type Repeat } from "@/lib/payments/logic";
 import {
   createPaymentSchema,
   paidSchema,
@@ -22,8 +24,8 @@ const SAVE_FAILED = "Opslaan mislukt. Probeer het opnieuw.";
 const DELETE_FAILED = "Verwijderen mislukt. Probeer het opnieuw.";
 
 function refresh() {
-  revalidatePath("/");
-  revalidatePath("/betalingen");
+  // Betaalde bedragen tellen meteen mee in Boekhouding, Financiën en het Overzicht.
+  revalidatePath("/", "layout");
 }
 
 function firstIssue(error: { issues: Array<{ message: string }> }): string {
@@ -98,7 +100,7 @@ export async function setPaymentPaid(id: string, paid: boolean): Promise<ActionR
   const supabase = await createClient();
   const { data: current, error: readError } = await supabase
     .from("payments")
-    .select("id, due_date, repeat, anchor_day")
+    .select("id, name, amount_cents, due_date, repeat, anchor_day, paid_at")
     .eq("id", parsed.data.id)
     .eq("user_id", user.id)
     .maybeSingle();
@@ -108,6 +110,8 @@ export async function setPaymentPaid(id: string, paid: boolean): Promise<ActionR
   let changes: { paid_at: string | null; due_date?: string };
 
   if (repeat === "none") {
+    // Al in die toestand: niets opnieuw boeken.
+    if (Boolean(current.paid_at) === parsed.data.paid) return { ok: true };
     changes = { paid_at: parsed.data.paid ? new Date().toISOString() : null };
   } else {
     // Terugkerend heeft geen "ongedaan maken": pas de datum zo nodig aan via bewerken.
@@ -125,6 +129,27 @@ export async function setPaymentPaid(id: string, paid: boolean): Promise<ActionR
     .eq("user_id", user.id)
     .select("id");
   if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
+
+  if (parsed.data.paid) {
+    // Elke keer aanvinken = één uitgave in de Boekhouding (terugkerend bouwt zich zo op).
+    const today = todayISO();
+    const row = paymentLedgerRow(
+      { id: current.id as string, name: current.name as string, amount_cents: current.amount_cents as number | null, repeat },
+      today,
+    );
+    if (row) {
+      const { error: ledgerError } = await supabase
+        .from("ledger_entries")
+        .insert({ ...row, user_id: user.id, entry_month: monthOf(today) });
+      if (ledgerError) {
+        refresh();
+        return { ok: false, error: "Betaald gezet, maar niet in de Boekhouding gekomen. Voeg het daar zelf toe." };
+      }
+    }
+  } else {
+    // Eenmalige betaling terug open: haar boekhoudregel verdwijnt ook.
+    await supabase.from("ledger_entries").delete().eq("payment_id", parsed.data.id).eq("user_id", user.id);
+  }
 
   refresh();
   return { ok: true };

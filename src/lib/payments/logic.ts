@@ -159,3 +159,26 @@ export function upcomingCost(payments: Payment[], end: string): Upcoming {
   }
   return out;
 }
+
+export const REPEAT_WORD: Record<Repeat, string> = { none: "", monthly: "maandelijks", yearly: "jaarlijks" };
+
+/**
+ * De uitgave die in de Boekhouding komt als je een betaling aanvinkt.
+ * Altijd negatief (geld gaat eraf). Zonder bedrag → null: dan valt er niets te boeken.
+ */
+export function paymentLedgerRow(
+  payment: Pick<Payment, "id" | "name" | "amount_cents" | "repeat">,
+  paidOn: string,
+): { entry_date: string; amount_cents: number; category: "other"; source: "other"; payment_id: string; description: string } | null {
+  if (payment.amount_cents === null || payment.amount_cents === 0) return null;
+  const word = REPEAT_WORD[payment.repeat];
+  const name = payment.name.trim().slice(0, 100);
+  return {
+    entry_date: paidOn,
+    amount_cents: -Math.abs(payment.amount_cents),
+    category: "other",
+    source: "other",
+    payment_id: payment.id,
+    description: `Betaling: ${name}${word ? ` (${word})` : ""}`,
+  };
+}
