@@ -272,3 +272,35 @@ describe("projecten zoeken", () => {
     expect(dateTerm("dec")).toEqual({ month: "-12-" });
   });
 });
+
+describe("projecten samenvoegen", () => {
+  const base = { github_repo: null, description: null, client: null, budget_cents: null, deadline: null, idea_id: null, vercel_project_id: null, progress: 0 };
+  it("houdt eigen waarden, vult lege aan, telt budget op en neemt de laatste deadline", async () => {
+    const { mergeProjectFields } = await import("../src/lib/projects/logic");
+    const keeper = { ...base, client: "Klant A", description: "Payable", budget_cents: 50000, deadline: "2026-12-10", progress: 40 };
+    const other = { ...base, client: "Klant B", description: "QR code", budget_cents: 20000, deadline: "2027-01-05", vercel_project_id: "prj_abcdef12", progress: 70 };
+    expect(mergeProjectFields(keeper, [other])).toEqual({
+      ...base,
+      client: "Klant A",
+      description: "Payable\n\nQR code",
+      budget_cents: 70000,
+      deadline: "2027-01-05",
+      vercel_project_id: "prj_abcdef12",
+      progress: 70,
+    });
+  });
+  it("verplaatst links zonder dubbele URL's", async () => {
+    const { linksToMove } = await import("../src/lib/projects/logic");
+    const r = linksToMove([{ id: "a", url: "https://x.be/" }], [{ id: "b", url: "https://X.be" }, { id: "c", url: "https://y.be" }]);
+    expect(r.move.map((l) => l.id)).toEqual(["c"]);
+    expect(r.duplicate.map((l) => l.id)).toEqual(["b"]);
+  });
+  it("schema: minstens twee verschillende projecten", async () => {
+    const { mergeProjectsSchema } = await import("../src/lib/projects/schema");
+    const a = "11111111-1111-4111-8111-111111111111";
+    const b = "22222222-2222-4222-8222-222222222222";
+    expect(mergeProjectsSchema.safeParse({ keepId: a, otherIds: [b] }).success).toBe(true);
+    expect(mergeProjectsSchema.safeParse({ keepId: a, otherIds: [] }).success).toBe(false);
+    expect(mergeProjectsSchema.safeParse({ keepId: a, otherIds: [a] }).success).toBe(false);
+  });
+});

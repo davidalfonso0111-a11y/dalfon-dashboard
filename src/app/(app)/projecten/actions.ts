@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin, requireFeature } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/result";
-import { reorderIds } from "@/lib/projects/logic";
+import { linksToMove, mergeProjectFields, reorderIds } from "@/lib/projects/logic";
 import { monthOf } from "@/lib/ledger/logic";
 import {
   addLinkSchema,
@@ -20,6 +20,7 @@ import {
   updateLinkSchema,
   vercelProjectId,
   linkUrl,
+  mergeProjectsSchema,
 } from "@/lib/projects/schema";
 import { vercelProjectWithDeploys } from "@/lib/vercel/client";
 
@@ -460,6 +461,73 @@ export async function addProjectIncome(formData: FormData): Promise<ActionResult
   if (error) return { ok: false, error: SAVE_FAILED };
 
   // Alle pagina's met totalen (Overzicht, Financiën, Boekhouding, …) meteen opnieuw rekenen.
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/**
+ * Projecten samenvoegen tot één. Het gekozen project blijft (met zijn naam);
+ * links, boekhoudregels, Vercel-koppeling en gegevens van de andere gaan ernaartoe,
+ * daarna worden de andere verwijderd. Alleen jouw eigen projecten.
+ */
+export async function mergeProjects(keepId: string, otherIds: string[]): Promise<ActionResult> {
+  const user = await requireFeature("projects");
+  const parsed = mergeProjectsSchema.safeParse({ keepId, otherIds });
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? SAVE_FAILED };
+  const { keepId: keep, otherIds: others } = parsed.data;
+  const ids = [keep, ...others];
+
+  const supabase = await createClient();
+  const fields = "id, github_repo, description, client, budget_cents, deadline, idea_id, vercel_project_id, progress";
+  const { data: rows, error: readError } = await supabase.from("projects").select(fields).in("id", ids).eq("user_id", user.id);
+  if (readError || !rows || rows.length !== ids.length) return { ok: false, error: "Onbekend project." };
+  const byId = new Map(rows.map((r) => [r.id as string, r]));
+  type Row = Parameters<typeof mergeProjectFields>[0];
+  const merged = mergeProjectFields(
+    byId.get(keep) as unknown as Row,
+    others.map((o) => byId.get(o) as unknown as Row),
+  );
+
+  // 1. Boekhoudregels naar het overgebleven project.
+  const { error: ledgerError } = await supabase
+    .from("ledger_entries")
+    .update({ project_id: keep })
+    .in("project_id", others)
+    .eq("user_id", user.id);
+  if (ledgerError) return { ok: false, error: SAVE_FAILED };
+
+  // 2. Links verplaatsen (dubbele URL's niet), achteraan in de lijst.
+  const { data: links, error: linkError } = await supabase
+    .from("project_links")
+    .select("id, url, project_id, sort_order")
+    .in("project_id", ids)
+    .eq("user_id", user.id);
+  if (linkError) return { ok: false, error: SAVE_FAILED };
+  const keeperLinks = (links ?? []).filter((l) => l.project_id === keep);
+  const otherLinks = (links ?? [])
+    .filter((l) => l.project_id !== keep)
+    .sort((a, b) => others.indexOf(a.project_id) - others.indexOf(b.project_id) || a.sort_order - b.sort_order);
+  const { move } = linksToMove(keeperLinks, otherLinks);
+  let order = Math.max(-1, ...keeperLinks.map((l) => l.sort_order as number));
+  const moved = await Promise.all(
+    move.map((l) =>
+      supabase
+        .from("project_links")
+        .update({ project_id: keep, sort_order: ++order })
+        .eq("id", l.id)
+        .eq("user_id", user.id),
+    ),
+  );
+  if (moved.some((r) => r.error)) return { ok: false, error: SAVE_FAILED };
+
+  // 3. De andere projecten verwijderen (hun dubbele links gaan mee weg). Daarna is hun Vercel-koppeling vrij.
+  const { error: deleteError } = await supabase.from("projects").delete().in("id", others).eq("user_id", user.id);
+  if (deleteError) return { ok: false, error: SAVE_FAILED };
+
+  // 4. Gegevens samengevoegd op het overgebleven project.
+  const { error: updateError } = await supabase.from("projects").update(merged).eq("id", keep).eq("user_id", user.id);
+  if (updateError) return { ok: false, error: "Samengevoegd, maar niet alle gegevens zijn overgenomen. Kijk het project even na." };
+
   revalidatePath("/", "layout");
   return { ok: true };
 }

@@ -236,3 +236,52 @@ export function searchProjects<T extends Pick<Project, "name" | "client" | "desc
     }),
   );
 }
+
+type MergeFields = Pick<
+  Project,
+  "github_repo" | "description" | "client" | "budget_cents" | "deadline" | "idea_id" | "vercel_project_id" | "progress"
+>;
+
+/**
+ * Projecten samenvoegen: wat het overgebleven project krijgt.
+ * - Eigen waarden blijven; lege velden worden aangevuld uit de andere projecten (in volgorde).
+ * - Omschrijvingen worden onder elkaar gezet (zonder dubbels), hooguit 2000 tekens.
+ * - Budgetten worden opgeteld, de laatste deadline telt, de hoogste voortgang telt.
+ */
+export function mergeProjectFields(keeper: MergeFields, others: MergeFields[]): MergeFields {
+  const all = [keeper, ...others];
+  const first = <K extends keyof MergeFields>(key: K): MergeFields[K] => {
+    for (const p of all) if (p[key] !== null && p[key] !== "") return p[key];
+    return null as MergeFields[K];
+  };
+  const descriptions = [...new Set(all.map((p) => p.description?.trim()).filter((d): d is string => Boolean(d)))];
+  const description = descriptions.length > 0 ? descriptions.join("\n\n").slice(0, 2000) : null;
+  const budgets = all.map((p) => p.budget_cents).filter((b): b is number => b !== null);
+  const deadlines = all.map((p) => p.deadline).filter((d): d is string => Boolean(d)).sort();
+  return {
+    github_repo: first("github_repo"),
+    description,
+    client: first("client"),
+    budget_cents: budgets.length > 0 ? budgets.reduce((a, b) => a + b, 0) : null,
+    deadline: deadlines.at(-1) ?? null,
+    idea_id: first("idea_id"),
+    vercel_project_id: first("vercel_project_id"),
+    progress: Math.max(...all.map((p) => clampProgress(p.progress))),
+  };
+}
+
+/** Links van de samengevoegde projecten die het overgebleven project nog niet heeft (zelfde URL = dubbel). */
+export function linksToMove<T extends { id: string; url: string }>(keeperLinks: T[], otherLinks: T[]): { move: T[]; duplicate: T[] } {
+  const seen = new Set(keeperLinks.map((l) => l.url.toLowerCase().replace(/\/+$/, "")));
+  const move: T[] = [];
+  const duplicate: T[] = [];
+  for (const l of otherLinks) {
+    const key = l.url.toLowerCase().replace(/\/+$/, "");
+    if (seen.has(key)) duplicate.push(l);
+    else {
+      seen.add(key);
+      move.push(l);
+    }
+  }
+  return { move, duplicate };
+}
