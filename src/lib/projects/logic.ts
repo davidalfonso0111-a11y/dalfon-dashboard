@@ -46,6 +46,9 @@ export type Project = {
   created_at: string;
   /** Gekoppeld Vercel-project ("prj_…"), alleen zichtbaar voor de beheerder. */
   vercel_project_id: string | null;
+  /** Na samenvoegen: de andere Vercel-projecten en GitHub-repo's (alleen beheerder). */
+  extra_vercel_ids: string[];
+  extra_github_repos: string[];
   /** Netto verdiend (boekhoudregels gekoppeld aan dit project), in eurocent. */
   earned_cents: number;
   links: ProjectLink[];
@@ -239,33 +242,54 @@ export function searchProjects<T extends Pick<Project, "name" | "client" | "desc
 
 type MergeFields = Pick<
   Project,
-  "github_repo" | "description" | "client" | "budget_cents" | "deadline" | "idea_id" | "vercel_project_id" | "progress"
+  | "github_repo"
+  | "description"
+  | "client"
+  | "budget_cents"
+  | "deadline"
+  | "idea_id"
+  | "vercel_project_id"
+  | "progress"
+  | "extra_vercel_ids"
+  | "extra_github_repos"
 >;
 
+function uniqueText(values: (string | null | undefined)[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const v of values) {
+    const t = v?.trim();
+    if (!t || seen.has(t.toLowerCase())) continue;
+    seen.add(t.toLowerCase());
+    out.push(t);
+  }
+  return out;
+}
+
 /**
- * Projecten samenvoegen: wat het overgebleven project krijgt.
- * - Eigen waarden blijven; lege velden worden aangevuld uit de andere projecten (in volgorde).
- * - Omschrijvingen worden onder elkaar gezet (zonder dubbels), hooguit 2000 tekens.
- * - Budgetten worden opgeteld, de laatste deadline telt, de hoogste voortgang telt.
+ * Projecten versmelten: alles van alle projecten komt samen in het overgebleven project.
+ * - Alle Vercel-projecten en GitHub-repo's blijven (de eerste is de hoofdkoppeling, de rest extra; hooguit 10 extra).
+ * - Omschrijvingen onder elkaar, klanten samen ("A, B"), budgetten opgeteld.
+ * - De laatste deadline en de hoogste voortgang tellen.
  */
 export function mergeProjectFields(keeper: MergeFields, others: MergeFields[]): MergeFields {
   const all = [keeper, ...others];
-  const first = <K extends keyof MergeFields>(key: K): MergeFields[K] => {
-    for (const p of all) if (p[key] !== null && p[key] !== "") return p[key];
-    return null as MergeFields[K];
-  };
-  const descriptions = [...new Set(all.map((p) => p.description?.trim()).filter((d): d is string => Boolean(d)))];
-  const description = descriptions.length > 0 ? descriptions.join("\n\n").slice(0, 2000) : null;
+  const vercel = uniqueText(all.flatMap((p) => [p.vercel_project_id, ...(p.extra_vercel_ids ?? [])]));
+  const repos = uniqueText(all.flatMap((p) => [p.github_repo, ...(p.extra_github_repos ?? [])]));
+  const descriptions = uniqueText(all.map((p) => p.description));
+  const clients = uniqueText(all.map((p) => p.client));
   const budgets = all.map((p) => p.budget_cents).filter((b): b is number => b !== null);
   const deadlines = all.map((p) => p.deadline).filter((d): d is string => Boolean(d)).sort();
   return {
-    github_repo: first("github_repo"),
-    description,
-    client: first("client"),
+    github_repo: repos[0] ?? null,
+    extra_github_repos: repos.slice(1, 11),
+    vercel_project_id: vercel[0] ?? null,
+    extra_vercel_ids: vercel.slice(1, 11),
+    description: descriptions.length > 0 ? descriptions.join("\n\n").slice(0, 2000) : null,
+    client: clients.length > 0 ? clients.join(", ").slice(0, 80) : null,
     budget_cents: budgets.length > 0 ? budgets.reduce((a, b) => a + b, 0) : null,
     deadline: deadlines.at(-1) ?? null,
-    idea_id: first("idea_id"),
-    vercel_project_id: first("vercel_project_id"),
+    idea_id: all.find((p) => p.idea_id)?.idea_id ?? null,
     progress: Math.max(...all.map((p) => clampProgress(p.progress))),
   };
 }

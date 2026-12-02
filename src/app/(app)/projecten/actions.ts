@@ -466,19 +466,20 @@ export async function addProjectIncome(formData: FormData): Promise<ActionResult
 }
 
 /**
- * Projecten samenvoegen tot één. Het gekozen project blijft (met zijn naam);
- * links, boekhoudregels, Vercel-koppeling en gegevens van de andere gaan ernaartoe,
+ * Projecten versmelten tot één. Het gekozen project blijft (met zijn naam of een nieuwe);
+ * links, boekhoudregels, alle Vercel-projecten, repo's en gegevens van de andere gaan ernaartoe,
  * daarna worden de andere verwijderd. Alleen jouw eigen projecten.
  */
-export async function mergeProjects(keepId: string, otherIds: string[]): Promise<ActionResult> {
+export async function mergeProjects(keepId: string, otherIds: string[], newName = ""): Promise<ActionResult> {
   const user = await requireFeature("projects");
-  const parsed = mergeProjectsSchema.safeParse({ keepId, otherIds });
+  const parsed = mergeProjectsSchema.safeParse({ keepId, otherIds, newName: newName.trim() });
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? SAVE_FAILED };
   const { keepId: keep, otherIds: others } = parsed.data;
   const ids = [keep, ...others];
 
   const supabase = await createClient();
-  const fields = "id, github_repo, description, client, budget_cents, deadline, idea_id, vercel_project_id, progress";
+  const fields =
+    "id, github_repo, description, client, budget_cents, deadline, idea_id, vercel_project_id, progress, extra_vercel_ids, extra_github_repos";
   const { data: rows, error: readError } = await supabase.from("projects").select(fields).in("id", ids).eq("user_id", user.id);
   if (readError || !rows || rows.length !== ids.length) return { ok: false, error: "Onbekend project." };
   const byId = new Map(rows.map((r) => [r.id as string, r]));
@@ -525,7 +526,11 @@ export async function mergeProjects(keepId: string, otherIds: string[]): Promise
   if (deleteError) return { ok: false, error: SAVE_FAILED };
 
   // 4. Gegevens samengevoegd op het overgebleven project.
-  const { error: updateError } = await supabase.from("projects").update(merged).eq("id", keep).eq("user_id", user.id);
+  const { error: updateError } = await supabase
+    .from("projects")
+    .update(parsed.data.newName ? { ...merged, name: parsed.data.newName } : merged)
+    .eq("id", keep)
+    .eq("user_id", user.id);
   if (updateError) return { ok: false, error: "Samengevoegd, maar niet alle gegevens zijn overgenomen. Kijk het project even na." };
 
   revalidatePath("/", "layout");

@@ -148,17 +148,25 @@ export function ProjectCard({
         </ul>
       )}
 
-      {canGithub && project.vercel_project_id ? (
-        <Suspense fallback={<VercelInfoPending />}>
-          <VercelInfo projectId={project.vercel_project_id} />
-        </Suspense>
-      ) : null}
+      {canGithub
+        ? [project.vercel_project_id, ...project.extra_vercel_ids]
+            .filter((id): id is string => Boolean(id))
+            .map((id) => (
+              <Suspense key={id} fallback={<VercelInfoPending />}>
+                <VercelInfo projectId={id} />
+              </Suspense>
+            ))
+        : null}
 
-      {canGithub && project.github_repo ? (
-        <Suspense fallback={<GithubCommitPending repo={project.github_repo} />}>
-          <GithubCommit repo={project.github_repo} />
-        </Suspense>
-      ) : null}
+      {canGithub
+        ? [project.github_repo, ...project.extra_github_repos]
+            .filter((repo): repo is string => Boolean(repo))
+            .map((repo) => (
+              <Suspense key={repo} fallback={<GithubCommitPending repo={repo} />}>
+                <GithubCommit repo={repo} />
+              </Suspense>
+            ))
+        : null}
 
       <details className="group/manage mt-auto border-t border-line">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm text-muted hover:text-text [&::-webkit-details-marker]:hidden">
