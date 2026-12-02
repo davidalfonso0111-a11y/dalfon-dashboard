@@ -72,6 +72,7 @@ describe("financiën: vermogen", () => {
     expect(netWorth(list, 80000)).toEqual({
       cashCents: 120050,
       savingsCents: 0,
+      ledgerCents: 0,
       btcSats: 50_000_000,
       btcCents: 4_000_000,
       totalCents: 4_120_050,
@@ -89,6 +90,12 @@ describe("financiën: vermogen", () => {
       amount_cents: 100050,
       amount_sats: null,
     });
+  });
+
+  it("telt de netto boekhouding (inkomsten en uitgaven) mee in het totaal", () => {
+    expect(netWorth([], null, 406772).totalCents).toBe(406772);
+    expect(netWorth(list, 80000, -10000)).toMatchObject({ ledgerCents: -10000, totalCents: 4_110_050 });
+    expect(netWorth(list, null, 5000).totalCents).toBeNull();
   });
 
   it("zegt eerlijk 'onbekend' als de koers ontbreekt, in plaats van nul", () => {

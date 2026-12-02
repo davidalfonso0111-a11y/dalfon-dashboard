@@ -65,6 +65,8 @@ export type NetWorth = {
   cashCents: number;
   /** Spaarrekeningen, in eurocent. */
   savingsCents: number;
+  /** Netto van alle boekhoudregels (inkomsten min uitgaven), in eurocent. */
+  ledgerCents: number;
   /** Totaal satoshi over alle BTC-regels. */
   btcSats: number;
   /** Waarde van de BTC in eurocent; null als de koers ontbreekt. */
@@ -73,7 +75,11 @@ export type NetWorth = {
   totalCents: number | null;
 };
 
-export function netWorth(holdings: Holding[], btcPriceEur: number | null): NetWorth {
+/**
+ * Totaal vermogen = rekeningen + spaarrekeningen + bitcoin + netto boekhouding.
+ * Elke inkomst (+) en uitgave (−) die je in de Boekhouding zet, telt zo meteen mee.
+ */
+export function netWorth(holdings: Holding[], btcPriceEur: number | null, ledgerCents = 0): NetWorth {
   let cashCents = 0;
   let savingsCents = 0;
   let btcSats = 0;
@@ -84,7 +90,14 @@ export function netWorth(holdings: Holding[], btcPriceEur: number | null): NetWo
   }
   const btcCents =
     btcSats === 0 ? 0 : btcPriceEur === null ? null : Math.round((btcSats / SATS_PER_BTC) * btcPriceEur * 100);
-  return { cashCents, savingsCents, btcSats, btcCents, totalCents: btcCents === null ? null : cashCents + savingsCents + btcCents };
+  return {
+    cashCents,
+    savingsCents,
+    ledgerCents,
+    btcSats,
+    btcCents,
+    totalCents: btcCents === null ? null : cashCents + savingsCents + btcCents + ledgerCents,
+  };
 }
 
 export type SourceTotals = { source: Source; income: number; expenses: number; net: number };

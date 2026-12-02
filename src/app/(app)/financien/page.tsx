@@ -51,17 +51,25 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
           <LoadError what="Je bezittingen" />
         ) : (
           (() => {
-            const worth = netWorth(holdings.data, btcPrice);
+            const ledgerNet = ledger.ok ? ledger.data.reduce((s, e) => s + e.amount_cents, 0) : 0;
+            const worth = netWorth(holdings.data, btcPrice, ledgerNet);
             const savings = holdings.data.filter((h) => h.kind === "savings");
             const others = holdings.data.filter((h) => h.kind !== "savings");
             return (
               <>
-                <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4 [&>*]:min-w-0">
+                <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5 [&>*]:min-w-0">
                   <StatTile
                     hero
                     label="Totaal vermogen"
                     value={worth.totalCents === null ? "—" : formatEuro(worth.totalCents)}
-                    sub={worth.totalCents === null ? "BTC-koers niet beschikbaar" : undefined}
+                    sub={worth.totalCents === null ? "BTC-koers niet beschikbaar" : "rekeningen + sparen + BTC + boekhouding"}
+                  />
+                  <StatTile
+                    label="Uit boekhouding"
+                    href="/boekhouding"
+                    value={formatSignedEuro(worth.ledgerCents)}
+                    tone={worth.ledgerCents > 0 ? "ok" : worth.ledgerCents < 0 ? "bad" : "default"}
+                    sub={ledger.ok ? `${ledger.data.length} regels, + en −` : "kon niet laden"}
                   />
                   <StatTile label="Op rekeningen" value={formatEuro(worth.cashCents)} sub="Wise-koppeling volgt" />
                   <StatTile
