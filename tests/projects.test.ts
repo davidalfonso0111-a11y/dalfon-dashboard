@@ -161,6 +161,8 @@ function baseProject(id: string, name: string, extra: Partial<Project> = {}): Pr
     vercel_project_id: null,
     extra_vercel_ids: [],
     extra_github_repos: [],
+    portfolio_text: null,
+    finished_on: null,
     created_at: "2026-11-01T10:00:00Z",
     earned_cents: 0,
     links: [],
@@ -341,5 +343,43 @@ describe("verwijderd project: geld blijft zichtbaar", () => {
       "2026-12-31",
     );
     expect(r[0]?.name).toBe("QR code systeem");
+  });
+});
+
+describe("portfolio", () => {
+  it("alleen afgeronde externe projecten, laatst afgerond eerst", async () => {
+    const { portfolioProjects } = await import("../src/lib/projects/logic");
+    const list = [
+      baseProject("a", "Intern klaar", { status: "done", scope: "internal" }),
+      baseProject("b", "Extern bezig", { status: "active", scope: "external" }),
+      baseProject("c", "Oud", { status: "done", scope: "external", finished_on: "2026-05-01" }),
+      baseProject("d", "Nieuw", { status: "done", scope: "external", finished_on: "2026-11-20" }),
+    ];
+    expect(portfolioProjects(list).map((p) => p.id)).toEqual(["d", "c"]);
+  });
+
+  it("maakt een nette uitleg uit de projectgegevens", async () => {
+    const { portfolioTemplate, portfolioPeriod } = await import("../src/lib/projects/logic");
+    const p = baseProject("x", "Payable", {
+      client: "Bakkerij Jan",
+      description: "QR-betalingen aan de toog\n\nMet live overzicht",
+      created_at: "2026-03-04T10:00:00Z",
+      finished_on: "2026-06-30",
+      github_repo: "dav/payable",
+      links: [
+        { id: "l", project_id: "x", label: "Site", url: "https://payable.be/", kind: "website", sort_order: 0, last_state: null, last_status: null, last_checked_at: null, last_ok_at: null },
+      ],
+    });
+    expect(portfolioPeriod(p)).toBe("maart 2026 – juni 2026");
+    expect(portfolioTemplate(p)).toBe(
+      "Payable is een project dat ik voor Bakkerij Jan heb gebouwd en opgeleverd (maart 2026 – juni 2026). QR-betalingen aan de toog. Met live overzicht. Het project staat live op payable.be. Van ontwerp tot oplevering zelf ontwikkeld, met de code beheerd in GitHub.",
+    );
+  });
+
+  it("voorbeeldbeeld alleen voor https-sites", async () => {
+    const { sitePreviewUrl } = await import("../src/lib/projects/preview");
+    expect(sitePreviewUrl("https://payable.be/")).toBe("https://s0.wp.com/mshots/v1/https%3A%2F%2Fpayable.be%2F?w=1200&h=750");
+    expect(sitePreviewUrl("http://x.be")).toBeNull();
+    expect(sitePreviewUrl("javascript:alert(1)")).toBeNull();
   });
 });
