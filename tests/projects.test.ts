@@ -383,3 +383,13 @@ describe("portfolio", () => {
     expect(sitePreviewUrl("javascript:alert(1)")).toBeNull();
   });
 });
+
+describe("menu: Portfolio", () => {
+  it("Portfolio staat in het menu en alleen dat item is actief op de portfoliopagina", async () => {
+    const { isActiveRoute, NAV_ITEMS } = await import("../src/components/nav");
+    expect(NAV_ITEMS.some((i) => i.href === "/projecten/portfolio")).toBe(true);
+    expect(isActiveRoute("/projecten/portfolio", "/projecten/portfolio")).toBe(true);
+    expect(isActiveRoute("/projecten/portfolio", "/projecten")).toBe(false);
+    expect(isActiveRoute("/projecten", "/projecten")).toBe(true);
+  });
+});
