@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { IconClose, IconMenu } from "./icons";
-import { Badge, isActiveRoute, NAV_ITEMS } from "./nav";
+import { Badge, groupedItems, isActiveRoute } from "./nav";
 import { cx } from "./ui";
 
 /**
@@ -102,28 +102,33 @@ export function MobileMenu({
             </div>
 
             <nav aria-label="Hoofdmenu" className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
-              <ul className="space-y-1">
-                {NAV_ITEMS.filter((i) => !visible || visible.includes(i.href)).map(({ href, label, Icon }) => {
-                  const active = isActiveRoute(pathname, href);
-                  return (
-                    <li key={href}>
-                      <Link
-                        href={href}
-                        onClick={close}
-                        aria-current={active ? "page" : undefined}
-                        className={cx(
-                          "flex h-12 items-center gap-3 rounded-lg px-3 text-[16px]",
-                          active ? "bg-raised text-text" : "text-muted hover:bg-raised/60 hover:text-text",
-                        )}
-                      >
-                        <Icon className={active ? "text-accent" : undefined} />
-                        {label}
-                        <Badge count={badges[href]} />
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+              {groupedItems(visible).map(({ group, items }) => (
+                <div key={group} className="mb-4">
+                  <p className="eyebrow mb-1 px-3 !text-[10px] !text-faint">{group}</p>
+                  <ul className="space-y-0.5">
+                    {items.map(({ href, label, Icon }) => {
+                      const active = isActiveRoute(pathname, href);
+                      return (
+                        <li key={href}>
+                          <Link
+                            href={href}
+                            onClick={close}
+                            aria-current={active ? "page" : undefined}
+                            className={cx(
+                              "flex h-12 items-center gap-3 rounded-lg px-3 text-[16px] font-medium",
+                              active ? "bg-accent/12 text-text" : "text-muted hover:bg-raised/60 hover:text-text",
+                            )}
+                          >
+                            <Icon className={active ? "text-accent-soft" : undefined} />
+                            {label}
+                            <Badge count={badges[href]} />
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
             </nav>
 
             <div className="shrink-0 border-t border-line px-4 py-3">{footer}</div>

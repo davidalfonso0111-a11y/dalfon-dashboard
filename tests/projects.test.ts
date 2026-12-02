@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  clampProgress,
+  deadlineLabel,
   displayUrl,
+  filterProjects,
   linkTitle,
+  parseView,
+  projectStats,
   reorderIds,
+  suggestedIdeas,
   toStatusChecks,
   type Project,
   type ProjectLink,
@@ -11,6 +17,9 @@ import {
   addLinkSchema,
   createProjectSchema,
   moveProjectSchema,
+  progressSchema,
+  projectDetailsSchema,
+  projectIncomeSchema,
   updateLinkSchema,
 } from "@/lib/projects/schema";
 import { summarizeStatus } from "@/lib/status/summary";
@@ -55,7 +64,7 @@ describe("weergave", () => {
 
 describe("validatie", () => {
   it("projectnaam: getrimd, niet leeg, niet te lang", () => {
-    expect(createProjectSchema.parse({ name: "  Courier " })).toEqual({ name: "Courier" });
+    expect(createProjectSchema.parse({ name: "  Courier " })).toEqual({ name: "Courier", scope: "internal" });
     expect(createProjectSchema.safeParse({ name: "   " }).success).toBe(false);
     expect(createProjectSchema.safeParse({ name: "x".repeat(61) }).success).toBe(false);
   });
@@ -100,7 +109,7 @@ describe("toStatusChecks → statuszin", () => {
     last_ok_at: null,
   });
   const projects: Project[] = [
-    { id: "p1", name: "Courier", sort_order: 0, github_repo: null, links: [link("l1", "Platform"), link("l2", "API", "api")] },
+    { ...baseProject("p1", "Courier"), links: [link("l1", "Platform"), link("l2", "API", "api")] },
   ];
   const result = (state: CheckResult["state"]): CheckResult => ({
     state,
@@ -130,5 +139,91 @@ describe("toStatusChecks → statuszin", () => {
 
   it("geen onderdelen → nooit 'Alles draait.'", () => {
     expect(summarizeStatus(toStatusChecks([], new Map())).headline).not.toBe("Alles draait.");
+  });
+});
+
+function baseProject(id: string, name: string, extra: Partial<Project> = {}): Project {
+  return {
+    id,
+    name,
+    sort_order: 0,
+    github_repo: null,
+    description: null,
+    scope: "internal",
+    status: "active",
+    progress: 0,
+    client: null,
+    budget_cents: null,
+    deadline: null,
+    idea_id: null,
+    earned_cents: 0,
+    links: [],
+    ...extra,
+  };
+}
+
+describe("projecten: voortgang, intern/extern en ideeën", () => {
+  const list = [
+    baseProject("a", "Site", { scope: "external", progress: 40, budget_cents: 300000, earned_cents: 100000 }),
+    baseProject("b", "Tool", { progress: 80, idea_id: "i1" }),
+    baseProject("c", "Oud", { status: "done", progress: 100, earned_cents: 50000, budget_cents: 50000 }),
+    baseProject("d", "Pauze", { status: "paused", scope: "external", budget_cents: 20000 }),
+  ];
+
+  it("houdt voortgang tussen 0 en 100", () => {
+    expect(clampProgress(42.6)).toBe(43);
+    expect(clampProgress(-5)).toBe(0);
+    expect(clampProgress(250)).toBe(100);
+    expect(clampProgress("abc")).toBe(0);
+  });
+
+  it("filtert per tab; afgeronde projecten staan apart", () => {
+    expect(filterProjects(list, "all").map((p) => p.id)).toEqual(["a", "b", "d"]);
+    expect(filterProjects(list, "external").map((p) => p.id)).toEqual(["a", "d"]);
+    expect(filterProjects(list, "internal").map((p) => p.id)).toEqual(["b"]);
+    expect(filterProjects(list, "done").map((p) => p.id)).toEqual(["c"]);
+    expect(parseView("hack")).toBe("all");
+  });
+
+  it("rekent de cijfers bovenaan uit", () => {
+    expect(projectStats(list)).toEqual({
+      active: 2,
+      averageProgress: 60,
+      earnedCents: 150000,
+      pipelineCents: 200000 + 20000,
+      internal: 1,
+      external: 2,
+      done: 1,
+    });
+  });
+
+  it("toont ideeën zonder project als voorgestelde projecten", () => {
+    const ideas = [
+      { id: "i1", status: "new", created_at: "2026-11-01" },
+      { id: "i2", status: "developed", created_at: "2026-11-03" },
+      { id: "i3", status: "dropped", created_at: "2026-11-04" },
+      { id: "i4", status: "new", created_at: "2026-11-05" },
+    ];
+    expect(suggestedIdeas(ideas, list).map((i) => i.id)).toEqual(["i4", "i2"]);
+  });
+
+  it("zegt hoeveel dagen tot de deadline", () => {
+    expect(deadlineLabel(null, "2026-12-02")).toBeNull();
+    expect(deadlineLabel("2026-12-02", "2026-12-02")).toEqual({ text: "deadline vandaag", late: false });
+    expect(deadlineLabel("2026-12-07", "2026-12-02")).toEqual({ text: "nog 5 dagen", late: false });
+    expect(deadlineLabel("2026-12-01", "2026-12-02")).toEqual({ text: "1 dag te laat", late: true });
+  });
+
+  it("valideert projectdetails en inkomsten", () => {
+    const id = "6f1c1b7e-2d4a-4c1e-9f3a-1b2c3d4e5f60";
+    const ok = projectDetailsSchema.parse({
+      id, description: "  ", scope: "external", status: "active", client: "Bakkerij", budget: "2.500,00", deadline: "",
+    });
+    expect(ok).toEqual({ id, description: null, scope: "external", status: "active", client: "Bakkerij", budget: 250000, deadline: null });
+    expect(projectDetailsSchema.safeParse({ ...ok, budget: "-5", deadline: "" }).success).toBe(false);
+    expect(progressSchema.parse({ id, progress: "75" })).toEqual({ id, progress: 75 });
+    expect(progressSchema.safeParse({ id, progress: 101 }).success).toBe(false);
+    expect(projectIncomeSchema.parse({ projectId: id, date: "2026-12-02", amount: "750", description: "Factuur 1" }).amount).toBe(75000);
+    expect(projectIncomeSchema.safeParse({ projectId: id, date: "2026-12-02", amount: "0", description: "x" }).success).toBe(false);
   });
 });

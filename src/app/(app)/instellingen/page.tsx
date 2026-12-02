@@ -41,7 +41,7 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Instellingen">
+      <PageHeader eyebrow="Systeem" title="Instellingen">
         Indeling van Vandaag, thema en kleuren. Thema en kleuren gelden voor dit toestel, de indeling voor je hele account.
       </PageHeader>
 

@@ -10,7 +10,7 @@ export default async function N8nPage() {
   await requireAdmin();
   return (
     <>
-      <PageHeader title="n8n">Je workflows en hoe ze lopen. Alleen lezen.</PageHeader>
+      <PageHeader eyebrow="Systeem" title="n8n">Je workflows en hoe ze lopen. Alleen lezen.</PageHeader>
       <Suspense fallback={<N8nPanelSkeleton />}>
         <N8nPanel />
       </Suspense>

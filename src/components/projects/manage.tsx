@@ -80,7 +80,7 @@ export function ProjectManage({
           defaultValue={githubRepo ?? ""}
           maxLength={200}
           autoComplete="off"
-          placeholder="GitHub-repo, bv. ab-nqq/tekerv2 (leeg = geen)"
+          placeholder="GitHub-repo, bv. davidalfonso0111-a11y/dalfon-dashboard (leeg = geen)"
           className={cx(fieldClass, "min-w-0 flex-1")}
         />
         <button

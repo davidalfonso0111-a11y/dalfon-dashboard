@@ -21,7 +21,7 @@ export function parseRepo(input: string): RepoParse {
   if (!REPO_RE.test(value) || value.includes("..")) {
     return {
       ok: false,
-      reason: "Gebruik de vorm eigenaar/naam, bv. ab-nqq/tekerv2, of plak het GitHub-adres.",
+      reason: "Gebruik de vorm eigenaar/naam, bv. davidalfonso0111-a11y/dalfon-dashboard, of plak het GitHub-adres.",
     };
   }
   return { ok: true, repo: value };

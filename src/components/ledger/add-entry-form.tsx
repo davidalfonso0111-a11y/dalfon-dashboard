@@ -4,22 +4,22 @@ import { useState, useTransition } from "react";
 import { createLedgerEntry } from "@/app/(app)/boekhouding/actions";
 import { LedgerFields } from "./ledger-fields";
 
-export function AddEntryForm({ month }: { month: string }) {
+export function AddEntryForm({ date }: { date: string }) {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [formKey, setFormKey] = useState(0);
-  const [lastMonth, setLastMonth] = useState(month);
+  const [lastDate, setLastDate] = useState(date);
   const [pending, startTransition] = useTransition();
 
   function submit(formData: FormData) {
     setError(null);
     setSaved(false);
-    const chosen = String(formData.get("month") ?? month);
+    const chosen = String(formData.get("date") ?? date);
     startTransition(async () => {
       const result = await createLedgerEntry(formData);
       if (result.ok) {
-        // Zelfde maand houden, zodat je snel meerdere regels van één maand ingeeft.
-        setLastMonth(chosen);
+        // Zelfde datum houden, zodat je snel meerdere regels ingeeft.
+        setLastDate(chosen);
         setFormKey((k) => k + 1);
         setSaved(true);
       } else {
@@ -34,7 +34,7 @@ export function AddEntryForm({ month }: { month: string }) {
         Regel toevoegen
       </summary>
       <form key={formKey} action={submit} className="space-y-3 border-t border-line p-4">
-        <LedgerFields idPrefix="new-entry" month={lastMonth} />
+        <LedgerFields idPrefix="new-entry" date={lastDate} />
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="submit"

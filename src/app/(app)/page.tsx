@@ -5,7 +5,9 @@ import { requireUser } from "@/lib/auth";
 import { canUse } from "@/lib/auth-rules";
 import { loadTasks } from "@/lib/tasks/data";
 import { groupTasks, openCount } from "@/lib/tasks/logic";
-import { formatLongDate, todayISO } from "@/lib/dates";
+import { TIME_ZONE, formatLongDate, todayISO } from "@/lib/dates";
+import { greeting } from "@/lib/overview/logic";
+
 import { StatusPanelSkeleton } from "@/components/status-panel";
 import { StatusSection } from "@/components/status-section";
 import { ForexSection, ForexSkeleton } from "@/components/forex/forex-section";
@@ -17,8 +19,13 @@ import { dueSoon, SOON_DAYS } from "@/lib/payments/logic";
 import { loadTodaySettings } from "@/lib/today-layout/data";
 import { loadExpiringCount } from "@/lib/credentials/data";
 import { visibleSections, type SectionId } from "@/lib/today-layout/logic";
+import { OverviewDashboard, OverviewSkeleton } from "@/components/overview/overview-dashboard";
 
-export const metadata: Metadata = { title: "Vandaag" };
+export const metadata: Metadata = { title: "Overzicht" };
+
+function brusselsHour(): number {
+  return Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: TIME_ZONE }).format(new Date()));
+}
 
 export default async function TodayPage() {
   const user = await requireUser();
@@ -104,15 +111,23 @@ export default async function TodayPage() {
 
   return (
     <>
-      <div className="mb-3 flex items-baseline justify-between gap-4">
-        <p className="text-[15px] text-muted first-letter:uppercase">{formatLongDate(today)}</p>
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="eyebrow mb-2 first-letter:uppercase">{formatLongDate(today)}</p>
+          <h1 className="font-display text-[30px] font-bold leading-tight tracking-[-0.02em]">{greeting(brusselsHour())}</h1>
+          <p className="mt-1 text-muted">Alles wat je doet, op één plek.</p>
+        </div>
         <Link
           href="/instellingen"
           className="text-sm text-muted underline decoration-line underline-offset-4 hover:text-text"
         >
           Indeling aanpassen
         </Link>
-      </div>
+      </header>
+
+      <Suspense fallback={<OverviewSkeleton />}>
+        <OverviewDashboard />
+      </Suspense>
       {expiring > 0 ? (
         <Link
           href="/tokens"
@@ -131,7 +146,7 @@ export default async function TodayPage() {
         </Suspense>
       ) : null}
 
-      <div className="space-y-10">
+      <div className="grid gap-10 xl:grid-cols-2 [&>*]:min-w-0">
         {order.map((id) => (
           <div key={id}>{sections[id]}</div>
         ))}

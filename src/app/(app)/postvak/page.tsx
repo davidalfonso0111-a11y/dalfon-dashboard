@@ -14,7 +14,7 @@ export default async function InboxPage() {
 
   return (
     <>
-      <PageHeader title="AI-postvak">
+      <PageHeader eyebrow="Systeem" title="AI-postvak">
         Voorstellen van je Telegram-assistent. Hij kan alleen hier iets klaarzetten, nergens anders. Pas als jij op
         Toevoegen klikt, wordt het een echte taak of idee.
       </PageHeader>

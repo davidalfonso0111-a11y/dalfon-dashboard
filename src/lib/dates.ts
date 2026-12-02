@@ -64,6 +64,20 @@ export function formatShortDate(iso: string, today: string): string {
     .replace(/\./g, "");
 }
 
+/** "15 nov" — kort, zonder weekdag. */
+export function formatDayMonth(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Intl.DateTimeFormat("nl-BE", { day: "numeric", month: "short", timeZone: "UTC" })
+    .format(new Date(Date.UTC(y, m - 1, d)))
+    .replace(/\./g, "");
+}
+
+/** Datum n dagen voor/na een kalenderdatum: addDays("2026-12-01", -1) → "2026-11-30". */
+export function addDays(iso: string, days: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
 /** Tijdstip in Belgische tijd, bv. "12 okt, 18:14". */
 export function formatDateTime(isoTimestamp: string): string {
   return new Intl.DateTimeFormat("nl-BE", {

@@ -44,7 +44,7 @@ describe("kleuren: keuzes inlezen", () => {
     expect(parseTextTone(undefined)).toBe("standard");
     expect(parseAccent("custom")).toBe("custom");
     expect(parseAccent("teal")).toBe("teal");
-    expect(parseAccent("x")).toBe("iris");
+    expect(parseAccent("x")).toBe("dalfon");
   });
 
   it("aanvaardt alleen een echte hexkleur als eigen accent", () => {
@@ -67,7 +67,7 @@ describe("kleuren: keuzes inlezen", () => {
 describe("kleuren: wat de app op de pagina zet", () => {
   it("standaardkeuzes zetten niets extra, zodat de gewone stijl geldt", () => {
     expect(
-      appearanceStyle({ theme: "dark", accent: "iris", customAccent: null, background: "night", textTone: "standard" }),
+      appearanceStyle({ theme: "dark", accent: "dalfon", customAccent: null, background: "dalfon", textTone: "standard" }),
     ).toEqual({});
   });
 
@@ -87,12 +87,13 @@ describe("kleuren: wat de app op de pagina zet", () => {
   });
 
   it("negeert een eigen accent zonder geldige kleur", () => {
-    const style = appearanceStyle({ theme: "dark", accent: "custom", customAccent: null, background: "night", textTone: "standard" });
+    const style = appearanceStyle({ theme: "dark", accent: "custom", customAccent: null, background: "dalfon", textTone: "standard" });
     expect(style).toEqual({});
   });
 
   it("de browserbalk op gsm volgt de achtergrond", () => {
     expect(themeColorFor({ theme: "dark", background: "black" })).toBe("#000000");
+    expect(themeColorFor({ theme: "light", background: "dalfon" })).toBe("#f4f6fb");
     expect(themeColorFor({ theme: "light", background: "night" })).toBe("#f3f5fa");
   });
 });

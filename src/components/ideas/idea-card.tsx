@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { deleteIdea, setIdeaStatus, updateIdea } from "@/app/(app)/ideeen/actions";
+import { startProjectFromIdea } from "@/app/(app)/projecten/actions";
+import Link from "next/link";
 import { IconPencil, IconTrash } from "@/components/icons";
 import { cx } from "@/components/ui";
 import { ImagePicker } from "@/components/trading/image-picker";
@@ -11,7 +13,16 @@ import { STATUS_LABEL, STATUSES, type Idea } from "@/lib/ideas/logic";
 
 const LONG_TEXT = 220;
 
-export function IdeaCard({ idea }: { idea: Idea }) {
+export function IdeaCard({
+  idea,
+  projectName = null,
+  canProjects = false,
+}: {
+  idea: Idea;
+  /** Naam van het project dat uit dit idee ontstond (of null). */
+  projectName?: string | null;
+  canProjects?: boolean;
+}) {
   const [mode, setMode] = useState<"view" | "edit" | "confirm-delete">("view");
   const [expanded, setExpanded] = useState(false);
   const [image, setImage] = useState<File | null>(null);
@@ -42,6 +53,14 @@ export function IdeaCard({ idea }: { idea: Idea }) {
     setError(null);
     startTransition(async () => {
       const result = await setIdeaStatus(idea.id, status);
+      if (!result.ok) setError(result.error);
+    });
+  }
+
+  function makeProject() {
+    setError(null);
+    startTransition(async () => {
+      const result = await startProjectFromIdea(idea.id, "internal");
       if (!result.ok) setError(result.error);
     });
   }
@@ -161,6 +180,23 @@ export function IdeaCard({ idea }: { idea: Idea }) {
         <div className="min-w-0 flex-1">
           <h3 className="break-words text-[16px] font-semibold leading-snug">{idea.title}</h3>
           <p className="mt-0.5 text-xs text-faint">{formatDateTime(idea.created_at)}</p>
+          {projectName ? (
+            <Link
+              href="/projecten"
+              className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-accent/15 px-2 py-0.5 text-xs font-medium text-accent-soft hover:bg-accent/25"
+            >
+              Project: {projectName}
+            </Link>
+          ) : canProjects && idea.status !== "dropped" ? (
+            <button
+              type="button"
+              onClick={makeProject}
+              disabled={pending}
+              className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-line-strong px-2 py-0.5 text-xs font-medium text-muted hover:border-accent hover:text-text"
+            >
+              Maak er een project van
+            </button>
+          ) : null}
         </div>
 
         {mode === "confirm-delete" ? (

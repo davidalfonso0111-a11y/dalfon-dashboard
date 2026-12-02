@@ -14,7 +14,7 @@ export default async function UsersPage() {
 
   return (
     <>
-      <PageHeader title="Gebruikers">
+      <PageHeader eyebrow="Systeem" title="Gebruikers">
         Maak gebruikers aan en kies welke functies ze mogen gebruiken. Iedereen begint met lege gegevens en ziet nooit de
         gegevens van een ander. AI-postvak, n8n, GitHub-koppeling en dit scherm blijven altijd alleen voor jou.
       </PageHeader>

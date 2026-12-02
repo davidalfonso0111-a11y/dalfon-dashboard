@@ -15,7 +15,7 @@ export function PasswordForm() {
     return (
       <div className="space-y-4">
         <FormMessage tone="info">Je nieuwe wachtwoord is opgeslagen.</FormMessage>
-        <Link href="/" className="text-sm text-accent underline underline-offset-4">
+        <Link href="/" className="text-sm text-accent-soft underline underline-offset-4">
           Naar Vandaag
         </Link>
       </div>

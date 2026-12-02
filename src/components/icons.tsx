@@ -154,6 +154,29 @@ export const IconCoins = (p: IconProps) => (
   </Base>
 );
 
+export const IconClip = (p: IconProps) => (
+  <Base {...p}>
+    <rect x="3" y="4" width="18" height="16" rx="3" />
+    <path d="m10 9 5 3-5 3z" />
+  </Base>
+);
+
+export const IconGrid = (p: IconProps) => (
+  <Base {...p}>
+    <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+    <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+    <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+    <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+  </Base>
+);
+
+export const IconTrend = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M3 17l6-6 4 4 8-8" />
+    <path d="M15 7h6v6" />
+  </Base>
+);
+
 export const IconBulb = (p: IconProps) => (
   <Base {...p}>
     <path d="M9.5 18h5M10.5 21h3" />

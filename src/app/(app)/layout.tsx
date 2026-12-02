@@ -25,11 +25,11 @@ export default async function AppLayout({
   const badges = { "/postvak": inboxCount, "/tokens": expiringCount };
 
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[232px_1fr]">
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-panel px-3 py-5 md:flex">
+    <div className="min-h-dvh md:grid md:grid-cols-[248px_1fr]">
+      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-line bg-panel/80 px-3 py-5 backdrop-blur md:flex">
         <Link
           href="/"
-          className="mb-7 block px-3"
+          className="mb-8 block px-3"
         >
           <Brand />
         </Link>
@@ -54,12 +54,15 @@ export default async function AppLayout({
               <ThemeToggle theme={theme} />
             </div>
           </div>
+          <p className="mt-4 font-display text-[9px] font-semibold uppercase tracking-[0.24em] text-faint">
+            Dalfon Digital Technologies
+          </p>
         </div>
       </aside>
 
       <div className="min-w-0">
         {/* Bovenbalk op gsm: logo en hamburgerknop */}
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-ink px-4 md:hidden">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between bg-ink/90 px-4 shadow-[inset_0_-2px_0_var(--color-accent)] backdrop-blur md:hidden">
           <Link href="/">
             <Brand />
           </Link>
@@ -92,7 +95,7 @@ export default async function AppLayout({
           />
         </header>
 
-        <main className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 md:px-10 md:pt-12">
+        <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 md:px-10 md:pt-10">
           {children}
         </main>
       </div>

@@ -18,7 +18,7 @@ export default async function TasksPage() {
 
   return (
     <>
-      <PageHeader title="Taken">
+      <PageHeader eyebrow="Werk" title="Taken">
         {groups
           ? `${openCount(groups)} open. Een taak blijft staan tot je ze afvinkt.`
           : null}

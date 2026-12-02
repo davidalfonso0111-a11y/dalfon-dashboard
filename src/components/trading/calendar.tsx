@@ -134,7 +134,7 @@ export function Calendar({
                   <span
                     className={cx(
                       "text-xs",
-                      isToday ? "font-semibold text-accent" : tone ? "text-text/70" : "text-muted",
+                      isToday ? "font-semibold text-accent-soft" : tone ? "text-text/70" : "text-muted",
                     )}
                   >
                     {dayNumber}

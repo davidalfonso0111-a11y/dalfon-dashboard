@@ -40,7 +40,7 @@ export default async function TradingPage({
 
   return (
     <>
-      <PageHeader title="Trading">Je trades per dag, in USD.</PageHeader>
+      <PageHeader eyebrow="Verdienen" title="Trading">Je trades per dag, in USD.</PageHeader>
       <TradingTabs active="kalender" />
       <MonthNav ym={ym} todayMonth={today.slice(0, 7)} />
       {!result.ok ? (

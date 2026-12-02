@@ -16,7 +16,7 @@ async function fetchFeed(revalidate: number): Promise<FfEvent[] | null> {
       redirect: "manual",
       next: { revalidate },
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      headers: { accept: "application/json", "user-agent": "ABStructured-ReadOnly/1.0" },
+      headers: { accept: "application/json", "user-agent": "DalfonDashboard-ReadOnly/1.0" },
     });
     if (!response.ok) {
       void response.body?.cancel().catch(() => undefined);

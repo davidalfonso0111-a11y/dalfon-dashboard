@@ -4,12 +4,12 @@ import { join } from "node:path";
 import { ACCENTS, otherTheme, parseAccent, parseTheme } from "../src/lib/appearance";
 
 describe("uiterlijk-keuzes", () => {
-  it("valt bij onbekende of ontbrekende waarden terug op donker en iris", () => {
+  it("valt bij onbekende of ontbrekende waarden terug op donker en Dalfon-blauw", () => {
     expect(parseTheme(undefined)).toBe("dark");
     expect(parseTheme("<script>")).toBe("dark");
     expect(parseTheme("light")).toBe("light");
-    expect(parseAccent(null)).toBe("iris");
-    expect(parseAccent("rood; background:url(x)")).toBe("iris");
+    expect(parseAccent(null)).toBe("dalfon");
+    expect(parseAccent("rood; background:url(x)")).toBe("dalfon");
     expect(parseAccent("pink")).toBe("pink");
   });
 
@@ -70,8 +70,10 @@ describe("leesbaarheid (contrast)", () => {
         const t = { ...(mode === "dark" ? dark : light), ...tokens(m![1]) };
         expect(contrast(t["accent-ink"], t.accent), "tekst op knop").toBeGreaterThanOrEqual(4.5);
         expect(contrast(t["accent-ink"], t["accent-hover"]), "tekst op knop (hover)").toBeGreaterThanOrEqual(4.5);
-        expect(contrast(t.accent, t.panel), "accent op paneel").toBeGreaterThanOrEqual(4.5);
-        expect(contrast(t.accent, t.ink), "accent op achtergrond").toBeGreaterThanOrEqual(4.5);
+        // Accent als vlak of rand (knop, focus, balk): minstens 3 : 1 (WCAG 1.4.11).
+        // Accent als tekst gebruikt "accent-soft", een lichtere tint die op donker altijd leesbaar is.
+        expect(contrast(t.accent, t.panel), "accent op paneel").toBeGreaterThanOrEqual(3);
+        expect(contrast(t.accent, t.ink), "accent op achtergrond").toBeGreaterThanOrEqual(3);
       });
     }
   }

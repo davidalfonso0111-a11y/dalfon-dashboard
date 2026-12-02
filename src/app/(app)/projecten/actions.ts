@@ -5,11 +5,15 @@ import { requireAdmin, requireFeature } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/result";
 import { reorderIds } from "@/lib/projects/logic";
+import { monthOf } from "@/lib/ledger/logic";
 import {
   addLinkSchema,
   createProjectSchema,
   id as idSchema,
   moveProjectSchema,
+  progressSchema,
+  projectDetailsSchema,
+  projectIncomeSchema,
   renameProjectSchema,
   setRepoSchema,
   updateLinkSchema,
@@ -27,6 +31,7 @@ const DELETE_FAILED = "Verwijderen mislukt. Probeer het opnieuw.";
 function refresh() {
   revalidatePath("/");
   revalidatePath("/projecten");
+  revalidatePath("/ideeen");
 }
 
 function firstIssue(error: { issues: Array<{ message: string }> }): string {
@@ -38,7 +43,10 @@ export async function createProject(
   formData: FormData,
 ): Promise<ActionResult> {
   const user = await requireFeature("projects");
-  const parsed = createProjectSchema.safeParse({ name: formData.get("name") ?? "" });
+  const parsed = createProjectSchema.safeParse({
+    name: formData.get("name") ?? "",
+    scope: formData.get("scope") ?? "internal",
+  });
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
 
   const supabase = await createClient();
@@ -53,6 +61,7 @@ export async function createProject(
   const { error } = await supabase.from("projects").insert({
     user_id: user.id,
     name: parsed.data.name,
+    scope: parsed.data.scope,
     sort_order: (last?.[0]?.sort_order ?? -1) + 1,
   });
   if (error) return { ok: false, error: SAVE_FAILED };
@@ -248,5 +257,145 @@ export async function setProjectRepo(id: string, repo: string): Promise<ActionRe
   if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
 
   refresh();
+  return { ok: true };
+}
+
+/** Details van een project: omschrijving, intern/extern, status, klant, budget en deadline. */
+export async function updateProjectDetails(formData: FormData): Promise<ActionResult> {
+  const user = await requireFeature("projects");
+  const parsed = projectDetailsSchema.safeParse({
+    id: formData.get("id"),
+    description: formData.get("description") ?? "",
+    scope: formData.get("scope") ?? "",
+    status: formData.get("status") ?? "",
+    client: formData.get("client") ?? "",
+    budget: formData.get("budget") ?? "",
+    deadline: formData.get("deadline") ?? "",
+  });
+  if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
+
+  const { id: projectId, budget, ...rest } = parsed.data;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("projects")
+    .update({
+      ...rest,
+      budget_cents: budget,
+      // Afgerond = 100 %.
+      ...(rest.status === "done" ? { progress: 100 } : {}),
+    })
+    .eq("id", projectId)
+    .eq("user_id", user.id)
+    .select("id");
+  if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
+
+  refresh();
+  return { ok: true };
+}
+
+/** Voortgang instellen met de schuifbalk (0–100). */
+export async function setProjectProgress(id: string, progress: number): Promise<ActionResult> {
+  const user = await requireFeature("projects");
+  const parsed = progressSchema.safeParse({ id, progress });
+  if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("projects")
+    .update({ progress: parsed.data.progress })
+    .eq("id", parsed.data.id)
+    .eq("user_id", user.id)
+    .select("id");
+  if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
+
+  refresh();
+  return { ok: true };
+}
+
+/** Een idee omzetten in een project. Het idee krijgt de status "Uitgewerkt". */
+export async function startProjectFromIdea(ideaId: string, scope: string): Promise<ActionResult> {
+  const user = await requireFeature("projects");
+  const parsedId = idSchema.safeParse(ideaId);
+  if (!parsedId.success) return { ok: false, error: "Onbekend idee." };
+
+  const supabase = await createClient();
+  const { data: idea, error: ideaError } = await supabase
+    .from("ideas")
+    .select("id, title, body")
+    .eq("id", parsedId.data)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (ideaError || !idea) return { ok: false, error: "Dit idee bestaat niet (meer)." };
+
+  const { data: last, error: lastError } = await supabase
+    .from("projects")
+    .select("sort_order")
+    .eq("user_id", user.id)
+    .order("sort_order", { ascending: false })
+    .limit(1);
+  if (lastError) return { ok: false, error: SAVE_FAILED };
+
+  const name = String(idea.title).trim().slice(0, 60);
+  const body = idea.body ? String(idea.body).slice(0, 2000) : null;
+  const { error } = await supabase.from("projects").insert({
+    user_id: user.id,
+    name,
+    description: body,
+    scope: scope === "external" ? "external" : "internal",
+    idea_id: idea.id,
+    sort_order: (last?.[0]?.sort_order ?? -1) + 1,
+  });
+  if (error) {
+    // 23505 = er bestaat al een project voor dit idee.
+    return { ok: false, error: error.code === "23505" ? "Van dit idee bestaat al een project." : SAVE_FAILED };
+  }
+
+  await supabase
+    .from("ideas")
+    .update({ status: "developed" })
+    .eq("id", idea.id)
+    .eq("user_id", user.id)
+    .eq("status", "new");
+
+  refresh();
+  return { ok: true };
+}
+
+/** Inkomst (of kost) voor een project: komt in de Boekhouding met bron Projecten. */
+export async function addProjectIncome(formData: FormData): Promise<ActionResult> {
+  const user = await requireFeature("projects");
+  const parsed = projectIncomeSchema.safeParse({
+    projectId: formData.get("projectId"),
+    date: formData.get("date") ?? "",
+    amount: formData.get("amount") ?? "",
+    description: formData.get("description") ?? "",
+  });
+  if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
+
+  const supabase = await createClient();
+  // Alleen voor je eigen project.
+  const { data: project } = await supabase
+    .from("projects")
+    .select("id")
+    .eq("id", parsed.data.projectId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (!project) return { ok: false, error: "Onbekend project." };
+
+  const { error } = await supabase.from("ledger_entries").insert({
+    user_id: user.id,
+    entry_date: parsed.data.date,
+    entry_month: monthOf(parsed.data.date),
+    amount_cents: parsed.data.amount,
+    category: parsed.data.amount > 0 ? "payout" : "other",
+    source: "projects",
+    project_id: parsed.data.projectId,
+    description: parsed.data.description,
+  });
+  if (error) return { ok: false, error: SAVE_FAILED };
+
+  refresh();
+  revalidatePath("/boekhouding");
+  revalidatePath("/financien");
   return { ok: true };
 }

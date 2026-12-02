@@ -25,12 +25,11 @@ function tone(cents: number) {
 export default async function LedgerPage() {
   await requireFeature("accounting");
   const result = await loadLedger();
-  const currentMonth = todayISO().slice(0, 7);
 
   if (!result.ok) {
     return (
       <>
-        <PageHeader title="Boekhouding">Je inkomsten en uitgaven per maand (trading, AI, clipping, projecten).</PageHeader>
+        <PageHeader eyebrow="Verdienen" title="Boekhouding">Je inkomsten en uitgaven per maand (trading, AI, clipping, projecten).</PageHeader>
         <LoadError what="Je boekhouding" />
       </>
     );
@@ -45,7 +44,7 @@ export default async function LedgerPage() {
 
   return (
     <>
-      <PageHeader title="Boekhouding">
+      <PageHeader eyebrow="Verdienen" title="Boekhouding">
         Je inkomsten en uitgaven per maand (trading, AI, clipping, projecten). Een bedrag met een min is een uitgave, zonder min een inkomst.
       </PageHeader>
 
@@ -72,7 +71,7 @@ export default async function LedgerPage() {
       </section>
 
       <div className="mb-8">
-        <AddEntryForm month={currentMonth} />
+        <AddEntryForm date={todayISO()} />
       </div>
 
       {entries.length === 0 ? (

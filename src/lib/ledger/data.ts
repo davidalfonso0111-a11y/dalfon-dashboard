@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { LoadResult } from "@/lib/result";
 import type { LedgerEntry } from "./logic";
 
-const COLUMNS = "id, entry_month, amount_cents, category, source, description, created_at";
+const COLUMNS = "id, entry_month, entry_date, amount_cents, category, source, project_id, description, created_at";
 
 /** Alle boekhoudregels van jou. Faalt zichtbaar, nooit stil. */
 export async function loadLedger(): Promise<LoadResult<LedgerEntry[]>> {
@@ -14,7 +14,7 @@ export async function loadLedger(): Promise<LoadResult<LedgerEntry[]>> {
     .from("ledger_entries")
     .select(COLUMNS)
     .eq("user_id", user.id)
-    .order("entry_month", { ascending: false })
+    .order("entry_date", { ascending: false })
     .limit(2000);
   if (error) {
     console.error("Boekhouding laden mislukt", { code: error.code });

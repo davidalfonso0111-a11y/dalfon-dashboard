@@ -12,7 +12,7 @@ export type N8nResult =
 
 /**
  * Leest de status van je n8n-workflows bij je EIGEN dashboard-server(s)
- * (de adressen uit N8N_STATUS_URL). Personal OS praat dus nooit rechtstreeks met n8n
+ * (de adressen uit N8N_STATUS_URL). Het dashboard praat dus nooit rechtstreeks met n8n
  * en kent dus geen enkel n8n-geheim:
  * - uitsluitend GET, zonder body en zonder inloggegevens
  * - redirects worden niet gevolgd

@@ -2,7 +2,7 @@ import "server-only";
 import { requireFeature } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { LoadResult } from "@/lib/result";
-import type { Project, ProjectLink } from "./logic";
+import { clampProgress, type Project, type ProjectLink } from "./logic";
 
 const LINK_COLUMNS =
   "id, project_id, label, url, kind, sort_order, last_state, last_status, last_checked_at, last_ok_at";
@@ -12,10 +12,10 @@ export async function loadProjects(): Promise<LoadResult<Project[]>> {
   const user = await requireFeature("projects");
   const supabase = await createClient();
 
-  const [projects, links] = await Promise.all([
+  const [projects, links, income] = await Promise.all([
     supabase
       .from("projects")
-      .select("id, name, sort_order, github_repo")
+      .select("id, name, sort_order, github_repo, description, scope, status, progress, client, budget_cents, deadline, idea_id")
       .eq("user_id", user.id)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true })
@@ -27,6 +27,12 @@ export async function loadProjects(): Promise<LoadResult<Project[]>> {
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true })
       .limit(1000),
+    supabase
+      .from("ledger_entries")
+      .select("project_id, amount_cents")
+      .eq("user_id", user.id)
+      .not("project_id", "is", null)
+      .limit(5000),
   ]);
 
   if (projects.error || links.error) {
@@ -35,6 +41,14 @@ export async function loadProjects(): Promise<LoadResult<Project[]>> {
       links: links.error?.code,
     });
     return { ok: false };
+  }
+
+  // Verdiensten per project. Lukt dit niet, dan tonen we de projecten toch (verdiend = 0).
+  const earned = new Map<string, number>();
+  if (income.error) console.error("Projectverdiensten laden mislukt", { code: income.error.code });
+  for (const row of income.data ?? []) {
+    const pid = row.project_id as string;
+    earned.set(pid, (earned.get(pid) ?? 0) + Number(row.amount_cents));
   }
 
   const byProject = new Map<string, ProjectLink[]>();
@@ -51,6 +65,15 @@ export async function loadProjects(): Promise<LoadResult<Project[]>> {
       name: p.name as string,
       sort_order: p.sort_order as number,
       github_repo: user.isAdmin ? ((p.github_repo as string | null) ?? null) : null,
+      description: (p.description as string | null) ?? null,
+      scope: p.scope === "external" ? "external" : "internal",
+      status: p.status === "paused" || p.status === "done" ? p.status : "active",
+      progress: clampProgress(p.progress),
+      client: (p.client as string | null) ?? null,
+      budget_cents: p.budget_cents === null || p.budget_cents === undefined ? null : Number(p.budget_cents),
+      deadline: (p.deadline as string | null) ?? null,
+      idea_id: (p.idea_id as string | null) ?? null,
+      earned_cents: earned.get(p.id as string) ?? 0,
       links: byProject.get(p.id as string) ?? [],
     })),
   };

@@ -1,36 +1,36 @@
 import { cx } from "./ui";
 
-/** Logo van AB structured: monogram "AB" in een afgerond vierkant, in de accentkleur. */
-export function Logo({ size = 28, className }: { size?: number; className?: string }) {
+/**
+ * Logo van Dalfon Digital Technologies: een "D" in een afgerond vierkant met een blauwe streep.
+ * Op donker wit met een zwarte D, op licht omgekeerd (volgt de tekstkleur).
+ */
+export function Logo({ size = 32, className }: { size?: number; className?: string }) {
   return (
-    <svg
-      viewBox="0 0 32 32"
-      width={size}
-      height={size}
-      aria-hidden="true"
-      className={cx("shrink-0", className)}
-    >
-      <rect width="32" height="32" rx="8" className="fill-accent" />
-      <g
+    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" className={cx("shrink-0", className)}>
+      <rect width="64" height="64" rx="15" className="fill-text" />
+      <path
+        d="M21 15h11a17 17 0 0 1 0 34H21z"
         fill="none"
-        strokeWidth="2.6"
-        strokeLinecap="round"
+        strokeWidth="5.5"
         strokeLinejoin="round"
-        className="stroke-accent-ink"
-      >
-        <path d="M5.5 22.5 10.75 9.5 16 22.5M7.4 18h6.7" />
-        <path d="M19 9.5v13M19 9.5h3.2a3.1 3.1 0 0 1 0 6.2H19M19 15.7h4a3.4 3.4 0 0 1 0 6.8H19" />
-      </g>
+        className="stroke-ink"
+      />
+      <path d="M21 32h14" strokeWidth="5.5" strokeLinecap="round" className="stroke-accent" />
     </svg>
   );
 }
 
-/** Logo met de naam ernaast. */
-export function Brand({ className }: { className?: string }) {
+/** Logo met woordmerk: DALFON / DASHBOARD, zoals in de Dalfon-huisstijl. */
+export function Brand({ className, sub = "Dashboard" }: { className?: string; sub?: string }) {
   return (
-    <span className={cx("inline-flex items-center gap-2.5", className)}>
+    <span className={cx("inline-flex items-center gap-3", className)} aria-label={`Dalfon ${sub}`}>
       <Logo />
-      <span className="text-[15px] font-semibold tracking-tight">AB structured</span>
+      <span className="grid leading-none" aria-hidden="true">
+        <b className="font-display text-[16px] font-extrabold tracking-[0.2em] text-text">DALFON</b>
+        <i className="mt-1 font-display text-[8px] font-semibold not-italic tracking-[0.32em] text-accent-soft uppercase">
+          {sub}
+        </i>
+      </span>
     </span>
   );
 }
