@@ -24,6 +24,7 @@ import { LoadError } from "@/components/load-error";
 import { AddHoldingForm } from "@/components/finance/add-holding-form";
 import { HoldingRow } from "@/components/finance/holding-row";
 import { WisePanel } from "@/components/finance/wise-panel";
+import { MoneyFlow } from "@/components/finance/money-flow";
 import { loadWiseAccount } from "@/lib/wise/client";
 
 export const metadata: Metadata = { title: "Financiën" };
@@ -39,7 +40,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
     loadLedger(),
     loadHoldings(),
     loadBtcPriceEur(),
-    loadWiseAccount(),
+    loadWiseAccount({ withTransactions: true }),
   ]);
   const currentMonth = todayISO().slice(0, 7);
   const currentYear = currentMonth.slice(0, 4);
@@ -67,14 +68,15 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                 <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5 [&>*]:min-w-0">
                   <StatTile
                     hero
+                    className="col-span-2 lg:col-span-1"
                     label="Totaal vermogen"
                     value={worth.totalCents === null ? "—" : formatEuro(worth.totalCents)}
                     sub={
                       worth.totalCents === null
                         ? "BTC-koers niet beschikbaar"
-                        : worth.ledgerCounted
-                          ? "rekeningen + sparen + BTC + boekhouding"
-                          : "Wise live + rekeningen + sparen + BTC"
+                        : worth.wiseCents !== null
+                          ? "Wise live + rekeningen + sparen + BTC + boekhouding"
+                          : "rekeningen + sparen + BTC + boekhouding"
                     }
                   />
                   <StatTile
@@ -85,9 +87,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                     sub={
                       !ledger.ok
                         ? "kon niet laden"
-                        : worth.ledgerCounted
-                          ? `${ledger.data.length} regels, + en −`
-                          : "telt niet extra mee: zit al in je Wise-saldo"
+                        : `${ledger.data.length} regels, + en −`
                     }
                   />
                   <StatTile
@@ -167,6 +167,17 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
             );
           })()
         )}
+      </section>
+
+      <section aria-labelledby="stroom-titel" className="mb-10">
+        <h2 id="stroom-titel" className="mb-3 font-display text-lg font-bold">
+          Inkomsten en uitgaven per maand
+        </h2>
+        <MoneyFlow
+          wise={wise.state === "ok" ? wise.data.transactions : wise.state === "error" ? { ok: false, detail: wise.detail } : null}
+          ledger={ledger.ok ? ledger.data.map((e) => ({ date: e.entry_date, cents: e.amount_cents })) : []}
+          thisMonth={currentMonth}
+        />
       </section>
 
       <section aria-labelledby="bron-titel" className="mb-10">
@@ -258,7 +269,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                     <tbody className="divide-y divide-line">
                       {[...months].reverse().map((m) => (
                         <tr key={m.month}>
-                          <td className="px-3 py-2 capitalize">{monthLabel(m.month)}</td>
+                          <td className="whitespace-nowrap px-3 py-2 capitalize">{monthLabel(m.month)}</td>
                           {SOURCES.map((s) => (
                             <td key={s} className={cx("px-3 py-2 text-right", m.net[s] === 0 ? "text-faint" : tone(m.net[s]))}>
                               {m.net[s] === 0 ? "—" : formatSignedEuro(m.net[s])}

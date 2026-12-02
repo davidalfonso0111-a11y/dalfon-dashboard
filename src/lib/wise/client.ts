@@ -9,9 +9,16 @@ import {
   pickProfileId,
   toEur,
   wiseTotals,
+  MAX_CURRENCIES,
+  WISE_HISTORY_START,
+  parseActivitiesPage,
+  transactionsToEur,
   type WiseBalanceEur,
   type WiseTotals,
+  type WiseTransaction,
+  type WiseTransactionEur,
 } from "./rules";
+import { todayISO } from "@/lib/dates";
 
 const TIMEOUT_MS = 6000;
 const MAX_BYTES = 500_000;
@@ -19,15 +26,31 @@ const MAX_BYTES = 500_000;
 const BALANCE_REVALIDATE_S = 60;
 /** Profiel en koersen veranderen trager. */
 const SLOW_REVALIDATE_S = 15 * 60;
+/** Transacties hooguit om de 5 minuten opnieuw ophalen. */
+const ACTIVITY_REVALIDATE_S = 5 * 60;
+/** Hooguit zoveel pagina's van 100 transacties. */
+const MAX_PAGES = 20;
 
-export type WiseAccount = { balances: WiseBalanceEur[]; totals: WiseTotals; fetchedAt: string };
-export type WiseResult = { state: "ok"; data: WiseAccount } | { state: "off" | "error"; detail: string };
+/** Transacties sinds WISE_HISTORY_START; truncated = er waren er meer dan we ophaalden. */
+export type WiseTransactions = { ok: true; data: WiseTransactionEur[]; truncated: boolean } | { ok: false; detail: string };
+
+export type WiseAccount = {
+  balances: WiseBalanceEur[];
+  totals: WiseTotals;
+  /** null als niet gevraagd. */
+  transactions: WiseTransactions | null;
+  fetchedAt: string;
+};
+export type WiseResult =
+  | { state: "ok"; data: WiseAccount }
+  | { state: "off"; detail: string }
+  | { state: "error"; detail: string };
 
 type Get = { ok: true; json: unknown } | { ok: false; detail: string };
 
 /**
  * Enige plek die met Wise praat, en alleen om te LEZEN:
- * - uitsluitend GET naar api.wise.com: je profiel, je saldi en wisselkoersen
+ * - uitsluitend GET naar api.wise.com: je profiel, je saldi, je activiteiten (transacties) en wisselkoersen
  * - geen body, redirects worden niet gevolgd, er wordt nooit geld verplaatst
  * - de token komt alleen uit de server-omgeving (WISE_API_TOKEN), nooit uit invoer, en gaat nooit naar de browser
  */
@@ -56,8 +79,47 @@ async function wiseGet(token: string, path: string, revalidate: number): Promise
   }
 }
 
-/** Je Wise-saldi (rekeningen en potjes), omgerekend naar euro. */
-export async function loadWiseAccount(): Promise<WiseResult> {
+async function loadRates(token: string, currencies: string[]): Promise<Record<string, number | null>> {
+  return Object.fromEntries(
+    await Promise.all(
+      currencies.map(async (c) => {
+        const r = await wiseGet(token, `/v1/rates?source=${c}&target=EUR`, SLOW_REVALIDATE_S);
+        return [c, r.ok ? parseRate(r.json, c) : null] as const;
+      }),
+    ),
+  );
+}
+
+/** Al je Wise-transacties sinds WISE_HISTORY_START, pagina per pagina (hooguit MAX_PAGES × 100). */
+async function loadTransactions(token: string, profileId: string): Promise<WiseTransactions> {
+  const since = encodeURIComponent(new Date(`${WISE_HISTORY_START}T00:00:00+02:00`).toISOString());
+  const list: WiseTransaction[] = [];
+  let cursor: string | null = null;
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const next: string = cursor ? `&nextCursor=${encodeURIComponent(cursor)}` : "";
+    const r = await wiseGet(token, `/v1/profiles/${encodeURIComponent(profileId)}/activities?since=${since}&size=100${next}`, ACTIVITY_REVALIDATE_S);
+    if (!r.ok) return { ok: false, detail: r.detail };
+    const parsed = parseActivitiesPage(r.json, (iso) => todayISO(new Date(iso)));
+    if (!parsed) return { ok: false, detail: "Antwoord van Wise niet begrepen" };
+    list.push(...parsed.transactions);
+    cursor = parsed.cursor;
+    if (!cursor) break;
+  }
+  const unique = [...new Map(list.map((t) => [t.id, t])).values()].filter((t) => t.date >= WISE_HISTORY_START);
+  const currencies = [...new Set(unique.map((t) => t.currency).filter((c) => c !== "EUR"))].sort().slice(0, MAX_CURRENCIES);
+  const rates = await loadRates(token, currencies);
+  return {
+    ok: true,
+    data: transactionsToEur(unique, rates).sort((a, b) => b.date.localeCompare(a.date)),
+    truncated: cursor !== null,
+  };
+}
+
+/**
+ * Je Wise-saldi (rekeningen en potjes), omgerekend naar euro.
+ * Met `withTransactions` ook je inkomsten en uitgaven op Wise sinds WISE_HISTORY_START.
+ */
+export async function loadWiseAccount({ withTransactions = false } = {}): Promise<WiseResult> {
   // De token is van de beheerder: andere gebruikers zien nooit zijn saldo.
   const viewer = await getAuthorizedUser();
   if (!viewer?.isAdmin) return { state: "off", detail: "Alleen voor de beheerder" };
@@ -73,21 +135,17 @@ export async function loadWiseAccount(): Promise<WiseResult> {
     if (!profileId) return { state: "error", detail: "Geen Wise-profiel gevonden bij deze token" };
   }
 
-  const b = await wiseGet(token, `/v4/profiles/${encodeURIComponent(profileId)}/balances?types=STANDARD,SAVINGS`, BALANCE_REVALIDATE_S);
+  const [b, transactions] = await Promise.all([
+    wiseGet(token, `/v4/profiles/${encodeURIComponent(profileId)}/balances?types=STANDARD,SAVINGS`, BALANCE_REVALIDATE_S),
+    withTransactions ? loadTransactions(token, profileId) : Promise.resolve(null),
+  ]);
   if (!b.ok) return { state: "error", detail: b.detail };
   const balances = parseBalances(b.json);
   if (!balances) return { state: "error", detail: "Antwoord van Wise niet begrepen" };
 
-  const currencies = currenciesToConvert(balances);
-  const rates = Object.fromEntries(
-    await Promise.all(
-      currencies.map(async (c) => {
-        const r = await wiseGet(token, `/v1/rates?source=${c}&target=EUR`, SLOW_REVALIDATE_S);
-        return [c, r.ok ? parseRate(r.json, c) : null] as const;
-      }),
-    ),
-  );
-
-  const converted = toEur(balances, rates);
-  return { state: "ok", data: { balances: converted, totals: wiseTotals(converted), fetchedAt: new Date().toISOString() } };
+  const converted = toEur(balances, await loadRates(token, currenciesToConvert(balances)));
+  return {
+    state: "ok",
+    data: { balances: converted, totals: wiseTotals(converted), transactions, fetchedAt: new Date().toISOString() },
+  };
 }

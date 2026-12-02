@@ -17,6 +17,8 @@ import { PERIOD_PHRASE, inRange, parsePeriod, periodRange } from "@/lib/period";
 import { LoadError } from "@/components/load-error";
 import { AddEntryForm } from "@/components/ledger/add-entry-form";
 import { EntryRow } from "@/components/ledger/entry-row";
+import { WiseLedger } from "@/components/finance/wise-ledger";
+import { loadWiseAccount } from "@/lib/wise/client";
 
 export const metadata: Metadata = { title: "Boekhouding" };
 
@@ -27,7 +29,7 @@ function tone(cents: number) {
 export default async function LedgerPage({ searchParams }: { searchParams: Promise<{ periode?: string }> }) {
   await requireFeature("accounting");
   const period = parsePeriod((await searchParams).periode);
-  const result = await loadLedger();
+  const [result, wise] = await Promise.all([loadLedger(), loadWiseAccount({ withTransactions: true })]);
 
   if (!result.ok) {
     return (
@@ -62,20 +64,20 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
         <h2 id="totaal-titel" className="sr-only">
           Totaal
         </h2>
-        <div className="grid gap-3 sm:grid-cols-3 [&>*]:min-w-0">
-          <div className="rounded-2xl border border-line bg-panel p-4">
-            <p className="text-sm text-muted">Netto {since ?? ""}</p>
-            <p className={cx("mt-1 text-3xl font-semibold tabular-nums", tone(total.net))}>
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 [&>*]:min-w-0">
+          <div className="rounded-2xl border border-line bg-panel p-3 sm:p-4">
+            <p className="truncate text-xs text-muted sm:text-sm">Netto<span className="hidden sm:inline"> {since ?? ""}</span></p>
+            <p className={cx("mt-1 truncate text-[17px] font-semibold tabular-nums sm:text-3xl", tone(total.net))}>
               {formatSignedEuro(total.net)}
             </p>
           </div>
-          <div className="rounded-2xl border border-line bg-panel p-4">
-            <p className="text-sm text-muted">Inkomsten</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums text-ok">{formatSignedEuro(total.income)}</p>
+          <div className="rounded-2xl border border-line bg-panel p-3 sm:p-4">
+            <p className="text-xs text-muted sm:text-sm">Inkomsten</p>
+            <p className="mt-1 truncate text-[17px] font-semibold tabular-nums text-ok sm:text-2xl">{formatSignedEuro(total.income)}</p>
           </div>
-          <div className="rounded-2xl border border-line bg-panel p-4">
-            <p className="text-sm text-muted">Uitgaven</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">{formatSignedEuro(total.expenses)}</p>
+          <div className="rounded-2xl border border-line bg-panel p-3 sm:p-4">
+            <p className="text-xs text-muted sm:text-sm">Uitgaven</p>
+            <p className="mt-1 truncate text-[17px] font-semibold tabular-nums sm:text-2xl">{formatSignedEuro(total.expenses)}</p>
           </div>
         </div>
       </section>
@@ -148,6 +150,8 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
           </section>
         </>
       )}
+
+      <WiseLedger wise={wise} inPeriod={(d) => inRange(d, range)} />
     </>
   );
 }

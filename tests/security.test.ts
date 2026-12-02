@@ -239,7 +239,7 @@ describe("uitgaande netwerkcalls", () => {
     expect(src).toMatch(/^import "server-only";/);
   });
 
-  it("de Wise-lezer doet alleen GET naar api.wise.com (profiel, saldi, koersen), token alleen uit de omgeving", () => {
+  it("de Wise-lezer doet alleen GET naar api.wise.com (profiel, saldi, activiteiten, koersen), token alleen uit de omgeving", () => {
     const src = read(join(SRC, WISE_FILE));
     expect(src.match(/\bfetch\(/g)?.length).toBe(1);
     expect(src).toMatch(/method: "GET"/);
@@ -250,10 +250,10 @@ describe("uitgaande netwerkcalls", () => {
     expect(src).toMatch(/`https:\/\/api\.wise\.com\$\{path\}/);
     // Alleen deze leespaden: nooit transfers, quotes, statements of andere schrijf-endpoints.
     const paths = [...src.matchAll(/wiseGet\(token, ["`]([^`"]+)["`]/g)].map((m) => m[1]);
-    expect(paths).toHaveLength(3);
+    expect(paths).toHaveLength(4);
     for (const p of paths) {
       expect(p).toMatch(
-        /^\/v2\/profiles$|^\/v4\/profiles\/\$\{encodeURIComponent\(profileId\)\}\/balances\?types=STANDARD,SAVINGS$|^\/v1\/rates\?source=\$\{c\}&target=EUR$/,
+        /^\/v2\/profiles$|^\/v1\/profiles\/\$\{encodeURIComponent\(profileId\)\}\/activities\?since=\$\{since\}&size=100\$\{next\}$|^\/v4\/profiles\/\$\{encodeURIComponent\(profileId\)\}\/balances\?types=STANDARD,SAVINGS$|^\/v1\/rates\?source=\$\{c\}&target=EUR$/,
       );
     }
     expect(src).not.toMatch(/transfers|quotes|statement|recipients|accounts/i);

@@ -73,7 +73,6 @@ describe("financiën: vermogen", () => {
       cashCents: 120050,
       savingsCents: 0,
       ledgerCents: 0,
-      ledgerCounted: true,
       wiseCents: null,
       btcSats: 50_000_000,
       btcCents: 4_000_000,
@@ -100,15 +99,14 @@ describe("financiën: vermogen", () => {
     expect(netWorth(list, null, 5000).totalCents).toBeNull();
   });
 
-  it("met Wise live: saldo telt mee, boekhouding niet dubbel", () => {
-    const w = netWorth(list, 80000, 999_999, { cashCents: 300_000, savingsCents: 50_000 });
+  it("met Wise live: Wise-saldo en boekhouding tellen allebei mee, los van elkaar", () => {
+    const w = netWorth(list, 80000, 10_000, { cashCents: 300_000, savingsCents: 50_000 });
     expect(w).toMatchObject({
       cashCents: 420050,
       savingsCents: 50_000,
       wiseCents: 350_000,
-      ledgerCents: 999_999,
-      ledgerCounted: false,
-      totalCents: 4_470_050,
+      ledgerCents: 10_000,
+      totalCents: 4_480_050,
     });
   });
 
