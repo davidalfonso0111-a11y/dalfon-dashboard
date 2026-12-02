@@ -1,13 +1,15 @@
 import "server-only";
 import type { LoadResult } from "@/lib/result";
 import type { WiseResult } from "@/lib/wise/client";
-import { cryptoToAuto, wiseToAuto, type AutoItem, type CryptoChange } from "./auto";
+import type { BtcWalletResult } from "@/lib/btcwallet/client";
+import { cryptoToAuto, walletToAuto, wiseToAuto, type AutoItem, type CryptoChange } from "./auto";
 
 /** Wise-transacties en crypto-wijzigingen samen als automatische regels, plus meldingen voor wat ontbreekt. */
 export function buildAuto(
   wise: WiseResult,
   crypto: LoadResult<CryptoChange[]>,
   btcPriceEur: number | null,
+  wallet: BtcWalletResult,
 ): { items: AutoItem[]; notes: string[] } {
   const notes: string[] = [];
   let items: AutoItem[] = [];
@@ -23,6 +25,9 @@ export function buildAuto(
 
   if (!crypto.ok) notes.push("Crypto-wijzigingen nog niet beschikbaar (voer het SQL-bestand uit in Supabase).");
   else items = items.concat(cryptoToAuto(crypto.data, btcPriceEur));
+
+  if (wallet.state === "error") notes.push(`Je bitcoin-wallet laden lukte niet: ${wallet.detail}`);
+  else if (wallet.state === "ok") items = items.concat(walletToAuto(wallet.data.txs, btcPriceEur));
 
   items.sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
   return { items, notes };

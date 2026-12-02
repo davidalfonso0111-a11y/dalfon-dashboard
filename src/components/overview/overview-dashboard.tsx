@@ -8,6 +8,7 @@ import { loadHoldings } from "@/lib/finance/data";
 import { loadBtcPriceEur } from "@/lib/finance/btc-price";
 import { formatEuro, netWorth } from "@/lib/finance/logic";
 import { loadWiseAccount } from "@/lib/wise/client";
+import { loadBtcWallet } from "@/lib/btcwallet/client";
 import { loadTasks } from "@/lib/tasks/data";
 import { groupTasks } from "@/lib/tasks/logic";
 import { loadProjects } from "@/lib/projects/data";
@@ -52,7 +53,7 @@ export async function OverviewDashboard({ period }: { period: Period }) {
   const phrase = PERIOD_PHRASE[period];
 
   const accounting = canUse(user, "accounting");
-  const [ledger, holdings, btc, tasks, projects, clipping, trades, payouts, wise] = await Promise.all([
+  const [ledger, holdings, btc, tasks, projects, clipping, trades, payouts, wise, wallet] = await Promise.all([
     accounting ? loadLedger() : null,
     accounting ? loadHoldings() : null,
     accounting ? loadBtcPriceEur() : null,
@@ -62,6 +63,7 @@ export async function OverviewDashboard({ period }: { period: Period }) {
     canUse(user, "trading") ? loadMonthTrades(month) : null,
     canUse(user, "trading") ? loadTradingPayouts() : null,
     accounting ? loadWiseAccount() : null,
+    accounting ? loadBtcWallet() : null,
   ]);
 
   const entries = ledger?.ok ? ledger.data : null;
@@ -74,7 +76,12 @@ export async function OverviewDashboard({ period }: { period: Period }) {
   const payoutUsd = periodPayouts?.reduce((s, p) => s + (p.amount_usd_cents ?? 0), 0) ?? 0;
   const periodClips = clipping?.ok ? clipping.data.clips.filter((c) => inRange(c.posted_on, range)) : null;
   const periodViews = periodClips?.reduce((s, c) => s + c.views, 0) ?? 0;
-  const worth = holdings?.ok ? netWorth(holdings.data, btc ?? null, wise?.state === "ok" ? wise.data.totals : null) : null;
+  const worth = holdings?.ok ? netWorth(
+        holdings.data,
+        btc ?? null,
+        wise?.state === "ok" ? wise.data.totals : null,
+        wallet?.state === "ok" ? wallet.data.sats : 0,
+      ) : null;
   const taskGroups = tasks?.ok ? groupTasks(tasks.data, today) : null;
   const pStats = projects?.ok ? projectStats(projects.data) : null;
   const cStats = clipping?.ok ? clipStats(clipping.data.clips, today) : null;

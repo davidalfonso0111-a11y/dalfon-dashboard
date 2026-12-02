@@ -85,10 +85,16 @@ export type WiseLive = { cashCents: number; savingsCents: number };
  * De Boekhouding telt NIET mee (wens David, 2026-12-02): dat is een logboek. Wise en crypto komen er
  * automatisch in, en je eigen regels dienen om te controleren of alles klopt.
  */
-export function netWorth(holdings: Holding[], btcPriceEur: number | null, wise: WiseLive | null = null): NetWorth {
+export function netWorth(
+  holdings: Holding[],
+  btcPriceEur: number | null,
+  wise: WiseLive | null = null,
+  /** Live saldo van je eigen wallet (satoshi), naast wat je zelf invult. */
+  walletSats = 0,
+): NetWorth {
   let cashCents = 0;
   let savingsCents = 0;
-  let btcSats = 0;
+  let btcSats = walletSats;
   for (const h of holdings) {
     if (h.kind === "btc") btcSats += h.amount_sats ?? 0;
     else if (h.kind === "savings") savingsCents += h.amount_cents ?? 0;

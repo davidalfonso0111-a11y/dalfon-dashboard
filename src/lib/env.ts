@@ -74,6 +74,14 @@ export function wiseProfileId(): string | undefined {
 }
 
 /**
+ * Optioneel: je eigen bitcoin-wallet, alleen PUBLIEKE gegevens: adressen en/of een xpub/ypub/zpub
+ * (bv. uit Ledger Live), gescheiden door komma's. Nooit je 24 woorden of een private key.
+ */
+export function btcWallet(): string | undefined {
+  return read("BTC_WALLET");
+}
+
+/**
  * Optioneel: adres van je eigen dashboard-server die de n8n-status levert
  * (bv. https://abtest.website/api/workflows). Geen sleutel nodig.
  */

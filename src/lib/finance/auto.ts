@@ -74,6 +74,27 @@ export function cryptoToAuto(changes: CryptoChange[], btcPriceNow: number | null
     });
 }
 
+/** Transacties van je eigen wallet → regels (koers van toen, anders die van nu). */
+export function walletToAuto(
+  txs: { txid: string; time: number | null; deltaSats: number; priceEur: number | null }[],
+  btcPriceNow: number | null,
+): AutoItem[] {
+  return txs.map((t) => {
+    const price = t.priceEur ?? btcPriceNow;
+    const sign: 1 | -1 = t.deltaSats > 0 ? 1 : -1;
+    return {
+      id: `wallet-${t.txid}`,
+      date: todayISO(t.time === null ? new Date() : new Date(t.time * 1000)),
+      title: `${sign > 0 ? "BTC ontvangen" : "BTC verzonden"}${t.time === null ? " (onbevestigd)" : ""}`,
+      origin: "crypto" as const,
+      sign,
+      native: formatBtc(Math.abs(t.deltaSats)),
+      eurCents: price === null ? null : Math.round((t.deltaSats / SATS_PER_BTC) * price * 100),
+      approx: true,
+    };
+  });
+}
+
 export type CompareRow = {
   month: string;
   autoIncome: number;

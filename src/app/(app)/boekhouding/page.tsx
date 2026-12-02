@@ -22,6 +22,7 @@ import { loadWiseAccount } from "@/lib/wise/client";
 import { loadCryptoChanges } from "@/lib/finance/crypto-data";
 import { loadBtcPriceEur } from "@/lib/finance/btc-price";
 import { buildAuto } from "@/lib/finance/auto-data";
+import { loadBtcWallet } from "@/lib/btcwallet/client";
 import { compareByMonth } from "@/lib/finance/auto";
 import { WISE_HISTORY_START } from "@/lib/wise/rules";
 
@@ -34,11 +35,12 @@ function tone(cents: number) {
 export default async function LedgerPage({ searchParams }: { searchParams: Promise<{ periode?: string }> }) {
   await requireFeature("accounting");
   const period = parsePeriod((await searchParams).periode);
-  const [result, wise, crypto, btcPrice] = await Promise.all([
+  const [result, wise, crypto, btcPrice, wallet] = await Promise.all([
     loadLedger(),
     loadWiseAccount({ withTransactions: true }),
     loadCryptoChanges(),
     loadBtcPriceEur(),
+    loadBtcWallet(),
   ]);
 
   if (!result.ok) {
@@ -61,7 +63,7 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
   const categories = totalsByCategory(entries);
   const since = period === "alles" ? sinceLabel(groupByMonth(all)) : PERIOD_PHRASE[period];
   const maxCategory = Math.max(1, ...categories.map((c) => Math.abs(c.net)));
-  const auto = buildAuto(wise, crypto, btcPrice);
+  const auto = buildAuto(wise, crypto, btcPrice, wallet);
   const autoInPeriod = auto.items.filter((a) => inRange(a.date, range));
   const today = todayISO();
   // Vergelijken per maand: vanaf 1 september, of later als de gekozen periode later begint.
@@ -189,7 +191,7 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
           Automatisch: Wise en crypto
         </h2>
         <p className="mb-3 text-sm text-muted">
-          Rechtstreeks uit Wise (sinds 1 september) en uit je BTC-aanpassingen in Financiën. Alleen lezen.
+          Rechtstreeks uit Wise (sinds 1 september), je bitcoin-wallet en je BTC-aanpassingen in Financiën. Alleen lezen.
         </p>
         <AutoLedger items={autoInPeriod} notes={auto.notes} />
       </section>

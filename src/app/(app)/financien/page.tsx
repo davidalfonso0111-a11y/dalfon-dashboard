@@ -28,6 +28,8 @@ import { MoneyFlow } from "@/components/finance/money-flow";
 import { loadWiseAccount } from "@/lib/wise/client";
 import { loadCryptoChanges } from "@/lib/finance/crypto-data";
 import { buildAuto } from "@/lib/finance/auto-data";
+import { loadBtcWallet } from "@/lib/btcwallet/client";
+import { BtcWalletPanel } from "@/components/finance/btc-wallet-panel";
 
 export const metadata: Metadata = { title: "Financiën" };
 
@@ -38,14 +40,15 @@ function tone(cents: number) {
 export default async function FinancePage({ searchParams }: { searchParams: Promise<{ periode?: string }> }) {
   await requireFeature("accounting");
   const period = parsePeriod((await searchParams).periode);
-  const [ledger, holdings, btcPrice, wise, crypto] = await Promise.all([
+  const [ledger, holdings, btcPrice, wise, crypto, wallet] = await Promise.all([
     loadLedger(),
     loadHoldings(),
     loadBtcPriceEur(),
     loadWiseAccount({ withTransactions: true }),
     loadCryptoChanges(),
+    loadBtcWallet(),
   ]);
-  const auto = buildAuto(wise, crypto, btcPrice);
+  const auto = buildAuto(wise, crypto, btcPrice, wallet);
   const currentMonth = todayISO().slice(0, 7);
   const currentYear = currentMonth.slice(0, 4);
 
@@ -63,7 +66,12 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
           <LoadError what="Je bezittingen" />
         ) : (
           (() => {
-            const worth = netWorth(holdings.data, btcPrice, wise.state === "ok" ? wise.data.totals : null);
+            const worth = netWorth(
+              holdings.data,
+              btcPrice,
+              wise.state === "ok" ? wise.data.totals : null,
+              wallet.state === "ok" ? wallet.data.sats : 0,
+            );
             const savings = holdings.data.filter((h) => h.kind === "savings");
             const others = holdings.data.filter((h) => h.kind !== "savings");
             return (
@@ -114,6 +122,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                   />
                 </div>
                 <WisePanel wise={wise} />
+                <BtcWalletPanel wallet={wallet} btcPriceEur={btcPrice} />
                 <Panel title="Spaarrekeningen" eyebrow="Sparen" className="mb-4">
                   {savings.length > 0 ? (
                     <>
