@@ -26,7 +26,7 @@ export async function createHolding(formData: FormData): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.from("holdings").insert({ user_id: user.id, ...parsed.data });
   if (error) return { ok: false, error: SAVE_FAILED };
-  revalidatePath("/financien");
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 
@@ -45,7 +45,7 @@ export async function updateHolding(formData: FormData): Promise<ActionResult> {
     .eq("user_id", user.id)
     .select("id");
   if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
-  revalidatePath("/financien");
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 
@@ -57,6 +57,6 @@ export async function deleteHolding(id: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.from("holdings").delete().eq("id", parsed.data).eq("user_id", user.id);
   if (error) return { ok: false, error: "Verwijderen mislukt. Probeer het opnieuw." };
-  revalidatePath("/financien");
+  revalidatePath("/", "layout");
   return { ok: true };
 }

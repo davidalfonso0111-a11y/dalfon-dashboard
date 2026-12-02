@@ -13,7 +13,8 @@ const SAVE_FAILED = "Opslaan mislukt. Probeer het opnieuw.";
 const DELETE_FAILED = "Verwijderen mislukt. Probeer het opnieuw.";
 
 function refresh() {
-  for (const path of ["/", "/clipping", "/financien", "/boekhouding"]) revalidatePath(path);
+  // Bedragen tellen overal mee: alle pagina's meteen opnieuw rekenen.
+  revalidatePath("/", "layout");
 }
 
 function firstIssue(error: { issues: Array<{ message: string }> }): string {

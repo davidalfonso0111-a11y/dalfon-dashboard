@@ -12,7 +12,8 @@ import type { ActionResult } from "@/lib/result";
 const SAVE_FAILED = "Opslaan mislukt. Probeer het opnieuw.";
 
 function refresh() {
-  for (const path of ["/", "/boekhouding", "/financien", "/projecten", "/clipping", "/trading/payouts"]) revalidatePath(path);
+  // Bedragen tellen overal mee: alle pagina's meteen opnieuw rekenen.
+  revalidatePath("/", "layout");
 }
 
 function parse(formData: FormData) {
