@@ -53,6 +53,14 @@ export const IconProjects = (p: IconProps) => (
   </Base>
 );
 
+export const IconBriefcase = (p: IconProps) => (
+  <Base {...p}>
+    <rect x="3.5" y="7" width="17" height="12.5" rx="2" />
+    <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7" />
+    <path d="M3.5 12.5h17" />
+  </Base>
+);
+
 export const IconFlow = (p: IconProps) => (
   <Base {...p}>
     <circle cx="6" cy="7" r="2.5" />

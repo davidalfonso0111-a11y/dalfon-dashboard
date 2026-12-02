@@ -11,6 +11,7 @@ import {
   IconInbox,
   IconKey,
   IconLedger,
+  IconBriefcase,
   IconProjects,
   IconTasks,
   IconSettings,
@@ -28,6 +29,7 @@ export const NAV_ITEMS = [
   { href: "/taken", label: "Taken", Icon: IconTasks, group: "Werk" },
   { href: "/ideeen", label: "Ideeën", Icon: IconBulb, group: "Werk" },
   { href: "/projecten", label: "Projecten", Icon: IconProjects, group: "Werk" },
+  { href: "/projecten/portfolio", label: "Portfolio", Icon: IconBriefcase, group: "Werk" },
   { href: "/clipping", label: "AI Clipper", Icon: IconClip, group: "Verdienen" },
   { href: "/trading", label: "Trading", Icon: IconTrend, group: "Verdienen" },
   { href: "/financien", label: "Financiën", Icon: IconCoins, group: "Verdienen" },
@@ -49,7 +51,10 @@ export function groupedItems(visible?: string[]) {
 }
 
 export function isActiveRoute(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+  if (href === "/") return pathname === "/";
+  if (!pathname.startsWith(href)) return false;
+  // Een dieper menu-item (bv. Portfolio onder Projecten) wint van het bovenliggende.
+  return !NAV_ITEMS.some((i) => i.href.length > href.length && i.href.startsWith(href) && pathname.startsWith(i.href));
 }
 
 /** Verticale navigatie voor computer. */
