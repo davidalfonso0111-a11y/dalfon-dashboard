@@ -23,6 +23,8 @@ const SOURCE_COLORS = [
 import { LoadError } from "@/components/load-error";
 import { AddHoldingForm } from "@/components/finance/add-holding-form";
 import { HoldingRow } from "@/components/finance/holding-row";
+import { WisePanel } from "@/components/finance/wise-panel";
+import { loadWiseAccount } from "@/lib/wise/client";
 
 export const metadata: Metadata = { title: "Financiën" };
 
@@ -33,7 +35,12 @@ function tone(cents: number) {
 export default async function FinancePage({ searchParams }: { searchParams: Promise<{ periode?: string }> }) {
   await requireFeature("accounting");
   const period = parsePeriod((await searchParams).periode);
-  const [ledger, holdings, btcPrice] = await Promise.all([loadLedger(), loadHoldings(), loadBtcPriceEur()]);
+  const [ledger, holdings, btcPrice, wise] = await Promise.all([
+    loadLedger(),
+    loadHoldings(),
+    loadBtcPriceEur(),
+    loadWiseAccount(),
+  ]);
   const currentMonth = todayISO().slice(0, 7);
   const currentYear = currentMonth.slice(0, 4);
 
@@ -52,7 +59,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
         ) : (
           (() => {
             const ledgerNet = ledger.ok ? ledger.data.reduce((s, e) => s + e.amount_cents, 0) : 0;
-            const worth = netWorth(holdings.data, btcPrice, ledgerNet);
+            const worth = netWorth(holdings.data, btcPrice, ledgerNet, wise.state === "ok" ? wise.data.totals : null);
             const savings = holdings.data.filter((h) => h.kind === "savings");
             const others = holdings.data.filter((h) => h.kind !== "savings");
             return (
@@ -62,16 +69,38 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                     hero
                     label="Totaal vermogen"
                     value={worth.totalCents === null ? "—" : formatEuro(worth.totalCents)}
-                    sub={worth.totalCents === null ? "BTC-koers niet beschikbaar" : "rekeningen + sparen + BTC + boekhouding"}
+                    sub={
+                      worth.totalCents === null
+                        ? "BTC-koers niet beschikbaar"
+                        : worth.ledgerCounted
+                          ? "rekeningen + sparen + BTC + boekhouding"
+                          : "Wise live + rekeningen + sparen + BTC"
+                    }
                   />
                   <StatTile
                     label="Uit boekhouding"
                     href="/boekhouding"
                     value={formatSignedEuro(worth.ledgerCents)}
                     tone={worth.ledgerCents > 0 ? "ok" : worth.ledgerCents < 0 ? "bad" : "default"}
-                    sub={ledger.ok ? `${ledger.data.length} regels, + en −` : "kon niet laden"}
+                    sub={
+                      !ledger.ok
+                        ? "kon niet laden"
+                        : worth.ledgerCounted
+                          ? `${ledger.data.length} regels, + en −`
+                          : "telt niet extra mee: zit al in je Wise-saldo"
+                    }
                   />
-                  <StatTile label="Op rekeningen" value={formatEuro(worth.cashCents)} sub="Wise-koppeling volgt" />
+                  <StatTile
+                    label="Op rekeningen"
+                    value={formatEuro(worth.cashCents)}
+                    sub={
+                      worth.wiseCents !== null
+                        ? "incl. Wise live"
+                        : wise.state === "error"
+                          ? "Wise kon niet laden"
+                          : "Wise nog niet gekoppeld"
+                    }
+                  />
                   <StatTile
                     label="Spaarrekeningen"
                     value={formatEuro(worth.savingsCents)}
@@ -87,6 +116,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                     }
                   />
                 </div>
+                <WisePanel wise={wise} />
                 <Panel title="Spaarrekeningen" eyebrow="Sparen" className="mb-4">
                   {savings.length > 0 ? (
                     <>
@@ -129,7 +159,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                   </ul>
                 ) : (
                   <p className="mb-4 rounded-xl border border-dashed border-line px-4 py-6 text-center text-muted">
-                    Nog niets ingevuld. Voeg je rekening (bv. Wise) en je bitcoin toe.
+                    {wise.state === "ok" ? "Wise staat hierboven live. Voeg hier je andere rekeningen en je bitcoin toe." : "Nog niets ingevuld. Voeg je rekening en je bitcoin toe."}
                   </p>
                 )}
                 <AddHoldingForm />

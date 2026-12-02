@@ -60,6 +60,20 @@ export function vercelTeamId(): string | undefined {
 }
 
 /**
+ * Wise personal API token, alleen-lezen (alleen op de server). Optioneel: ontbreekt hij,
+ * dan toont Financiën een uitleg. Wordt enkel gebruikt om saldi en koersen te LEZEN.
+ */
+export function wiseToken(): string | undefined {
+  return read("WISE_API_TOKEN");
+}
+
+/** Optioneel: je Wise-profiel-ID (alleen cijfers). Leeg = automatisch je persoonlijke profiel. */
+export function wiseProfileId(): string | undefined {
+  const value = read("WISE_PROFILE_ID");
+  return value && /^\d{1,15}$/.test(value) ? value : undefined;
+}
+
+/**
  * Optioneel: adres van je eigen dashboard-server die de n8n-status levert
  * (bv. https://abtest.website/api/workflows). Geen sleutel nodig.
  */
