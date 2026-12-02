@@ -135,3 +135,27 @@ export function centsToInput(cents: number | null): string {
   if (cents === null) return "";
   return (cents / 100).toFixed(2).replace(".", ",");
 }
+
+export type Upcoming = { cents: number; count: number; unknown: number };
+
+/**
+ * Wat er tot en met `end` nog betaald moet worden (open betalingen, ook te late).
+ * Terugkerende betalingen tellen elke keer dat ze in die periode vallen. Zonder bedrag → `unknown`.
+ */
+export function upcomingCost(payments: Payment[], end: string): Upcoming {
+  const out: Upcoming = { cents: 0, count: 0, unknown: 0 };
+  for (const p of payments) {
+    if (!isOpen(p)) continue;
+    let due = p.due_date;
+    for (let i = 0; i < 400 && due <= end; i++) {
+      if (p.amount_cents === null) out.unknown++;
+      else out.cents += p.amount_cents;
+      out.count++;
+      if (p.repeat === "none") break;
+      const next = nextDueDate(due, p.repeat, p.anchor_day);
+      if (next <= due) break;
+      due = next;
+    }
+  }
+  return out;
+}

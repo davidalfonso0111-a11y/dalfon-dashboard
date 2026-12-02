@@ -3,10 +3,11 @@ import { cx } from "@/components/ui";
 
 const TABS = [
   { key: "kalender", href: "/trading", label: "Kalender" },
+  { key: "payouts", href: "/trading/payouts", label: "Payouts" },
   { key: "certificaten", href: "/trading/certificaten", label: "Certificaten" },
 ] as const;
 
-export function TradingTabs({ active }: { active: "kalender" | "certificaten" }) {
+export function TradingTabs({ active }: { active: "kalender" | "payouts" | "certificaten" }) {
   return (
     <nav aria-label="Trading" className="mb-4 flex gap-1 rounded-lg border border-line bg-panel p-1">
       {TABS.map((t) => (

@@ -167,7 +167,7 @@ export async function addClippingPayout(fd: FormData): Promise<ActionResult> {
     entry_date: parsed.data.date,
     entry_month: monthOf(parsed.data.date),
     amount_cents: parsed.data.amount,
-    category: "payout",
+    category: "clipping_payout",
     source: "clipping",
     description: parsed.data.description,
   });

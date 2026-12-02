@@ -9,7 +9,11 @@ import { formatEuro } from "@/lib/finance/logic";
 import { filterProjects, parseView, projectStats, suggestedIdeas } from "@/lib/projects/logic";
 import { PageHeader } from "@/components/ui";
 import { LoadError } from "@/components/load-error";
-import { LinkTabs, StatTile } from "@/components/charts/widgets";
+import { BarList, LinkTabs, Panel, StatTile } from "@/components/charts/widgets";
+import { PeriodFilter } from "@/components/period-filter";
+import { PERIOD_PHRASE, parsePeriod, periodRange } from "@/lib/period";
+import { loadLedger } from "@/lib/ledger/data";
+import { incomeByProject } from "@/lib/overview/logic";
 import { AddProjectForm } from "@/components/projects/forms";
 import { ProjectCard } from "@/components/projects/project-card";
 import { SuggestedIdea } from "@/components/projects/suggested-idea";
@@ -19,14 +23,19 @@ export const metadata: Metadata = { title: "Projecten" };
 export default async function ProjectsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ weergave?: string }>;
+  searchParams: Promise<{ weergave?: string; periode?: string }>;
 }) {
   const user = await requireFeature("projects");
-  const view = parseView((await searchParams).weergave);
+  const params = await searchParams;
+  const view = parseView(params.weergave);
+  // Standaard alles: "Verdiend" telt dan alles op, zoals voorheen.
+  const period = parsePeriod(params.periode, "alles");
   const today = todayISO();
-  const [result, ideas] = await Promise.all([
+  const range = periodRange(period, today);
+  const [result, ideas, ledger] = await Promise.all([
     loadProjects(),
     canUse(user, "ideas") ? loadIdeas() : Promise.resolve(null),
+    canUse(user, "accounting") ? loadLedger() : Promise.resolve(null),
   ]);
 
   if (!result.ok) {
@@ -43,7 +52,15 @@ export default async function ProjectsPage({
   const shown = filterProjects(all, view);
   const suggestions = ideas?.ok ? suggestedIdeas(ideas.data, all) : [];
   const ideaTitles = new Map(ideas?.ok ? ideas.data.map((i) => [i.id, i.title]) : []);
-  const href = (v: string) => (v === "all" ? "/projecten" : `/projecten?weergave=${v}`);
+  const periodParam = period === "alles" ? undefined : period;
+  const href = (v: string) => {
+    const q = new URLSearchParams();
+    if (v !== "all") q.set("weergave", v);
+    if (periodParam) q.set("periode", periodParam);
+    return q.size ? `/projecten?${q}` : "/projecten";
+  };
+  const income = ledger?.ok ? incomeByProject(ledger.data, all, range.from, range.to) : null;
+  const earned = income ? income.reduce((s, p) => s + p.income, 0) : stats.earnedCents;
 
   return (
     <>
@@ -52,12 +69,29 @@ export default async function ProjectsPage({
         voorgestelde projecten.
       </PageHeader>
 
+      <PeriodFilter path="/projecten" active={period} fallback="alles" keep={{ weergave: view === "all" ? undefined : view }} />
+
       <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile hero label="Actieve projecten" value={String(stats.active)} sub={`${stats.internal} intern · ${stats.external} extern`} />
         <StatTile label="Gem. voortgang" value={`${stats.averageProgress}%`} sub="van actieve projecten" />
-        <StatTile label="Verdiend" value={formatEuro(stats.earnedCents)} tone={stats.earnedCents > 0 ? "ok" : "default"} sub="via projecten" />
+        <StatTile label={`Verdiend ${PERIOD_PHRASE[period]}`} value={formatEuro(earned)} tone={earned > 0 ? "ok" : "default"} sub="via projecten" />
         <StatTile label="Nog te verdienen" value={formatEuro(stats.pipelineCents)} sub="verwacht min ontvangen" />
       </div>
+
+      {income && income.length > 0 ? (
+        <Panel title="Inkomsten per project" eyebrow={PERIOD_PHRASE[period]} className="mb-10">
+          <BarList
+            items={income.slice(0, 8).map((p, i) => ({
+              key: p.id,
+              label: p.name,
+              value: p.income,
+              display: formatEuro(p.income),
+              sub: `${p.count}×`,
+              bar: ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-5"][i % 5],
+            }))}
+          />
+        </Panel>
+      ) : null}
 
       {suggestions.length > 0 ? (
         <section aria-labelledby="voorstellen-titel" className="mb-10">

@@ -3,8 +3,13 @@
 import { useState, useTransition } from "react";
 import { createHolding } from "@/app/(app)/financien/actions";
 import { HoldingFields } from "./holding-fields";
+import type { HoldingKind } from "@/lib/finance/logic";
 
-export function AddHoldingForm() {
+export function AddHoldingForm({
+  kind,
+  title = "Rekening of BTC toevoegen",
+  idPrefix = "new-holding",
+}: { kind?: HoldingKind; title?: string; idPrefix?: string } = {}) {
   const [error, setError] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [pending, startTransition] = useTransition();
@@ -21,10 +26,10 @@ export function AddHoldingForm() {
   return (
     <details className="rounded-xl border border-line bg-panel">
       <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 text-[15px] font-medium [&::-webkit-details-marker]:hidden">
-        Rekening of BTC toevoegen
+        {title}
       </summary>
       <form key={formKey} action={submit} className="space-y-3 border-t border-line p-4">
-        <HoldingFields idPrefix="new-holding" />
+        <HoldingFields idPrefix={idPrefix} kind={kind} />
         <button
           type="submit"
           disabled={pending}

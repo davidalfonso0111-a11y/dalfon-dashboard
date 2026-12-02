@@ -17,6 +17,8 @@ import {
 import { formatEuro, monthsBySource } from "@/lib/finance/logic";
 import { formatSignedEuro, monthLabel } from "@/lib/ledger/logic";
 import { PageHeader, cx } from "@/components/ui";
+import { PeriodFilter } from "@/components/period-filter";
+import { PERIOD_PHRASE, inRange, parsePeriod, periodHref, periodRange } from "@/lib/period";
 import { compactNumber } from "@/components/charts/format";
 import { LoadError } from "@/components/load-error";
 import { IconExternal } from "@/components/icons";
@@ -31,9 +33,17 @@ const STUDIO_URL = "https://davidalfonso0111-a11y.github.io/aiclipper/studio/";
 const num = new Intl.NumberFormat("nl-BE");
 const compact = { format: compactNumber };
 
-export default async function ClippingPage({ searchParams }: { searchParams: Promise<{ platform?: string }> }) {
+export default async function ClippingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ platform?: string; periode?: string }>;
+}) {
   await requireFeature("clipping");
-  const raw = (await searchParams).platform;
+  const params = await searchParams;
+  const raw = params.platform;
+  // Standaard alles: dan blijven al je clips in de lijst staan.
+  const period = parsePeriod(params.periode, "alles");
+  const phrase = PERIOD_PHRASE[period];
   const platform: Platform | "all" = (PLATFORMS as readonly string[]).includes(raw ?? "") ? (raw as Platform) : "all";
   const today = todayISO();
   const result = await loadClipping();
@@ -67,15 +77,19 @@ export default async function ClippingPage({ searchParams }: { searchParams: Pro
     );
   }
 
-  const { campaigns, clips, payouts } = result.data;
+  const { campaigns, clips: allClips, payouts: allPayouts } = result.data;
+  const range = periodRange(period, today);
+  const clips = allClips.filter((c) => inRange(c.posted_on, range));
+  const payouts = allPayouts.filter((p) => inRange(p.entry_date, range));
   const stats = clipStats(clips, today);
-  const summaries = summarizeCampaigns(campaigns, clips);
+  const allStats = clipStats(allClips, today);
+  const summaries = summarizeCampaigns(campaigns, allClips);
   const estimated = totalEstimated(summaries);
   const received = payouts.reduce((s, p) => s + p.amount_cents, 0);
-  const receivedMonth = payouts.filter((p) => p.entry_date.slice(0, 7) === today.slice(0, 7)).reduce((s, p) => s + p.amount_cents, 0);
+  const receivedAll = allPayouts.reduce((s, p) => s + p.amount_cents, 0);
   const perPlatform = viewsByPlatform(clips);
-  const weeks = weeklyViews(clips, today, 12);
-  const months = monthsBySource(payouts, today.slice(0, 7), 12);
+  const weeks = weeklyViews(allClips, today, 12);
+  const months = monthsBySource(allPayouts, today.slice(0, 7), 12);
   const campaignName = new Map(campaigns.map((c) => [c.id, c.name]));
   const shown = platform === "all" ? clips : clips.filter((c) => c.platform === platform);
   const counts = Object.fromEntries(PLATFORMS.map((p) => [p, clips.filter((c) => c.platform === p).length]));
@@ -84,17 +98,19 @@ export default async function ClippingPage({ searchParams }: { searchParams: Pro
     <>
       {header}
 
+      <PeriodFilter path="/clipping" active={period} fallback="alles" keep={{ platform: platform === "all" ? undefined : platform }} />
+
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <StatTile hero label="Totaal views" value={compact.format(stats.views)} sub={`${num.format(stats.clips)} clips`} />
-        <StatTile label="Views deze maand" value={compact.format(stats.viewsThisMonth)} sub={`${stats.clipsThisMonth} clips gepost`} />
-        <StatTile label="Ontvangen" value={formatEuro(received)} tone={received > 0 ? "ok" : "default"} sub={`deze maand ${formatEuro(receivedMonth)}`} />
+        <StatTile hero label={`Views ${phrase}`} value={compact.format(stats.views)} sub={`${num.format(stats.clips)} clips gepost`} />
+        <StatTile label="Views deze maand" value={compact.format(allStats.viewsThisMonth)} sub={`${allStats.clipsThisMonth} clips gepost`} />
+        <StatTile label={`Ontvangen ${phrase}`} value={formatEuro(received)} tone={received > 0 ? "ok" : "default"} sub={`in totaal ${formatEuro(receivedAll)}`} />
         <StatTile label="Geschat (campagnes)" value={formatEuro(estimated)} sub="views × tarief" />
         <StatTile label="Engagement" value={`${stats.engagementPct.toLocaleString("nl-BE")}%`} sub={`gem. ${compact.format(stats.avgViews)} views/clip`} />
       </div>
 
       <div className="mb-6 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
         <Panel title="Views per week" eyebrow="Laatste 12 weken, op postdatum">
-          {clips.length === 0 ? (
+          {allClips.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted">Voeg je eerste clip toe om de grafiek te zien.</p>
           ) : (
             <StackedBarChart
@@ -105,7 +121,7 @@ export default async function ClippingPage({ searchParams }: { searchParams: Pro
             />
           )}
         </Panel>
-        <Panel title="Per platform" eyebrow="Totaal views">
+        <Panel title="Per platform" eyebrow={`Views ${phrase}`}>
           {perPlatform.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted">Nog geen clips.</p>
           ) : (
@@ -217,18 +233,18 @@ export default async function ClippingPage({ searchParams }: { searchParams: Pro
         <LinkTabs
           active={platform}
           tabs={[
-            { id: "all", label: "Alle", href: "/clipping", count: clips.length },
+            { id: "all", label: "Alle", href: periodHref("/clipping", period, {}, "alles"), count: clips.length },
             ...PLATFORMS.filter((p) => counts[p] > 0).map((p) => ({
               id: p,
               label: PLATFORM_LABEL[p],
-              href: `/clipping?platform=${p}`,
+              href: periodHref("/clipping", period, { platform: p }, "alles"),
               count: counts[p],
             })),
           ]}
         />
         {shown.length === 0 ? (
           <p className="rounded-xl border border-dashed border-line px-4 py-8 text-center text-muted">
-            Nog geen clips. Voeg hierboven je eerste clip toe.
+            {allClips.length === 0 ? "Nog geen clips. Voeg hierboven je eerste clip toe." : `Geen clips gepost ${phrase}.`}
           </p>
         ) : (
           <ul className="divide-y divide-line rounded-2xl border border-line bg-panel px-4">

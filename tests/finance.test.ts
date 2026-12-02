@@ -71,11 +71,24 @@ describe("financiën: vermogen", () => {
   it("telt rekeningen en BTC tegen de koers op", () => {
     expect(netWorth(list, 80000)).toEqual({
       cashCents: 120050,
+      savingsCents: 0,
       btcSats: 50_000_000,
       btcCents: 4_000_000,
       totalCents: 4_120_050,
     });
     expect(holdingValueCents(list[2], 80000)).toBe(4_000_000);
+  });
+
+  it("houdt spaarrekeningen apart en telt ze mee in het totaal", () => {
+    const w = netWorth([...list, h("savings", 1_000_000, null)], 80000);
+    expect(w.savingsCents).toBe(1_000_000);
+    expect(w.cashCents).toBe(120050);
+    expect(w.totalCents).toBe(5_120_050);
+    expect(holdingFields.parse({ kind: "savings", name: "Spaarboek", amount: "1.000,50" })).toMatchObject({
+      kind: "savings",
+      amount_cents: 100050,
+      amount_sats: null,
+    });
   });
 
   it("zegt eerlijk 'onbekend' als de koers ontbreekt, in plaats van nul", () => {

@@ -387,7 +387,7 @@ export async function addProjectIncome(formData: FormData): Promise<ActionResult
     entry_date: parsed.data.date,
     entry_month: monthOf(parsed.data.date),
     amount_cents: parsed.data.amount,
-    category: parsed.data.amount > 0 ? "payout" : "other",
+    category: parsed.data.amount > 0 ? "project_income" : "other",
     source: "projects",
     project_id: parsed.data.projectId,
     description: parsed.data.description,
