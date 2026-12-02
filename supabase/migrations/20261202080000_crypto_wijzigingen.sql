@@ -1,4 +1,4 @@
--- Crypto-wijzigingen: elke keer dat je BTC-bedrag verandert (erbij, eraf, nieuw of verwijderd),
+-- Crypto-wijzigingen: elke keer dat je een BTC-bedrag in Financiën aanpast (erbij of eraf),
 -- komt er automatisch een regel bij. De Boekhouding toont ze naast je Wise-transacties.
 -- Uitvoeren in Supabase → SQL Editor (één keer). Veilig om opnieuw te draaien: wist geen gegevens.
 
@@ -36,7 +36,9 @@ create policy "crypto_changes_update_own" on public.crypto_changes
   for update to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
--- Trigger: bij elke wijziging van een BTC-bezit het verschil wegschrijven.
+-- Trigger: bij elke wijziging van een BTC-bedrag het verschil wegschrijven.
+-- Een nieuw BTC-bezit toevoegen = je bestaande BTC registreren (beginsaldo, geen inkomst).
+-- Een bezit verwijderen = het weghalen uit het dashboard, geen verkoop: dat wordt niet gelogd.
 create or replace function public.holdings_log_crypto_change()
 returns trigger
 language plpgsql
@@ -46,28 +48,22 @@ as $$
 declare
   old_sats bigint := 0;
   new_sats bigint := 0;
-  uid uuid;
-  hid uuid;
-  hname text;
 begin
-  if tg_op in ('UPDATE', 'DELETE') and old.kind = 'btc' then
+  if new.kind <> 'btc' and (tg_op = 'INSERT' or old.kind <> 'btc') then
+    return null;
+  end if;
+  if tg_op = 'UPDATE' and old.kind = 'btc' then
     old_sats := coalesce(old.amount_sats, 0);
   end if;
-  if tg_op in ('INSERT', 'UPDATE') and new.kind = 'btc' then
+  if new.kind = 'btc' then
     new_sats := coalesce(new.amount_sats, 0);
   end if;
   if new_sats = old_sats then
     return null;
   end if;
 
-  if tg_op = 'DELETE' then
-    uid := old.user_id; hid := null; hname := old.name;
-  else
-    uid := new.user_id; hid := new.id; hname := new.name;
-  end if;
-
-  insert into public.crypto_changes (user_id, holding_id, holding_name, delta_sats)
-  values (uid, hid, left(hname, 60), new_sats - old_sats);
+  insert into public.crypto_changes (user_id, holding_id, holding_name, delta_sats, is_start)
+  values (new.user_id, new.id, left(new.name, 60), new_sats - old_sats, tg_op = 'INSERT');
   return null;
 end;
 $$;
@@ -76,7 +72,7 @@ revoke all on function public.holdings_log_crypto_change() from public, anon, au
 
 drop trigger if exists holdings_log_crypto_change on public.holdings;
 create trigger holdings_log_crypto_change
-  after insert or update or delete on public.holdings
+  after insert or update on public.holdings
   for each row execute function public.holdings_log_crypto_change();
 
 -- Startpunt: je huidige BTC-bezit één keer als beginsaldo vastleggen (alleen als er nog niets is).
