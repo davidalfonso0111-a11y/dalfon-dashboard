@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { deleteIdea, setIdeaStatus, updateIdea } from "@/app/(app)/ideeen/actions";
-import { startProjectFromIdea } from "@/app/(app)/projecten/actions";
 import Link from "next/link";
 import { IconPencil, IconTrash } from "@/components/icons";
 import { cx } from "@/components/ui";
@@ -53,14 +52,6 @@ export function IdeaCard({
     setError(null);
     startTransition(async () => {
       const result = await setIdeaStatus(idea.id, status);
-      if (!result.ok) setError(result.error);
-    });
-  }
-
-  function makeProject() {
-    setError(null);
-    startTransition(async () => {
-      const result = await startProjectFromIdea(idea.id, "internal");
       if (!result.ok) setError(result.error);
     });
   }
@@ -188,14 +179,12 @@ export function IdeaCard({
               Project: {projectName}
             </Link>
           ) : canProjects && idea.status !== "dropped" ? (
-            <button
-              type="button"
-              onClick={makeProject}
-              disabled={pending}
+            <Link
+              href={`/projecten?idee=${idea.id}#idee-${idea.id}`}
               className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-line-strong px-2 py-0.5 text-xs font-medium text-muted hover:border-accent hover:text-text"
             >
               Maak er een project van
-            </button>
+            </Link>
           ) : null}
         </div>
 

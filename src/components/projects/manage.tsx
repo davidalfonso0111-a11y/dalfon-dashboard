@@ -3,9 +3,9 @@
 import { useState, useTransition } from "react";
 import {
   deleteLink,
-  deleteProject,
   renameProject,
   setProjectRepo,
+  setProjectVercel,
   updateLink,
 } from "@/app/(app)/projecten/actions";
 import { IconPencil, IconTrash } from "@/components/icons";
@@ -22,14 +22,19 @@ export function ProjectManage({
   name,
   githubRepo,
   canGithub,
+  vercelId = null,
+  vercelOptions = null,
 }: {
   id: string;
   name: string;
   githubRepo: string | null;
   canGithub: boolean;
+  /** Gekoppeld Vercel-project. */
+  vercelId?: string | null;
+  /** Je Vercel-projecten om uit te kiezen (null = Vercel niet ingesteld). */
+  vercelOptions?: { id: string; name: string; taken: boolean }[] | null;
 }) {
   const [error, setError] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
   const [pending, startTransition] = useTransition();
 
   function run(action: () => Promise<{ ok: true } | { ok: false; error: string }>) {
@@ -93,37 +98,38 @@ export function ProjectManage({
       </form>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-1">
-        <div className="ml-auto">
-          {confirming ? (
-            <span className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => run(() => deleteProject(id))}
-                disabled={pending}
-                className="h-9 rounded-md border border-bad/50 px-3 text-[13px] text-bad hover:bg-bad/10"
-              >
-                Ja, project en onderdelen verwijderen
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirming(false)}
-                className="h-9 rounded-md px-3 text-[13px] text-muted hover:text-text"
-              >
-                Nee
-              </button>
-            </span>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirming(true)}
-              className="h-9 rounded-md px-3 text-[13px] text-muted hover:bg-raised hover:text-bad"
-            >
-              Project verwijderen
-            </button>
-          )}
-        </div>
-      </div>
+      {canGithub && vercelOptions ? (
+        <form
+          action={(fd) => run(() => setProjectVercel(id, String(fd.get("vercel") ?? "")))}
+          className="flex items-center gap-2"
+        >
+          <label htmlFor={`vercel-${id}`} className="sr-only">
+            Vercel-project
+          </label>
+          <select
+            id={`vercel-${id}`}
+            name="vercel"
+            defaultValue={vercelId ?? ""}
+            className={cx(fieldClass, "min-w-0 flex-1")}
+          >
+            <option value="">Geen Vercel-project</option>
+            {vercelOptions.map((o) => (
+              <option key={o.id} value={o.id} disabled={o.taken && o.id !== vercelId}>
+                {o.name}
+                {o.taken && o.id !== vercelId ? " (al gekoppeld)" : ""}
+              </option>
+            ))}
+          </select>
+          <button
+            type="submit"
+            disabled={pending}
+            className="h-10 rounded-lg bg-raised px-3.5 text-sm hover:bg-line disabled:opacity-60"
+          >
+            Vercel koppelen
+          </button>
+        </form>
+      ) : null}
+
       {error ? (
         <p role="alert" className="text-sm text-bad">
           {error}

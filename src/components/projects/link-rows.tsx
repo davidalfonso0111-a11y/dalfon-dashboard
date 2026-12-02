@@ -44,7 +44,7 @@ export function LinkRowShell({
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-0.5 inline-flex max-w-full items-center gap-1 text-[13px] text-muted hover:text-text"
+          className="mt-0.5 inline-flex max-w-full items-center gap-1 text-[13px] text-accent-soft hover:underline"
         >
           <span className="truncate">{displayUrl(url)}</span>
           <IconExternal width={12} height={12} className="shrink-0" />

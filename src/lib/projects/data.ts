@@ -15,7 +15,7 @@ export async function loadProjects(): Promise<LoadResult<Project[]>> {
   const [projects, links, income] = await Promise.all([
     supabase
       .from("projects")
-      .select("id, name, sort_order, github_repo, description, scope, status, progress, client, budget_cents, deadline, idea_id")
+      .select("id, name, sort_order, github_repo, description, scope, status, progress, client, budget_cents, deadline, idea_id, vercel_project_id, created_at")
       .eq("user_id", user.id)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true })
@@ -73,6 +73,8 @@ export async function loadProjects(): Promise<LoadResult<Project[]>> {
       budget_cents: p.budget_cents === null || p.budget_cents === undefined ? null : Number(p.budget_cents),
       deadline: (p.deadline as string | null) ?? null,
       idea_id: (p.idea_id as string | null) ?? null,
+      created_at: (p.created_at as string) ?? "",
+      vercel_project_id: user.isAdmin ? ((p.vercel_project_id as string | null) ?? null) : null,
       earned_cents: earned.get(p.id as string) ?? 0,
       links: byProject.get(p.id as string) ?? [],
     })),

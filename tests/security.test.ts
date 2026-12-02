@@ -156,11 +156,12 @@ describe("uitgaande netwerkcalls", () => {
   const EXPORT_FILE = "components/trading/export-panel.tsx";
   const MAIL_FILE = "lib/mail/send.ts";
   const BTC_FILE = "lib/finance/btc-price.ts";
+  const VERCEL_FILE = "lib/vercel/client.ts";
   const USAGE_FILES = ["lib/usage/tavily.ts", "lib/usage/openai.ts"];
 
   it("alleen de online-check, de GitHub-, n8n-, kalender-lezer en de mailverzender mogen naar buiten bellen", () => {
     for (const f of files) {
-      if ([CHECK_FILE, GITHUB_FILE, N8N_FILE, FOREX_FILE, EXPORT_FILE, MAIL_FILE, BTC_FILE, ...USAGE_FILES].includes(rel(f))) continue;
+      if ([CHECK_FILE, GITHUB_FILE, N8N_FILE, FOREX_FILE, EXPORT_FILE, MAIL_FILE, BTC_FILE, VERCEL_FILE, ...USAGE_FILES].includes(rel(f))) continue;
       expect(read(f), rel(f)).not.toMatch(/\bfetch\(|XMLHttpRequest|axios|undici/);
     }
   });
@@ -194,6 +195,28 @@ describe("uitgaande netwerkcalls", () => {
     expect(src).toMatch(/githubToken\(\)/);
     // Geen schrijf-endpoints.
     expect(src).not.toMatch(/\/(git\/|issues|pulls|hooks|dispatches|statuses|contents|releases)/);
+  });
+
+  it("de Vercel-lezer doet alleen GET naar api.vercel.com (projecten en deploys), token alleen uit de omgeving", () => {
+    const src = read(join(SRC, VERCEL_FILE));
+    expect(src.match(/\bfetch\(/g)?.length).toBe(1);
+    expect(src).toMatch(/method: "GET"/);
+    expect(src).toMatch(/redirect: "manual"/);
+    expect(src).not.toMatch(/\bbody:/);
+    expect(src).not.toMatch(/"(POST|PUT|PATCH|DELETE)"/i);
+    // Eén vaste host.
+    expect(src).toMatch(/`https:\/\/api\.vercel\.com\$\{path\}/);
+    // Alleen deze leespaden, project-ID eerst gevalideerd.
+    const paths = [...src.matchAll(/vercelGet\(["`]([^`"]+)["`]\)/g)].map((m) => m[1]);
+    expect(paths).toHaveLength(3);
+    expect(paths.length).toBeGreaterThan(0);
+    for (const p of paths) expect(p).toMatch(/^\/v9\/projects(\?limit=100|\/\$\{id\})$|^\/v6\/deployments\?projectId=\$\{id\}&limit=20$/);
+    expect(src).toMatch(/isVercelProjectId\(projectId\)/);
+    expect(src).toMatch(/vercelToken\(\)/);
+    // Alleen de beheerder.
+    expect(src).toMatch(/isAdmin/);
+    // Nooit naar de browser: server-only.
+    expect(src).toMatch(/^import "server-only";/);
   });
 
   it("de n8n-lezer doet alleen GET naar het adres uit de omgeving, zonder sleutels", () => {
@@ -248,14 +271,23 @@ describe("uitgaande netwerkcalls", () => {
     expect(src).not.toMatch(/"(POST|PUT|PATCH|DELETE)"/i);
   });
 
-  it("alleen de GitHub-lezer kent api.github.com; geen Vercel-, Railway- of n8n-API's", () => {
+  it("alleen de GitHub-lezer kent api.github.com, alleen de Vercel-lezer api.vercel.com; geen Railway- of n8n-API's", () => {
     for (const f of files) {
       if (rel(f) !== GITHUB_FILE) {
         expect(read(f), rel(f)).not.toMatch(/api\.github\.com/i);
       }
-      expect(read(f), rel(f)).not.toMatch(
-        /api\.vercel\.com|railway\.(app|com)\/graphql|\/api\/v1\/(workflows|executions)|X-N8N-API-KEY/i,
-      );
+      if (rel(f) !== VERCEL_FILE) {
+        expect(read(f), rel(f)).not.toMatch(/api\.vercel\.com/i);
+      }
+      expect(read(f), rel(f)).not.toMatch(/railway\.(app|com)\/graphql|\/api\/v1\/(workflows|executions)|X-N8N-API-KEY/i);
+    }
+  });
+
+  it("de Vercel-token komt alleen in env.ts en de Vercel-lezer voor", () => {
+    for (const f of files) {
+      if (["lib/env.ts", VERCEL_FILE].includes(rel(f))) continue;
+      // De naam mag in uitleg staan; de waarde lezen mag alleen env.ts.
+      expect(read(f), rel(f)).not.toMatch(/vercelToken|process\.env[^;\n]*VERCEL|read\("VERCEL_API_TOKEN"\)/);
     }
   });
 

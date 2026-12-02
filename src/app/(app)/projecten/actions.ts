@@ -16,12 +16,16 @@ import {
   projectIncomeSchema,
   renameProjectSchema,
   setRepoSchema,
+  setVercelSchema,
   updateLinkSchema,
+  vercelProjectId,
+  linkUrl,
 } from "@/lib/projects/schema";
+import { vercelProjectWithDeploys } from "@/lib/vercel/client";
 
 /**
  * Beheer van je eigen projecten en onderdelen. Alleen jouw database:
- * deze acties raken nooit GitHub, Vercel, Railway of n8n.
+ * deze acties schrijven nooit naar GitHub, Vercel, Railway of n8n (Vercel wordt enkel gelezen bij importeren).
  * Elke actie: gebruiker opnieuw controleren → invoer valideren → alleen eigen rijen.
  */
 
@@ -260,6 +264,26 @@ export async function setProjectRepo(id: string, repo: string): Promise<ActionRe
   return { ok: true };
 }
 
+/** Koppel een project aan een Vercel-project (of ontkoppel met leeg). Alleen de beheerder: het is zijn token. */
+export async function setProjectVercel(id: string, vercelId: string): Promise<ActionResult> {
+  const user = await requireAdmin();
+  const parsed = setVercelSchema.safeParse({ id, vercelId });
+  if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("projects")
+    .update({ vercel_project_id: parsed.data.vercelId })
+    .eq("id", parsed.data.id)
+    .eq("user_id", user.id)
+    .select("id");
+  if (error?.code === "23505") return { ok: false, error: "Dit Vercel-project hangt al aan een ander project." };
+  if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
+
+  refresh();
+  return { ok: true };
+}
+
 /** Details van een project: omschrijving, intern/extern, status, klant, budget en deadline. */
 export async function updateProjectDetails(formData: FormData): Promise<ActionResult> {
   const user = await requireFeature("projects");
@@ -313,10 +337,26 @@ export async function setProjectProgress(id: string, progress: number): Promise<
 }
 
 /** Een idee omzetten in een project. Het idee krijgt de status "Uitgewerkt". */
-export async function startProjectFromIdea(ideaId: string, scope: string): Promise<ActionResult> {
+/**
+ * Een project ontstaat altijd uit een idee: naam en omschrijving komen uit het idee.
+ * Optioneel meteen gekoppeld aan een Vercel-project (alleen de beheerder): dan komen
+ * GitHub-repo en website-link uit Vercel zelf, opnieuw opgehaald op de server.
+ */
+export async function startProjectFromIdea(ideaId: string, scope: string, vercelId = ""): Promise<ActionResult> {
   const user = await requireFeature("projects");
   const parsedId = idSchema.safeParse(ideaId);
   if (!parsedId.success) return { ok: false, error: "Onbekend idee." };
+  const parsedVercel = vercelProjectId.safeParse(vercelId);
+  if (!parsedVercel.success) return { ok: false, error: "Kies een Vercel-project uit de lijst." };
+  if (parsedVercel.data && !user.isAdmin) return { ok: false, error: "Vercel koppelen kan alleen de beheerder." };
+
+  let vercel: { id: string; repo: string | null; website: string | null } | null = null;
+  if (parsedVercel.data) {
+    const remote = await vercelProjectWithDeploys(parsedVercel.data);
+    if (remote.state !== "ok") return { ok: false, error: remote.detail };
+    const site = remote.data.project.productionUrl ? linkUrl.safeParse(remote.data.project.productionUrl) : null;
+    vercel = { id: remote.data.project.id, repo: remote.data.project.repo, website: site?.success ? site.data : null };
+  }
 
   const supabase = await createClient();
   const { data: idea, error: ideaError } = await supabase
@@ -337,17 +377,41 @@ export async function startProjectFromIdea(ideaId: string, scope: string): Promi
 
   const name = String(idea.title).trim().slice(0, 60);
   const body = idea.body ? String(idea.body).slice(0, 2000) : null;
-  const { error } = await supabase.from("projects").insert({
-    user_id: user.id,
-    name,
-    description: body,
-    scope: scope === "external" ? "external" : "internal",
-    idea_id: idea.id,
-    sort_order: (last?.[0]?.sort_order ?? -1) + 1,
-  });
-  if (error) {
-    // 23505 = er bestaat al een project voor dit idee.
-    return { ok: false, error: error.code === "23505" ? "Van dit idee bestaat al een project." : SAVE_FAILED };
+  const { data: created, error } = await supabase
+    .from("projects")
+    .insert({
+      user_id: user.id,
+      name,
+      description: body,
+      scope: scope === "external" ? "external" : "internal",
+      idea_id: idea.id,
+      vercel_project_id: vercel?.id ?? null,
+      github_repo: vercel?.repo ?? null,
+      sort_order: (last?.[0]?.sort_order ?? -1) + 1,
+    })
+    .select("id")
+    .single();
+  if (error || !created) {
+    // 23505 = er bestaat al een project voor dit idee, of dit Vercel-project hangt al aan een ander project.
+    if (error?.code === "23505") {
+      return {
+        ok: false,
+        error: vercel ? "Van dit idee bestaat al een project, of dit Vercel-project is al gekoppeld." : "Van dit idee bestaat al een project.",
+      };
+    }
+    return { ok: false, error: SAVE_FAILED };
+  }
+
+  if (vercel?.website) {
+    const { error: linkError } = await supabase.from("project_links").insert({
+      user_id: user.id,
+      project_id: created.id,
+      label: "Website",
+      url: vercel.website,
+      kind: "website",
+      sort_order: 0,
+    });
+    if (linkError) console.error("Website-link bij nieuw project mislukt", { code: linkError.code });
   }
 
   await supabase

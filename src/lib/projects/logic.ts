@@ -42,6 +42,10 @@ export type Project = {
   budget_cents: number | null;
   deadline: string | null;
   idea_id: string | null;
+  /** Wanneer het project aangemaakt werd (ISO-tijd). */
+  created_at: string;
+  /** Gekoppeld Vercel-project ("prj_…"), alleen zichtbaar voor de beheerder. */
+  vercel_project_id: string | null;
   /** Netto verdiend (boekhoudregels gekoppeld aan dit project), in eurocent. */
   earned_cents: number;
   links: ProjectLink[];
@@ -170,4 +174,65 @@ export function toStatusChecks(
     }
   }
   return checks;
+}
+
+const MONTHS_NL = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
+
+/**
+ * Een zoekwoord als datum lezen: "2026", "2026-12", "2026-12-02", "02-12-2026", "2/12", "12/2026",
+ * of een maandnaam ("dec", "december"). Geeft een voorvoegsel voor YYYY-MM-DD of een maand-suffix "-MM".
+ */
+export function dateTerm(term: string): { prefix: string } | { month: string } | null {
+  const t = term.trim().toLowerCase();
+  let m: RegExpMatchArray | null;
+  if ((m = t.match(/^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?$/))) {
+    const [, y, mo, d] = m;
+    if (mo && (Number(mo) < 1 || Number(mo) > 12)) return null;
+    return { prefix: [y, mo?.padStart(2, "0"), d?.padStart(2, "0")].filter(Boolean).join("-") };
+  }
+  if ((m = t.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/))) {
+    const [, d, mo, y] = m;
+    return { prefix: `${y}-${mo.padStart(2, "0")}-${d.padStart(2, "0")}` };
+  }
+  if ((m = t.match(/^(\d{1,2})[-/.](\d{4})$/))) {
+    const [, mo, y] = m;
+    if (Number(mo) < 1 || Number(mo) > 12) return null;
+    return { prefix: `${y}-${mo.padStart(2, "0")}` };
+  }
+  if ((m = t.match(/^(\d{1,2})[-/.](\d{1,2})$/))) {
+    const [, d, mo] = m;
+    if (Number(mo) < 1 || Number(mo) > 12) return null;
+    return { month: `-${mo.padStart(2, "0")}-${d.padStart(2, "0")}` };
+  }
+  if (t.length >= 3) {
+    const i = MONTHS_NL.findIndex((name) => name.startsWith(t));
+    if (i >= 0) return { month: `-${String(i + 1).padStart(2, "0")}-` };
+  }
+  return null;
+}
+
+function matchesDate(date: string | null, term: { prefix: string } | { month: string }): boolean {
+  if (!date) return false;
+  const d = date.slice(0, 10);
+  return "prefix" in term ? d.startsWith(term.prefix) : d.slice(4).startsWith(term.month);
+}
+
+/**
+ * Zoeken op naam (ook klant en omschrijving) of datum (aangemaakt of deadline).
+ * Alle woorden moeten passen. Leeg = alles.
+ */
+export function searchProjects<T extends Pick<Project, "name" | "client" | "description" | "created_at" | "deadline">>(
+  projects: T[],
+  query: string,
+): T[] {
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
+  if (terms.length === 0) return projects;
+  return projects.filter((p) =>
+    terms.every((term) => {
+      const text = `${p.name} ${p.client ?? ""} ${p.description ?? ""}`.toLowerCase();
+      if (text.includes(term)) return true;
+      const date = dateTerm(term);
+      return date ? matchesDate(p.created_at, date) || matchesDate(p.deadline, date) : false;
+    }),
+  );
 }

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  dateTerm,
+  searchProjects,
   clampProgress,
   deadlineLabel,
   displayUrl,
@@ -156,6 +158,8 @@ function baseProject(id: string, name: string, extra: Partial<Project> = {}): Pr
     budget_cents: null,
     deadline: null,
     idea_id: null,
+    vercel_project_id: null,
+    created_at: "2026-11-01T10:00:00Z",
     earned_cents: 0,
     links: [],
     ...extra,
@@ -225,5 +229,46 @@ describe("projecten: voortgang, intern/extern en ideeën", () => {
     expect(progressSchema.safeParse({ id, progress: 101 }).success).toBe(false);
     expect(projectIncomeSchema.parse({ projectId: id, date: "2026-12-02", amount: "750", description: "Factuur 1" }).amount).toBe(75000);
     expect(projectIncomeSchema.safeParse({ projectId: id, date: "2026-12-02", amount: "0", description: "x" }).success).toBe(false);
+  });
+});
+
+describe("projecten zoeken", () => {
+  const p = (name: string, created: string, extra: Partial<{ client: string | null; description: string | null; deadline: string | null }> = {}) => ({
+    name,
+    client: null,
+    description: null,
+    deadline: null,
+    created_at: created,
+    ...extra,
+  });
+  const list = [
+    p("Dalfon website", "2026-12-02T10:00:00Z", { client: "Acme" }),
+    p("AI Clipper", "2026-11-15T08:00:00Z", { deadline: "2027-01-31" }),
+    p("Oude app", "2025-03-01T08:00:00Z", { description: "website voor bakker" }),
+  ];
+  const names = (q: string) => searchProjects(list, q).map((x) => x.name);
+
+  it("zoekt op naam, klant en omschrijving, zonder hoofdletters", () => {
+    expect(names("")).toHaveLength(3);
+    expect(names("WEBSITE")).toEqual(["Dalfon website", "Oude app"]);
+    expect(names("acme")).toEqual(["Dalfon website"]);
+    expect(names("dalfon website")).toEqual(["Dalfon website"]);
+  });
+
+  it("zoekt op datum: jaar, maand, dag, maandnaam en deadline", () => {
+    expect(names("2025")).toEqual(["Oude app"]);
+    expect(names("2026-11")).toEqual(["AI Clipper"]);
+    expect(names("02-12-2026")).toEqual(["Dalfon website"]);
+    expect(names("12/2026")).toEqual(["Dalfon website"]);
+    expect(names("2/12")).toEqual(["Dalfon website"]);
+    expect(names("november")).toEqual(["AI Clipper"]);
+    expect(names("maa")).toEqual(["Oude app"]);
+    expect(names("2027-01")).toEqual(["AI Clipper"]);
+  });
+
+  it("leest datums streng", () => {
+    expect(dateTerm("2026-13")).toBeNull();
+    expect(dateTerm("ab")).toBeNull();
+    expect(dateTerm("dec")).toEqual({ month: "-12-" });
   });
 });

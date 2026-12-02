@@ -46,6 +46,20 @@ export function githubToken(): string | undefined {
 }
 
 /**
+ * Vercel-token (alleen op de server). Optioneel: ontbreekt hij, dan toont Projecten een uitleg.
+ * Wordt enkel gebruikt om te LEZEN (projecten en deploys).
+ */
+export function vercelToken(): string | undefined {
+  return read("VERCEL_API_TOKEN");
+}
+
+/** Optioneel: het team-ID ("team_…") waar je Vercel-projecten in staan. Ongeldig = genegeerd. */
+export function vercelTeamId(): string | undefined {
+  const value = read("VERCEL_TEAM_ID");
+  return value && /^team_[A-Za-z0-9]{6,64}$/.test(value) ? value : undefined;
+}
+
+/**
  * Optioneel: adres van je eigen dashboard-server die de n8n-status levert
  * (bv. https://abtest.website/api/workflows). Geen sleutel nodig.
  */
