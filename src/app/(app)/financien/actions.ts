@@ -5,6 +5,28 @@ import { requireFeature } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { holdingFields, holdingId } from "@/lib/finance/schema";
 import type { ActionResult } from "@/lib/result";
+import { loadBtcPriceEur } from "@/lib/finance/btc-price";
+
+/**
+ * Crypto-wijzigingen worden door een databasetrigger gelogd; hier vullen we de BTC-koers van
+ * dit moment in, zodat de euro-waarde in de Boekhouding later niet meeschuift. Faalt stil:
+ * zonder koers gebruikt de Boekhouding gewoon de koers van nu.
+ */
+async function stampCryptoPrice(user: { id: string }) {
+  try {
+    const price = await loadBtcPriceEur();
+    if (price === null) return;
+    const supabase = await createClient();
+    await supabase
+      .from("crypto_changes")
+      .update({ price_eur: Math.round(price * 100) / 100 })
+      .eq("user_id", user.id)
+      .is("price_eur", null)
+      .eq("is_start", false);
+  } catch {
+    // Tabel nog niet aangemaakt of koers niet bereikbaar: niets aan de hand.
+  }
+}
 
 /** Financiën: alleen jouw eigen bezittingen. Gebruiker controleren → invoer valideren → alleen eigen rijen. */
 
@@ -26,6 +48,7 @@ export async function createHolding(formData: FormData): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.from("holdings").insert({ user_id: user.id, ...parsed.data });
   if (error) return { ok: false, error: SAVE_FAILED };
+  await stampCryptoPrice(user);
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -45,6 +68,7 @@ export async function updateHolding(formData: FormData): Promise<ActionResult> {
     .eq("user_id", user.id)
     .select("id");
   if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
+  await stampCryptoPrice(user);
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -57,6 +81,7 @@ export async function deleteHolding(id: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.from("holdings").delete().eq("id", parsed.data).eq("user_id", user.id);
   if (error) return { ok: false, error: "Verwijderen mislukt. Probeer het opnieuw." };
+  await stampCryptoPrice(user);
   revalidatePath("/", "layout");
   return { ok: true };
 }

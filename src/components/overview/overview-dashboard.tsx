@@ -74,8 +74,7 @@ export async function OverviewDashboard({ period }: { period: Period }) {
   const payoutUsd = periodPayouts?.reduce((s, p) => s + (p.amount_usd_cents ?? 0), 0) ?? 0;
   const periodClips = clipping?.ok ? clipping.data.clips.filter((c) => inRange(c.posted_on, range)) : null;
   const periodViews = periodClips?.reduce((s, c) => s + c.views, 0) ?? 0;
-  const ledgerNet = entries ? entries.reduce((s, e) => s + e.amount_cents, 0) : 0;
-  const worth = holdings?.ok ? netWorth(holdings.data, btc ?? null, ledgerNet, wise?.state === "ok" ? wise.data.totals : null) : null;
+  const worth = holdings?.ok ? netWorth(holdings.data, btc ?? null, wise?.state === "ok" ? wise.data.totals : null) : null;
   const taskGroups = tasks?.ok ? groupTasks(tasks.data, today) : null;
   const pStats = projects?.ok ? projectStats(projects.data) : null;
   const cStats = clipping?.ok ? clipStats(clipping.data.clips, today) : null;

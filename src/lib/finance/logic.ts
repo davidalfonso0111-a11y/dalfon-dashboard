@@ -65,8 +65,6 @@ export type NetWorth = {
   cashCents: number;
   /** Spaarrekeningen, in eurocent. */
   savingsCents: number;
-  /** Netto van alle boekhoudregels (inkomsten min uitgaven), in eurocent. */
-  ledgerCents: number;
   /** Live Wise-saldo (rekeningen + potjes) in eurocent; null als Wise niet gekoppeld is. */
   wiseCents: number | null;
   /** Totaal satoshi over alle BTC-regels. */
@@ -81,19 +79,13 @@ export type NetWorth = {
 export type WiseLive = { cashCents: number; savingsCents: number };
 
 /**
- * Totaal vermogen = rekeningen + spaarrekeningen + bitcoin + netto boekhouding.
- * Elke inkomst (+) en uitgave (−) die je in de Boekhouding zet, telt zo meteen mee.
+ * Totaal vermogen = Wise live + rekeningen + spaarrekeningen + bitcoin.
+ * Wise-rekeningen tellen bij "op rekeningen", Wise-potjes bij "sparen".
  *
- * Is Wise live gekoppeld, dan telt het Wise-saldo mee (rekeningen bij "op rekeningen", potjes bij
- * "sparen"). De twee bronnen blijven gescheiden (wens David): Wise-bedragen komen alleen uit Wise,
- * wat je zelf invult of aftrekt zit alleen in de boekhouding. Totaal = beide samen.
+ * De Boekhouding telt NIET mee (wens David, 2026-12-02): dat is een logboek. Wise en crypto komen er
+ * automatisch in, en je eigen regels dienen om te controleren of alles klopt.
  */
-export function netWorth(
-  holdings: Holding[],
-  btcPriceEur: number | null,
-  ledgerCents = 0,
-  wise: WiseLive | null = null,
-): NetWorth {
+export function netWorth(holdings: Holding[], btcPriceEur: number | null, wise: WiseLive | null = null): NetWorth {
   let cashCents = 0;
   let savingsCents = 0;
   let btcSats = 0;
@@ -111,11 +103,10 @@ export function netWorth(
   return {
     cashCents,
     savingsCents,
-    ledgerCents,
     wiseCents: wise ? wise.cashCents + wise.savingsCents : null,
     btcSats,
     btcCents,
-    totalCents: btcCents === null ? null : cashCents + savingsCents + btcCents + ledgerCents,
+    totalCents: btcCents === null ? null : cashCents + savingsCents + btcCents,
   };
 }
 

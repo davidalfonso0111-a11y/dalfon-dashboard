@@ -17,8 +17,13 @@ import { PERIOD_PHRASE, inRange, parsePeriod, periodRange } from "@/lib/period";
 import { LoadError } from "@/components/load-error";
 import { AddEntryForm } from "@/components/ledger/add-entry-form";
 import { EntryRow } from "@/components/ledger/entry-row";
-import { WiseLedger } from "@/components/finance/wise-ledger";
+import { AutoLedger, CompareTable } from "@/components/finance/auto-ledger";
 import { loadWiseAccount } from "@/lib/wise/client";
+import { loadCryptoChanges } from "@/lib/finance/crypto-data";
+import { loadBtcPriceEur } from "@/lib/finance/btc-price";
+import { buildAuto } from "@/lib/finance/auto-data";
+import { compareByMonth } from "@/lib/finance/auto";
+import { WISE_HISTORY_START } from "@/lib/wise/rules";
 
 export const metadata: Metadata = { title: "Boekhouding" };
 
@@ -29,7 +34,12 @@ function tone(cents: number) {
 export default async function LedgerPage({ searchParams }: { searchParams: Promise<{ periode?: string }> }) {
   await requireFeature("accounting");
   const period = parsePeriod((await searchParams).periode);
-  const [result, wise] = await Promise.all([loadLedger(), loadWiseAccount({ withTransactions: true })]);
+  const [result, wise, crypto, btcPrice] = await Promise.all([
+    loadLedger(),
+    loadWiseAccount({ withTransactions: true }),
+    loadCryptoChanges(),
+    loadBtcPriceEur(),
+  ]);
 
   if (!result.ok) {
     return (
@@ -51,11 +61,23 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
   const categories = totalsByCategory(entries);
   const since = period === "alles" ? sinceLabel(groupByMonth(all)) : PERIOD_PHRASE[period];
   const maxCategory = Math.max(1, ...categories.map((c) => Math.abs(c.net)));
+  const auto = buildAuto(wise, crypto, btcPrice);
+  const autoInPeriod = auto.items.filter((a) => inRange(a.date, range));
+  const today = todayISO();
+  // Vergelijken per maand: vanaf 1 september, of later als de gekozen periode later begint.
+  const compareFrom = (range.from > WISE_HISTORY_START ? range.from : WISE_HISTORY_START).slice(0, 7);
+  const compareRows = compareByMonth(
+    auto.items,
+    all.map((e) => ({ date: e.entry_date, cents: e.amount_cents })),
+    compareFrom,
+    today.slice(0, 7),
+  );
 
   return (
     <>
       <PageHeader eyebrow="Verdienen" title="Boekhouding">
-        Je inkomsten en uitgaven per maand (trading, AI, clipping, projecten). Een bedrag met een min is een uitgave, zonder min een inkomst.
+        Je logboek. Wise en crypto komen er automatisch in; zelf ingeven doe je om te controleren of alles klopt.
+        De Boekhouding telt niet mee in je vermogen.
       </PageHeader>
 
       <PeriodFilter path="/boekhouding" active={period} />
@@ -65,23 +87,34 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
           Totaal
         </h2>
         <div className="grid grid-cols-3 gap-2 sm:gap-3 [&>*]:min-w-0">
-          <div className="rounded-2xl border border-line bg-panel p-3 sm:p-4">
+          <div className="rounded-2xl border border-line bg-panel px-2.5 py-3 sm:p-4">
             <p className="truncate text-xs text-muted sm:text-sm">Netto<span className="hidden sm:inline"> {since ?? ""}</span></p>
-            <p className={cx("mt-1 truncate text-[17px] font-semibold tabular-nums sm:text-3xl", tone(total.net))}>
+            <p className={cx("mt-1 truncate text-[14px] font-semibold tabular-nums sm:text-3xl", tone(total.net))}>
               {formatSignedEuro(total.net)}
             </p>
           </div>
-          <div className="rounded-2xl border border-line bg-panel p-3 sm:p-4">
+          <div className="rounded-2xl border border-line bg-panel px-2.5 py-3 sm:p-4">
             <p className="text-xs text-muted sm:text-sm">Inkomsten</p>
-            <p className="mt-1 truncate text-[17px] font-semibold tabular-nums text-ok sm:text-2xl">{formatSignedEuro(total.income)}</p>
+            <p className="mt-1 truncate text-[14px] font-semibold tabular-nums text-ok sm:text-2xl">{formatSignedEuro(total.income)}</p>
           </div>
-          <div className="rounded-2xl border border-line bg-panel p-3 sm:p-4">
+          <div className="rounded-2xl border border-line bg-panel px-2.5 py-3 sm:p-4">
             <p className="text-xs text-muted sm:text-sm">Uitgaven</p>
-            <p className="mt-1 truncate text-[17px] font-semibold tabular-nums sm:text-2xl">{formatSignedEuro(total.expenses)}</p>
+            <p className="mt-1 truncate text-[14px] font-semibold tabular-nums sm:text-2xl">{formatSignedEuro(total.expenses)}</p>
           </div>
         </div>
       </section>
 
+      <section aria-labelledby="controle-titel" className="mb-8">
+        <h2 id="controle-titel" className="mb-1 text-lg font-semibold">
+          Controle
+        </h2>
+        <p className="mb-3 text-sm text-muted">
+          Automatisch (Wise + crypto) naast wat je zelf ingaf, per maand sinds 1 september. Een verschil tot € 1 of 1% telt als klopt.
+        </p>
+        <CompareTable rows={compareRows} />
+      </section>
+
+      <h2 className="mb-3 text-lg font-semibold">Zelf ingegeven</h2>
       <div className="mb-8">
         <AddEntryForm date={todayISO()} />
       </div>
@@ -151,7 +184,15 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
         </>
       )}
 
-      <WiseLedger wise={wise} inPeriod={(d) => inRange(d, range)} />
+      <section aria-labelledby="auto-titel" className="mt-10">
+        <h2 id="auto-titel" className="mb-1 text-lg font-semibold">
+          Automatisch: Wise en crypto
+        </h2>
+        <p className="mb-3 text-sm text-muted">
+          Rechtstreeks uit Wise (sinds 1 september) en uit je BTC-aanpassingen in Financiën. Alleen lezen.
+        </p>
+        <AutoLedger items={autoInPeriod} notes={auto.notes} />
+      </section>
     </>
   );
 }
