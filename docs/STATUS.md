@@ -1,10 +1,15 @@
-# AB structured — stand van zaken
+# Dalfon Dashboard — stand van zaken
 
 Bijgewerkt: 8 november 2026. Live op https://app.abtest.website.
-Open punten staan als issues met label [`backlog`](https://github.com/ab-nqq/personal-os/issues?q=is%3Aopen+label%3Abacklog).
+Open punten staan als issues met label `backlog` in deze repo.
 Werkwijze: issue → branch → preview → naar main na akkoord van Axel. Nieuwe SQL staat in `supabase/migrations/`.
 
 ## Wat er staat
+
+Sinds december 2026 in de huisstijl van Dalfon Digital Technologies (inktzwart, wit, elektrisch blauw, Montserrat + Inter).
+Nieuw: **Overzicht** (vandaag/maand verdiend, vermogen, taken, projecten, clip-views, grafieken), **Projecten** gekoppeld
+aan **Ideeën** (voorgestelde projecten, voortgang-schuifbalk, intern/extern, verdiensten), **AI Clipper** (clips, views,
+campagnes, uitbetalingen) en **Financiën** (vermogen met BTC, verdiensten per bron).
 
 | Onderdeel | Wat het doet | Wie |
 |---|---|---|
@@ -17,7 +22,7 @@ Werkwijze: issue → branch → preview → naar main na akkoord van Axel. Nieuw
 | Gebruikers | Aanmaken, functies per gebruiker, wachtwoord resetten, verwijderen | superadmin |
 | Instellingen | Indeling Vandaag, nieuwsfilters, licht/donker, achtergrond, tekstkleur, accent (ook eigen kleur) | iedereen |
 
-**Telegram-assistent "AB AGENT"** (n8n): leest taken, ideeën, projecten, betalingen, nieuws, trading, postvak en n8n-status; zet voorstellen en mailconcepten in het postvak; zoekt online en leest pagina's (Tavily). Versturen gebeurt nooit door de bot, alleen na een klik in de app.
+**Telegram-assistent** (n8n): leest taken, ideeën, projecten, betalingen, nieuws, trading, postvak en n8n-status; zet voorstellen en mailconcepten in het postvak; zoekt online en leest pagina's (Tavily). Versturen gebeurt nooit door de bot, alleen na een klik in de app.
 
 ## Beveiliging in het kort
 - Row Level Security op elke tabel en bestandsmap; gebruikers zien elkaars gegevens nooit.

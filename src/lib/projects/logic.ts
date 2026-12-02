@@ -15,13 +15,105 @@ export type ProjectLink = {
   last_ok_at: string | null;
 };
 
+export const PROJECT_SCOPES = ["internal", "external"] as const;
+export type ProjectScope = (typeof PROJECT_SCOPES)[number];
+export const SCOPE_LABEL: Record<ProjectScope, string> = { internal: "Intern", external: "Extern" };
+
+export const PROJECT_STATUSES = ["active", "paused", "done"] as const;
+export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
+export const PROJECT_STATUS_LABEL: Record<ProjectStatus, string> = {
+  active: "Bezig",
+  paused: "Gepauzeerd",
+  done: "Afgerond",
+};
+
 export type Project = {
   id: string;
   name: string;
   sort_order: number;
   github_repo: string | null;
+  description: string | null;
+  scope: ProjectScope;
+  status: ProjectStatus;
+  /** 0–100, zelf ingesteld. */
+  progress: number;
+  client: string | null;
+  /** Verwachte opbrengst in eurocent. */
+  budget_cents: number | null;
+  deadline: string | null;
+  idea_id: string | null;
+  /** Netto verdiend (boekhoudregels gekoppeld aan dit project), in eurocent. */
+  earned_cents: number;
   links: ProjectLink[];
 };
+
+/** Voortgang altijd een geheel getal tussen 0 en 100. */
+export function clampProgress(value: unknown): number {
+  const n = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(n)) return 0;
+  return Math.max(0, Math.min(100, Math.round(n)));
+}
+
+export type ProjectView = "all" | "internal" | "external" | "done";
+
+/** Filter voor de tabs: afgeronde projecten staan apart. */
+export function filterProjects(projects: Project[], view: ProjectView): Project[] {
+  if (view === "done") return projects.filter((p) => p.status === "done");
+  const open = projects.filter((p) => p.status !== "done");
+  return view === "all" ? open : open.filter((p) => p.scope === view);
+}
+
+export function parseView(value: unknown): ProjectView {
+  return value === "internal" || value === "external" || value === "done" ? value : "all";
+}
+
+export type ProjectStats = {
+  active: number;
+  averageProgress: number;
+  earnedCents: number;
+  /** Nog te verdienen: budget min verdiend, voor projecten die niet afgerond zijn. */
+  pipelineCents: number;
+  internal: number;
+  external: number;
+  done: number;
+};
+
+export function projectStats(projects: Project[]): ProjectStats {
+  const open = projects.filter((p) => p.status !== "done");
+  const active = projects.filter((p) => p.status === "active");
+  return {
+    active: active.length,
+    averageProgress: active.length
+      ? Math.round(active.reduce((s, p) => s + p.progress, 0) / active.length)
+      : 0,
+    earnedCents: projects.reduce((s, p) => s + p.earned_cents, 0),
+    pipelineCents: open.reduce((s, p) => s + Math.max(0, (p.budget_cents ?? 0) - Math.max(0, p.earned_cents)), 0),
+    internal: open.filter((p) => p.scope === "internal").length,
+    external: open.filter((p) => p.scope === "external").length,
+    done: projects.length - open.length,
+  };
+}
+
+/** Ideeën die nog geen project zijn (en niet geschrapt): de voorgestelde projecten. */
+export function suggestedIdeas<T extends { id: string; status: string; created_at: string }>(
+  ideas: T[],
+  projects: Pick<Project, "idea_id">[],
+): T[] {
+  const linked = new Set(projects.map((p) => p.idea_id).filter(Boolean));
+  return ideas
+    .filter((i) => i.status !== "dropped" && !linked.has(i.id))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+
+/** "nog 5 dagen", "vandaag", "3 dagen te laat". Null zonder deadline. */
+export function deadlineLabel(deadline: string | null, today: string): { text: string; late: boolean } | null {
+  if (!deadline) return null;
+  const ms = Date.parse(`${deadline}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`);
+  const days = Math.round(ms / 86_400_000);
+  if (days === 0) return { text: "deadline vandaag", late: false };
+  if (days > 0) return { text: days === 1 ? "nog 1 dag" : `nog ${days} dagen`, late: false };
+  return { text: days === -1 ? "1 dag te laat" : `${-days} dagen te laat`, late: true };
+}
 
 /**
  * Nieuwe volgorde (lijst van id's) na een stap omhoog of omlaag.

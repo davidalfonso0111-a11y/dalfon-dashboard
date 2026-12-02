@@ -27,9 +27,11 @@ export const SOURCE_LABEL: Record<Source, string> = {
 export type LedgerEntry = {
   id: string;
   entry_month: string; // YYYY-MM-01
+  entry_date: string; // YYYY-MM-DD
   amount_cents: number;
   category: Category;
   source: Source;
+  project_id: string | null;
   description: string;
   created_at: string;
 };
@@ -96,6 +98,11 @@ export function formatSignedEuro(cents: number): string {
   if (cents > 0) return `+${abs}`;
   if (cents < 0) return `−${abs}`;
   return abs;
+}
+
+/** Datum "2026-11-15" → eerste van de maand "2026-11-01". */
+export function monthOf(date: string): string {
+  return `${date.slice(0, 7)}-01`;
 }
 
 /** "2026-11" → "november 2026". */

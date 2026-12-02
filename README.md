@@ -1,6 +1,6 @@
-# AB structured (voorheen Personal OS)
+# Dalfon Dashboard
 
-Privé overzicht: taken, trading, projecten en n8n op één plek.
+Privé dashboard van Dalfon Digital Technologies: overzicht, taken, projecten en ideeën, AI Clipper, trading, financiën en n8n op één plek.
 Gebouwd met Next.js 16, Supabase en Tailwind. Gehost op Vercel.
 
 **Fase 1:** login, layout, takenlijst en de startpagina *Vandaag*.
@@ -25,7 +25,7 @@ Sindsdien: AI-postvak en mail, Telegram-assistent, gebruikersbeheer, Tokens, tra
 
 ## Stap 1: Supabase-project
 
-1. Maak in Supabase een **nieuw project** aan (bv. `personal-os`), regio *Frankfurt (eu-central-1)*. Bewaar het databasewachtwoord in je wachtwoordbeheerder.
+1. Maak in Supabase een **nieuw project** aan (bv. `dalfon-dashboard`), regio *Frankfurt (eu-central-1)*. Bewaar het databasewachtwoord in je wachtwoordbeheerder.
 2. **Database aanmaken**: open **SQL Editor → New query**, plak de volledige inhoud van
    `supabase/migrations/20261012000000_tasks.sql` en klik **Run**.
 3. **Registratie uitzetten**: **Authentication → Sign In / Providers** → zet **Allow new users to sign up** uit.
@@ -39,7 +39,7 @@ Sindsdien: AI-postvak en mail, Telegram-assistent, gebruikersbeheer, Tokens, tra
 ## Stap 2: Lokaal draaien
 
 ```bash
-cd personal-os
+cd dalfon-dashboard
 npm install
 cp .env.example .env.local
 ```
@@ -60,14 +60,14 @@ npm run check
 
 ## Stap 3: Naar GitHub
 
-Maak op GitHub een **privé** repo (bv. `personal-os`) en push:
+Maak op GitHub een **privé** repo (bv. `dalfon-dashboard`) en push:
 
 ```bash
 git init
 git add .
-git commit -m "Personal OS fase 1"
+git commit -m "Dalfon Dashboard"
 git branch -M main
-git remote add origin https://github.com/<jouw-gebruikersnaam>/personal-os.git
+git remote add origin https://github.com/<jouw-gebruikersnaam>/dalfon-dashboard.git
 git push -u origin main
 ```
 
@@ -75,9 +75,9 @@ git push -u origin main
 
 ## Stap 4: Deployen op Vercel
 
-1. Vercel → **Add New → Project** → kies de repo `personal-os`.
+1. Vercel → **Add New → Project** → kies de repo `dalfon-dashboard`.
 2. Vul bij **Environment Variables** dezelfde vier variabelen in als in `.env.local`,
-   maar met `SITE_URL` = je Vercel-adres (bv. `https://personal-os-xyz.vercel.app`).
+   maar met `SITE_URL` = je Vercel-adres (bv. `https://dalfon-dashboard-xyz.vercel.app`).
    Weet je het adres nog niet? Deploy eerst, pas `SITE_URL` daarna aan en klik **Redeploy**.
 3. **Deploy**.
 
@@ -85,9 +85,9 @@ git push -u origin main
 
 **Authentication → URL Configuration**:
 
-- **Site URL**: je Vercel-adres, bv. `https://personal-os-xyz.vercel.app`
+- **Site URL**: je Vercel-adres, bv. `https://dalfon-dashboard-xyz.vercel.app`
 - **Redirect URLs**: voeg toe
-  - `https://personal-os-xyz.vercel.app/auth/callback`
+  - `https://dalfon-dashboard-xyz.vercel.app/auth/callback`
   - `http://localhost:3000/auth/callback`
 
 ### Aanbevolen: resetlink die op elk toestel werkt
@@ -151,7 +151,7 @@ Heb je fase 1 al draaiend? Doe dan dit:
    Optioneel daarna `supabase/seed/github-repos.sql` om Courier, Lane Chaser en Teker v2 meteen te koppelen.
 2. **Token** (alleen lezen): GitHub → Settings → Developer settings → Fine-grained tokens, met enkel je repos en
    *Contents: Read-only*. Zet het in Vercel → Settings → Environment Variables als `GITHUB_TOKEN` (aanvinken als *Sensitive*) en **Redeploy**.
-3. In de app: **Projecten → Beheren → GitHub-repo** (bv. `ab-nqq/tekerv2`, leeg = geen koppeling).
+3. In de app: **Projecten → Beheren → GitHub-repo** (bv. `davidalfonso0111-a11y/dalfon-dashboard`, leeg = geen koppeling).
 
 De server doet één GET naar `api.github.com/repos/<repo>/commits?per_page=1` en toont bericht, auteur, tijdstip en link.
 Er wordt niets geschreven; het token kan dat ook niet. Tests controleren dat dit het enige GitHub-adres in de code is.
@@ -176,8 +176,8 @@ Hoe het werkt:
 
 ## Fase 5: n8n
 
-Personal OS leest de status van je workflows bij **je eigen dashboard** (`/api/workflows`, op je VPS). Er is dus geen
-n8n-sleutel nodig in Personal OS of Vercel.
+Het dashboard leest de status van je workflows bij **je eigen dashboard** (`/api/workflows`, op je VPS). Er is dus geen
+n8n-sleutel nodig in het dashboard of Vercel.
 
 1. Vercel → Settings → Environment Variables → `N8N_STATUS_URL` = `https://abtest.website/api/workflows` (geen geheim, wel https).
 1b. Meerdere n8n's? Zet meerdere adressen in `N8N_STATUS_URL`, gescheiden door een komma (max. 5). Elk adres is een eigen alleen-lezen status-workflow in die n8n met hetzelfde antwoordformaat. Antwoordt één adres niet, dan zie je de andere gewoon en krijgt die n8n een foutmelding.

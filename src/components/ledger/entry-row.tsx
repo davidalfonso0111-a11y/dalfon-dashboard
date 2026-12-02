@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { deleteLedgerEntry, updateLedgerEntry } from "@/app/(app)/boekhouding/actions";
 import { IconPencil, IconTrash } from "@/components/icons";
+import { formatDayMonth } from "@/lib/dates";
 import { cx } from "@/components/ui";
 import { CATEGORY_LABEL, SOURCE_LABEL, centsToSignedInput, formatSignedEuro, type LedgerEntry } from "@/lib/ledger/logic";
 import { LedgerFields } from "./ledger-fields";
@@ -37,11 +38,12 @@ export function EntryRow({ entry }: { entry: LedgerEntry }) {
         <form action={save} className="space-y-3">
           <LedgerFields
             idPrefix={`entry-${entry.id}`}
-            month={entry.entry_month.slice(0, 7)}
+            date={entry.entry_date}
             amount={centsToSignedInput(entry.amount_cents)}
             category={entry.category}
             source={entry.source}
             description={entry.description}
+            projectId={entry.project_id}
           />
           <div className="flex gap-2">
             <button
@@ -75,7 +77,7 @@ export function EntryRow({ entry }: { entry: LedgerEntry }) {
         <div className="min-w-0 flex-1">
           <p className="break-words text-[15px]">{entry.description}</p>
           <p className="text-xs text-faint">
-            {SOURCE_LABEL[entry.source]} · {CATEGORY_LABEL[entry.category]}
+            {formatDayMonth(entry.entry_date)} · {SOURCE_LABEL[entry.source]} · {CATEGORY_LABEL[entry.category]}
           </p>
         </div>
         <p

@@ -19,7 +19,7 @@ export default async function PaymentsPage() {
 
   return (
     <>
-      <PageHeader title="Betalingen">
+      <PageHeader eyebrow="Verdienen" title="Betalingen">
         Abonnementen en rekeningen die je in het oog wilt houden.
         {monthly > 0 ? ` Terugkerend gemiddeld ${formatEuro(monthly)} per maand.` : ""}
       </PageHeader>

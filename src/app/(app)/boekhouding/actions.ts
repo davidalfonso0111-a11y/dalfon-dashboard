@@ -4,25 +4,33 @@ import { revalidatePath } from "next/cache";
 import { requireFeature } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ledgerFields, ledgerId } from "@/lib/ledger/schema";
+import { monthOf } from "@/lib/ledger/logic";
 import type { ActionResult } from "@/lib/result";
 
 /** Boekhouding: alleen jouw eigen regels. Gebruiker controleren → invoer valideren → alleen eigen rijen. */
 
 const SAVE_FAILED = "Opslaan mislukt. Probeer het opnieuw.";
 
+function refresh() {
+  for (const path of ["/", "/boekhouding", "/financien", "/projecten", "/clipping"]) revalidatePath(path);
+}
+
 function parse(formData: FormData) {
   return ledgerFields.safeParse({
-    month: formData.get("month") ?? "",
+    date: formData.get("date") ?? "",
     amount: formData.get("amount") ?? "",
     category: formData.get("category") ?? "",
     source: formData.get("source") ?? "trading",
+    projectId: formData.get("projectId") ?? "",
     description: formData.get("description") ?? "",
   });
 }
 
 function row(data: ReturnType<typeof parse> & { success: true }) {
   return {
-    entry_month: data.data.month,
+    entry_month: monthOf(data.data.date),
+    entry_date: data.data.date,
+    project_id: data.data.projectId,
     amount_cents: data.data.amount,
     category: data.data.category,
     source: data.data.source,
@@ -38,8 +46,7 @@ export async function createLedgerEntry(formData: FormData): Promise<ActionResul
   const supabase = await createClient();
   const { error } = await supabase.from("ledger_entries").insert({ user_id: user.id, ...row(parsed) });
   if (error) return { ok: false, error: SAVE_FAILED };
-  revalidatePath("/boekhouding");
-  revalidatePath("/financien");
+  refresh();
   return { ok: true };
 }
 
@@ -58,8 +65,7 @@ export async function updateLedgerEntry(formData: FormData): Promise<ActionResul
     .eq("user_id", user.id)
     .select("id");
   if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
-  revalidatePath("/boekhouding");
-  revalidatePath("/financien");
+  refresh();
   return { ok: true };
 }
 
@@ -71,7 +77,6 @@ export async function deleteLedgerEntry(id: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.from("ledger_entries").delete().eq("id", parsed.data).eq("user_id", user.id);
   if (error) return { ok: false, error: "Verwijderen mislukt. Probeer het opnieuw." };
-  revalidatePath("/boekhouding");
-  revalidatePath("/financien");
+  refresh();
   return { ok: true };
 }

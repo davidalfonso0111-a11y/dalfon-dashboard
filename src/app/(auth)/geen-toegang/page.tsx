@@ -8,7 +8,7 @@ export default function NoAccessPage() {
     <>
       <h1 className="mb-2 text-xl font-semibold">Geen toegang</h1>
       <p className="mb-6 text-[15px] text-muted">
-        Dit account heeft geen toegang (meer) tot AB structured. Vraag de beheerder om het opnieuw in te stellen.
+        Dit account heeft geen toegang (meer) tot Dalfon Dashboard. Vraag de beheerder om het opnieuw in te stellen.
       </p>
       <form action={signOut}>
         <button

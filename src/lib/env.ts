@@ -67,17 +67,14 @@ export function n8nStatusUrls(): string[] {
     .slice(0, 5);
 }
 
-/** Standaard toont de app alleen jouw eigen n8n (sleutel "AB" in je dashboard). */
-const DEFAULT_N8N_INSTANCES = ["AB"];
 
 /**
  * Welke n8n-instanties getoond worden, als lijst van sleutels gescheiden door komma's.
- * Zonder N8N_INSTANCES alleen "AB". Wil je alles zien, zet dan N8N_INSTANCES=*
+ * Zonder N8N_INSTANCES (of met *) worden alle instanties getoond.
  */
 export function n8nInstanceFilter(): string[] | undefined {
   const raw = read("N8N_INSTANCES");
-  if (!raw) return DEFAULT_N8N_INSTANCES;
-  if (raw.trim() === "*") return undefined;
+  if (!raw || raw.trim() === "*") return undefined;
   const keys = raw
     .split(",")
     .map((k) => k.trim())

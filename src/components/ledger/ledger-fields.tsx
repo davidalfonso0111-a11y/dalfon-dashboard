@@ -9,18 +9,21 @@ import { CATEGORIES, CATEGORY_LABEL, SOURCES, SOURCE_LABEL, type Category, type 
 /** Velden van één boekhoudregel. Negatief bedrag = uitgave, positief = inkomst (knop ± voor gsm). */
 export function LedgerFields({
   idPrefix,
-  month,
+  date,
   amount = "",
   category = "account",
   source = "trading",
   description = "",
+  projectId = null,
 }: {
   idPrefix: string;
-  month: string;
+  date: string;
   amount?: string;
   category?: Category;
   source?: Source;
   description?: string;
+  /** Gekoppeld project (blijft behouden bij bewerken). */
+  projectId?: string | null;
 }) {
   const [value, setValue] = useState(amount);
   const field = cx(fieldClass, "h-10 w-full");
@@ -29,16 +32,17 @@ export function LedgerFields({
 
   return (
     <div className="grid gap-3 sm:grid-cols-2 [&>*]:min-w-0">
+      <input type="hidden" name="projectId" value={projectId ?? ""} />
       <div>
-        <label htmlFor={`${idPrefix}-month`} className="mb-1 block text-xs text-muted">
-          Maand
+        <label htmlFor={`${idPrefix}-date`} className="mb-1 block text-xs text-muted">
+          Datum
         </label>
         <input
-          id={`${idPrefix}-month`}
-          name="month"
-          type="month"
+          id={`${idPrefix}-date`}
+          name="date"
+          type="date"
           required
-          defaultValue={month}
+          defaultValue={date}
           className={field}
         />
       </div>

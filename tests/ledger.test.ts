@@ -18,9 +18,11 @@ let n = 0;
 const e = (month: string, cents: number, category: Category, description: string): LedgerEntry => ({
   id: `id-${n++}`,
   entry_month: `${month}-01`,
+  entry_date: `${month}-15`,
   amount_cents: cents,
   category,
   source: "trading",
+  project_id: null,
   description,
   created_at: `2026-11-15T10:00:${String(n).padStart(2, "0")}Z`,
 });
@@ -94,12 +96,16 @@ describe("boekhouding: bedragen", () => {
   });
 
   it("valideert een volledige regel", () => {
-    const ok = ledgerFields.parse({ month: "2026-09", amount: "-138,15", category: "account", source: "clipping", description: " Topstep 100k " });
-    expect(ok).toEqual({ month: "2026-09-01", amount: -13815, category: "account", source: "clipping", description: "Topstep 100k" });
+    const ok = ledgerFields.parse({ date: "2026-09-14", amount: "-138,15", category: "account", source: "clipping", projectId: "", description: " Topstep 100k " });
+    expect(ok).toEqual({ date: "2026-09-14", amount: -13815, category: "account", source: "clipping", projectId: null, description: "Topstep 100k" });
     const bad = (x: object) =>
-      ledgerFields.safeParse({ month: "2026-09", amount: "-1", category: "account", source: "trading", description: "x", ...x }).success;
-    expect(bad({ month: "2026-13" })).toBe(false);
-    expect(bad({ month: "2026-09-01" })).toBe(false);
+      ledgerFields.safeParse({ date: "2026-09-01", amount: "-1", category: "account", source: "trading", projectId: "", description: "x", ...x }).success;
+    expect(bad({})).toBe(true);
+    expect(bad({ date: "2026-13-01" })).toBe(false);
+    expect(bad({ date: "2026-02-30" })).toBe(false);
+    expect(bad({ date: "2026-09" })).toBe(false);
+    expect(bad({ projectId: "niet-een-id" })).toBe(false);
+    expect(bad({ projectId: "6f1c1b7e-2d4a-4c1e-9f3a-1b2c3d4e5f60" })).toBe(true);
     expect(bad({ category: "loon" })).toBe(false);
     expect(bad({ source: "loterij" })).toBe(false);
     expect(bad({ description: "  " })).toBe(false);

@@ -18,7 +18,7 @@ export default async function TokensPage() {
 
   return (
     <>
-      <PageHeader title="Tokens">
+      <PageHeader eyebrow="Systeem" title="Tokens">
         Verbruik van je diensten en wanneer je sleutels vervallen. De app bewaart nooit de sleutels zelf, alleen waar
         ze staan.
       </PageHeader>

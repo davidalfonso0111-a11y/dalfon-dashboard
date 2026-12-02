@@ -10,9 +10,10 @@ export const DEFAULT_THEME: Theme = "dark";
 export const THEME_LABEL: Record<Theme, string> = { dark: "Donker", light: "Licht" };
 
 /** Kleur van de browserbalk op gsm, passend bij de achtergrond van het thema. */
-export const THEME_COLOR: Record<Theme, string> = { dark: "#131826", light: "#f3f5fa" };
+export const THEME_COLOR: Record<Theme, string> = { dark: "#0b0d12", light: "#f4f6fb" };
 
 export const ACCENTS = [
+  { id: "dalfon", label: "Dalfon blauw" },
   { id: "iris", label: "Iris" },
   { id: "blue", label: "Blauw" },
   { id: "teal", label: "Turkoois" },
@@ -21,7 +22,7 @@ export const ACCENTS = [
   { id: "violet", label: "Paars" },
 ] as const;
 export type AccentId = (typeof ACCENTS)[number]["id"];
-export const DEFAULT_ACCENT: AccentId = "iris";
+export const DEFAULT_ACCENT: AccentId = "dalfon";
 
 export const THEME_COOKIE = "ab-theme";
 export const ACCENT_COOKIE = "ab-accent";
@@ -46,8 +47,14 @@ export function parseAccent(value: string | null | undefined): AccentChoice {
 type Surface = { ink: string; panel: string; raised: string; line: string; lineStrong: string };
 type Ink = { text: string; muted: string; faint: string };
 
-/** Achtergrondpaletten. "night" is de standaard (staat in globals.css), de rest zet de app als CSS-variabelen. */
+/** Achtergrondpaletten. "dalfon" is de standaard (staat in globals.css), de rest zet de app als CSS-variabelen. */
 export const BACKGROUNDS = [
+  {
+    id: "dalfon",
+    label: "Dalfon inkt",
+    dark: { ink: "#0b0d12", panel: "#12151d", raised: "#1a1e2a", line: "#252a38", lineStrong: "#353c50" },
+    light: { ink: "#f4f6fb", panel: "#ffffff", raised: "#eef1f8", line: "#dde2ee", lineStrong: "#c3cadb" },
+  },
   {
     id: "night",
     label: "Nachtblauw",
@@ -86,15 +93,15 @@ export const BACKGROUNDS = [
   },
 ] as const satisfies readonly { id: string; label: string; dark: Surface; light: Surface }[];
 export type BackgroundId = (typeof BACKGROUNDS)[number]["id"];
-export const DEFAULT_BACKGROUND: BackgroundId = "night";
+export const DEFAULT_BACKGROUND: BackgroundId = "dalfon";
 
 /** Tekstkleuren. "standard" is de standaard uit globals.css. */
 export const TEXT_TONES = [
   {
     id: "standard",
     label: "Standaard",
-    dark: { text: "#e9ecf4", muted: "#8e97ae", faint: "#7b84a0" },
-    light: { text: "#151a2c", muted: "#525d78", faint: "#66718c" },
+    dark: { text: "#f4f6fb", muted: "#8f97ab", faint: "#7d859b" },
+    light: { text: "#0b0d12", muted: "#5c6478", faint: "#636b80" },
   },
   {
     id: "bright",

@@ -1,42 +1,118 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireFeature } from "@/lib/auth";
+import { canUse } from "@/lib/auth-rules";
+import { todayISO } from "@/lib/dates";
 import { loadProjects } from "@/lib/projects/data";
+import { loadIdeas } from "@/lib/ideas/data";
+import { formatEuro } from "@/lib/finance/logic";
+import { filterProjects, parseView, projectStats, suggestedIdeas } from "@/lib/projects/logic";
 import { PageHeader } from "@/components/ui";
 import { LoadError } from "@/components/load-error";
+import { LinkTabs, StatTile } from "@/components/charts/widgets";
 import { AddProjectForm } from "@/components/projects/forms";
 import { ProjectCard } from "@/components/projects/project-card";
+import { SuggestedIdea } from "@/components/projects/suggested-idea";
 
 export const metadata: Metadata = { title: "Projecten" };
 
-export default async function ProjectsPage() {
+export default async function ProjectsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ weergave?: string }>;
+}) {
   const user = await requireFeature("projects");
-  const result = await loadProjects();
+  const view = parseView((await searchParams).weergave);
+  const today = todayISO();
+  const [result, ideas] = await Promise.all([
+    loadProjects(),
+    canUse(user, "ideas") ? loadIdeas() : Promise.resolve(null),
+  ]);
+
+  if (!result.ok) {
+    return (
+      <>
+        <PageHeader eyebrow="Werk" title="Projecten" />
+        <LoadError what="Je projecten" />
+      </>
+    );
+  }
+
+  const all = result.data;
+  const stats = projectStats(all);
+  const shown = filterProjects(all, view);
+  const suggestions = ideas?.ok ? suggestedIdeas(ideas.data, all) : [];
+  const ideaTitles = new Map(ideas?.ok ? ideas.data.map((i) => [i.id, i.title]) : []);
+  const href = (v: string) => (v === "all" ? "/projecten" : `/projecten?weergave=${v}`);
 
   return (
     <>
-      <PageHeader title="Projecten">
-        Je websites en diensten per project, met een online-check bij elk bezoek.
+      <PageHeader eyebrow="Werk" title="Projecten">
+        Alles waar je aan werkt: voortgang, intern of extern, wat het opbrengt en alle links. Ideeën verschijnen hier als
+        voorgestelde projecten.
       </PageHeader>
 
-      <div className="mb-8">
+      <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile hero label="Actieve projecten" value={String(stats.active)} sub={`${stats.internal} intern · ${stats.external} extern`} />
+        <StatTile label="Gem. voortgang" value={`${stats.averageProgress}%`} sub="van actieve projecten" />
+        <StatTile label="Verdiend" value={formatEuro(stats.earnedCents)} tone={stats.earnedCents > 0 ? "ok" : "default"} sub="via projecten" />
+        <StatTile label="Nog te verdienen" value={formatEuro(stats.pipelineCents)} sub="verwacht min ontvangen" />
+      </div>
+
+      {suggestions.length > 0 ? (
+        <section aria-labelledby="voorstellen-titel" className="mb-10">
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="voorstellen-titel" className="font-display text-lg font-bold">
+              Voorgestelde projecten <span className="ml-1 text-base font-normal text-faint">{suggestions.length}</span>
+            </h2>
+            <Link href="/ideeen" className="text-sm text-accent-soft hover:underline">
+              Nieuw idee toevoegen
+            </Link>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {suggestions.slice(0, 9).map((i) => (
+              <SuggestedIdea key={i.id} id={i.id} title={i.title} body={i.body} />
+            ))}
+          </ul>
+          {suggestions.length > 9 ? (
+            <p className="mt-2 text-sm text-faint">
+              En nog {suggestions.length - 9} in <Link href="/ideeen" className="underline">Ideeën</Link>.
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
+      <div className="mb-6">
         <AddProjectForm />
       </div>
 
-      {!result.ok ? (
-        <LoadError what="Je projecten" />
-      ) : result.data.length === 0 ? (
+      <LinkTabs
+        active={view}
+        tabs={[
+          { id: "all", label: "Lopend", href: href("all"), count: stats.internal + stats.external },
+          { id: "internal", label: "Intern", href: href("internal"), count: stats.internal },
+          { id: "external", label: "Extern", href: href("external"), count: stats.external },
+          { id: "done", label: "Afgerond", href: href("done"), count: stats.done },
+        ]}
+      />
+
+      {shown.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line px-4 py-8 text-center text-muted">
-          Nog geen projecten. Maak er hierboven een aan en voeg daarna je websites toe.
+          {all.length === 0
+            ? "Nog geen projecten. Maak er hierboven een aan, of start er een vanuit een idee."
+            : "Geen projecten in deze weergave."}
         </p>
       ) : (
-        <div className="space-y-5">
-          {result.data.map((project, index) => (
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          {shown.map((project, index) => (
             <ProjectCard
               key={project.id}
               project={project}
               isFirst={index === 0}
-              isLast={index === result.data.length - 1}
+              isLast={index === shown.length - 1}
               canGithub={user.isAdmin}
+              today={today}
+              ideaTitle={project.idea_id ? ideaTitles.get(project.idea_id) : null}
             />
           ))}
         </div>

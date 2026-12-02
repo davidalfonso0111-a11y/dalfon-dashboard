@@ -10,7 +10,16 @@ function Heading({ id, label, count }: { id: string; label: string; count: numbe
   );
 }
 
-export function IdeaSections({ groups }: { groups: IdeaGroups }) {
+export function IdeaSections({
+  groups,
+  projectByIdea,
+  canProjects = false,
+}: {
+  groups: IdeaGroups;
+  /** Idee-id → naam van het project dat eruit ontstond. */
+  projectByIdea?: Record<string, string>;
+  canProjects?: boolean;
+}) {
   const total = groups.new.length + groups.developed.length + groups.dropped.length;
   if (total === 0) {
     return (
@@ -27,7 +36,7 @@ export function IdeaSections({ groups }: { groups: IdeaGroups }) {
         {groups.new.length > 0 ? (
           <ul className="space-y-3">
             {groups.new.map((i) => (
-              <IdeaCard key={i.id} idea={i} />
+              <IdeaCard key={i.id} idea={i} projectName={projectByIdea?.[i.id] ?? null} canProjects={canProjects} />
             ))}
           </ul>
         ) : (
@@ -40,7 +49,7 @@ export function IdeaSections({ groups }: { groups: IdeaGroups }) {
           <Heading id="ideeen-uitgewerkt" label={STATUS_LABEL.developed} count={groups.developed.length} />
           <ul className="space-y-3">
             {groups.developed.map((i) => (
-              <IdeaCard key={i.id} idea={i} />
+              <IdeaCard key={i.id} idea={i} projectName={projectByIdea?.[i.id] ?? null} canProjects={canProjects} />
             ))}
           </ul>
         </section>
@@ -55,7 +64,7 @@ export function IdeaSections({ groups }: { groups: IdeaGroups }) {
             </summary>
             <ul id="ideeen-geschrapt" className="space-y-3">
               {groups.dropped.map((i) => (
-                <IdeaCard key={i.id} idea={i} />
+                <IdeaCard key={i.id} idea={i} projectName={projectByIdea?.[i.id] ?? null} canProjects={canProjects} />
               ))}
             </ul>
           </details>

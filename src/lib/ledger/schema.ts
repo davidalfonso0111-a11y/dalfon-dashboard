@@ -25,19 +25,28 @@ const amount = z.string().transform((value, ctx) => {
   return result;
 });
 
-/** "2026-11" (zoals een maandveld het geeft) → "2026-11-01". */
-const month = z
+/** Een echte kalenderdatum "2026-11-15" (zoals een datumveld het geeft). */
+export const isoDate = z
   .string()
   .trim()
-  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Kies een maand.")
-  .refine((v) => v >= "2000-01" && v <= "2100-12", "Kies een maand tussen 2000 en 2100.")
-  .transform((v) => `${v}-01`);
+  .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, "Kies een datum.")
+  .refine((v) => {
+    const d = new Date(`${v}T00:00:00Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+  }, "Kies een bestaande datum.")
+  .refine((v) => v >= "2000-01-01" && v <= "2100-12-31", "Kies een datum tussen 2000 en 2100.");
+
+/** Leeg = geen project, anders een geldig id. */
+const optionalProjectId = z
+  .union([z.literal(""), z.uuid("Onbekend project.")])
+  .transform((v) => (v === "" ? null : v));
 
 export const ledgerFields = z.object({
-  month,
+  date: isoDate,
   amount,
   category: z.enum(CATEGORIES, { message: "Kies een categorie." }),
   source: z.enum(SOURCES, { message: "Kies een bron." }),
+  projectId: optionalProjectId,
   description: z.string().trim().min(1, "Geef een omschrijving, bv. Topstep 100k.").max(120, "Maximaal 120 tekens."),
 });
 

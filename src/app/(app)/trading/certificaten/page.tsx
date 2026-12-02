@@ -15,7 +15,7 @@ export default async function CertificatesPage() {
 
   return (
     <>
-      <PageHeader title="Trading">Je trading-certificaten, de meest recente datum bovenaan.</PageHeader>
+      <PageHeader eyebrow="Verdienen" title="Trading">Je trading-certificaten, de meest recente datum bovenaan.</PageHeader>
       <TradingTabs active="certificaten" />
       <div className="mb-8">
         <AddCertificateForm />

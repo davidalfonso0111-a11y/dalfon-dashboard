@@ -70,6 +70,18 @@ export function AddProjectForm() {
           placeholder="Nieuw project…"
           className="h-10 min-w-0 flex-1 bg-transparent px-2 text-[15px] text-text placeholder:text-faint focus:outline-none"
         />
+        <label htmlFor="new-project-scope" className="sr-only">
+          Soort project
+        </label>
+        <select
+          id="new-project-scope"
+          name="scope"
+          defaultValue="internal"
+          className="h-10 shrink-0 rounded-lg border border-line bg-ink px-2 text-sm text-text"
+        >
+          <option value="internal">Intern</option>
+          <option value="external">Extern</option>
+        </select>
         <button
           type="submit"
           disabled={pending}

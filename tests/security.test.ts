@@ -205,7 +205,7 @@ describe("uitgaande netwerkcalls", () => {
     // Adres uit N8N_STATUS_URL, eerst gevalideerd (https, domeinnaam).
     expect(src).toMatch(/n8nStatusUrls\(\)/);
     expect(src).toMatch(/validateCheckUrl\(/);
-    // Geen sleutels, cookies of n8n-API-paden: Personal OS kent geen n8n-sleutel.
+    // Geen sleutels, cookies of n8n-API-paden: het dashboard kent geen n8n-sleutel.
     expect(src).not.toMatch(/authorization|cookie|api[-_]?key|bearer|\/api\/v1/i);
   });
 

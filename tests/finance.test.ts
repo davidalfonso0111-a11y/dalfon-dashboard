@@ -15,6 +15,7 @@ import { holdingFields, parseBalance } from "@/lib/finance/schema";
 import { parseBtcPrice } from "@/lib/finance/rules";
 import type { LedgerEntry, Source } from "@/lib/ledger/logic";
 import { canOpen, routeNeed } from "@/lib/auth-rules";
+import { changePct, dailyNet, greeting, incomeBySource, periodTotals } from "@/lib/overview/logic";
 
 const h = (kind: Holding["kind"], cents: number | null, sats: number | null): Holding => ({
   id: `${kind}-${cents}-${sats}`,
@@ -29,9 +30,11 @@ let n = 0;
 const e = (month: string, cents: number, source: Source): LedgerEntry => ({
   id: `id-${n++}`,
   entry_month: `${month}-01`,
+  entry_date: `${month}-10`,
   amount_cents: cents,
   category: cents > 0 ? "payout" : "other",
   source,
+  project_id: null,
   description: "x",
   created_at: "2026-12-01T10:00:00Z",
 });
@@ -152,5 +155,39 @@ describe("financiën: toegang en database", () => {
       expect(sql).toMatch(new RegExp(`holdings_${op}_own[\\s\\S]{0,160}auth\\.uid\\(\\)`));
     }
     expect(sql).toMatch(/source in \('trading', 'ai', 'clipping', 'projects', 'other'\)/);
+  });
+});
+
+
+describe("overzicht: verdiend per dag en periode", () => {
+  const rows = [
+    { ...e("2026-12", 10000, "trading"), entry_date: "2026-12-02" },
+    { ...e("2026-12", -2500, "ai"), entry_date: "2026-12-02" },
+    { ...e("2026-12", 4000, "clipping"), entry_date: "2026-12-01" },
+    { ...e("2026-11", 9000, "projects"), entry_date: "2026-11-15" },
+  ];
+
+  it("geeft netto per dag, ook voor lege dagen", () => {
+    const days = dailyNet(rows, "2026-12-02", 3);
+    expect(days).toEqual([
+      { date: "2026-11-30", value: 0 },
+      { date: "2026-12-01", value: 4000 },
+      { date: "2026-12-02", value: 7500 },
+    ]);
+  });
+
+  it("telt vandaag en deze maand", () => {
+    expect(periodTotals(rows, "2026-12-02", "2026-12-02")).toEqual({ income: 10000, expenses: -2500, net: 7500 });
+    expect(periodTotals(rows, "2026-12-01", "2026-12-31").net).toBe(11500);
+    expect(incomeBySource(rows, "2026-12-01", "2026-12-31").map((s) => s.income)).toEqual([10000, 0, 4000, 0, 0]);
+  });
+
+  it("vergelijkt met vorige maand en groet volgens het uur", () => {
+    expect(changePct(150, 100)).toBe(50);
+    expect(changePct(50, 100)).toBe(-50);
+    expect(changePct(50, 0)).toBeNull();
+    expect(greeting(8)).toBe("Goedemorgen");
+    expect(greeting(14)).toBe("Goedemiddag");
+    expect(greeting(21)).toBe("Goedenavond");
   });
 });

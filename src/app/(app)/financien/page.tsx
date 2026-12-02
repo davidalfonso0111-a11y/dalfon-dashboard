@@ -8,6 +8,16 @@ import { loadHoldings } from "@/lib/finance/data";
 import { loadBtcPriceEur } from "@/lib/finance/btc-price";
 import { formatBtc, formatEuro, monthsBySource, netWorth, totalsBySource } from "@/lib/finance/logic";
 import { PageHeader, cx } from "@/components/ui";
+import { Panel, StatTile } from "@/components/charts/widgets";
+import { StackedBarChart } from "@/components/charts/stacked-bar-chart";
+
+const SOURCE_COLORS = [
+  { fill: "fill-chart-1", dot: "bg-chart-1" },
+  { fill: "fill-chart-2", dot: "bg-chart-2" },
+  { fill: "fill-chart-3", dot: "bg-chart-3" },
+  { fill: "fill-chart-4", dot: "bg-chart-4" },
+  { fill: "fill-chart-5", dot: "bg-chart-5" },
+] as const;
 import { LoadError } from "@/components/load-error";
 import { AddHoldingForm } from "@/components/finance/add-holding-form";
 import { HoldingRow } from "@/components/finance/holding-row";
@@ -18,16 +28,6 @@ function tone(cents: number) {
   return cents > 0 ? "text-ok" : cents < 0 ? "text-bad-text" : "text-text";
 }
 
-function Tile({ label, value, sub, big }: { label: string; value: string; sub?: string; big?: boolean }) {
-  return (
-    <div className="rounded-2xl border border-line bg-panel p-4">
-      <p className="text-sm text-muted">{label}</p>
-      <p className={cx("mt-1 font-semibold tabular-nums", big ? "text-3xl" : "text-2xl")}>{value}</p>
-      {sub ? <p className="mt-0.5 text-xs text-faint">{sub}</p> : null}
-    </div>
-  );
-}
-
 export default async function FinancePage() {
   await requireFeature("accounting");
   const [ledger, holdings, btcPrice] = await Promise.all([loadLedger(), loadHoldings(), loadBtcPriceEur()]);
@@ -36,12 +36,12 @@ export default async function FinancePage() {
 
   return (
     <>
-      <PageHeader title="Financiën">
+      <PageHeader eyebrow="Verdienen" title="Financiën">
         Je vermogen (rekeningen en bitcoin) en wat je verdient per bron: trading, AI, clipping en projecten.
       </PageHeader>
 
       <section aria-labelledby="vermogen-titel" className="mb-10">
-        <h2 id="vermogen-titel" className="mb-3 text-lg font-semibold">
+        <h2 id="vermogen-titel" className="mb-3 font-display text-lg font-bold">
           Vermogen
         </h2>
         {!holdings.ok ? (
@@ -52,14 +52,14 @@ export default async function FinancePage() {
             return (
               <>
                 <div className="mb-4 grid gap-3 sm:grid-cols-3 [&>*]:min-w-0">
-                  <Tile
-                    big
+                  <StatTile
+                    hero
                     label="Totaal vermogen"
                     value={worth.totalCents === null ? "—" : formatEuro(worth.totalCents)}
                     sub={worth.totalCents === null ? "BTC-koers niet beschikbaar" : undefined}
                   />
-                  <Tile label="Op rekeningen" value={formatEuro(worth.cashCents)} />
-                  <Tile
+                  <StatTile label="Op rekeningen" value={formatEuro(worth.cashCents)} sub="Wise-koppeling volgt" />
+                  <StatTile
                     label="Bitcoin"
                     value={worth.btcCents === null ? formatBtc(worth.btcSats) : formatEuro(worth.btcCents)}
                     sub={
@@ -89,10 +89,10 @@ export default async function FinancePage() {
 
       <section aria-labelledby="bron-titel" className="mb-10">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="bron-titel" className="text-lg font-semibold">
+          <h2 id="bron-titel" className="font-display text-lg font-bold">
             Verdiensten per bron
           </h2>
-          <Link href="/boekhouding" className="text-sm text-accent hover:underline">
+          <Link href="/boekhouding" className="text-sm text-accent-soft hover:underline">
             Regel toevoegen in Boekhouding
           </Link>
         </div>
@@ -109,16 +109,32 @@ export default async function FinancePage() {
             return (
               <>
                 <div className="mb-4 grid gap-3 sm:grid-cols-3 [&>*]:min-w-0">
-                  <Tile label={`Netto ${monthLabel(currentMonth)}`} value={formatSignedEuro(sum(month))} />
-                  <Tile label={`Netto ${currentYear}`} value={formatSignedEuro(sum(year))} />
-                  <Tile label="Netto sinds het begin" value={formatSignedEuro(sum(all))} />
+                  <StatTile hero label={`Netto ${monthLabel(currentMonth)}`} value={formatSignedEuro(sum(month))} tone={sum(month) > 0 ? "ok" : sum(month) < 0 ? "bad" : "default"} />
+                  <StatTile label={`Netto ${currentYear}`} value={formatSignedEuro(sum(year))} />
+                  <StatTile label="Netto sinds het begin" value={formatSignedEuro(sum(all))} />
                 </div>
 
-                <ul className="mb-6 space-y-3 rounded-2xl border border-line bg-panel p-4">
+                <Panel title="Inkomsten per maand" eyebrow="Per bron, laatste 12 maanden" className="mb-6">
+                  <StackedBarChart
+                    label="Inkomsten per maand per bron"
+                    kind="eur"
+                    series={SOURCES.map((s, i) => ({ key: s, label: SOURCE_LABEL[s], ...SOURCE_COLORS[i] }))}
+                    rows={monthsBySource(
+                      ledger.data.filter((e) => e.amount_cents > 0),
+                      currentMonth,
+                      12,
+                    ).map((m) => ({ label: monthLabel(m.month).slice(0, 3), long: monthLabel(m.month), values: m.net }))}
+                  />
+                </Panel>
+
+                <ul className="mb-6 space-y-3 rounded-2xl border border-line bg-panel p-4" aria-label="Netto per bron">
                   {SOURCES.map((s, i) => (
                     <li key={s}>
                       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                        <span className="text-[15px] font-medium">{SOURCE_LABEL[s]}</span>
+                        <span className="flex items-center gap-2 text-[15px] font-medium">
+                          <span className={cx("h-2.5 w-2.5 rounded-sm", SOURCE_COLORS[i].dot)} aria-hidden="true" />
+                          {SOURCE_LABEL[s]}
+                        </span>
                         <span className="text-sm text-muted">
                           deze maand{" "}
                           <span className={cx("font-semibold tabular-nums", tone(month[i].net))}>
@@ -133,7 +149,7 @@ export default async function FinancePage() {
                       </div>
                       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden="true">
                         <div
-                          className={cx("h-full rounded-full", year[i].net >= 0 ? "bg-ok" : "bg-line-strong")}
+                          className={cx("h-full rounded-full", year[i].net >= 0 ? SOURCE_COLORS[i].dot : "bg-line-strong")}
                           style={{ width: `${Math.round((Math.abs(year[i].net) / maxYear) * 100)}%` }}
                         />
                       </div>
@@ -141,7 +157,7 @@ export default async function FinancePage() {
                   ))}
                 </ul>
 
-                <h3 className="mb-2 text-[16px] font-semibold">Laatste 12 maanden (netto)</h3>
+                <h3 className="mb-2 font-display text-[16px] font-bold">Laatste 12 maanden (netto)</h3>
                 <div className="overflow-x-auto rounded-2xl border border-line bg-panel">
                   <table className="w-full min-w-[560px] text-sm tabular-nums">
                     <thead>

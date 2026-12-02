@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { parseRepo } from "@/lib/github/rules";
 import { LINK_KINDS, validateCheckUrl } from "@/lib/status/check-rules";
+import { isoDate } from "@/lib/ledger/schema";
+import { parseBalance } from "@/lib/finance/schema";
+import { PROJECT_SCOPES, PROJECT_STATUSES } from "./logic";
 
 export const projectName = z
   .string()
@@ -30,7 +33,58 @@ export const linkKind = z.enum(LINK_KINDS);
 
 export const id = z.uuid();
 
-export const createProjectSchema = z.object({ name: projectName });
+export const createProjectSchema = z.object({
+  name: projectName,
+  scope: z.enum(PROJECT_SCOPES).catch("internal"),
+});
+
+/** Leeg = niets; anders een bedrag in euro → eurocent (niet negatief). */
+const optionalEuro = z.string().transform((value, ctx) => {
+  const v = value.trim();
+  if (v === "") return null;
+  const cents = parseBalance(v);
+  if (cents === "invalid" || cents < 0) {
+    ctx.addIssue({ code: "custom", message: "Vul een bedrag in euro in, bv. 2500." });
+    return z.NEVER;
+  }
+  return cents;
+});
+
+const optionalText = (max: number, message: string) =>
+  z
+    .string()
+    .trim()
+    .max(max, message)
+    .transform((v) => (v === "" ? null : v));
+
+export const projectDetailsSchema = z.object({
+  id,
+  description: optionalText(2000, "Omschrijving: maximaal 2000 tekens."),
+  scope: z.enum(PROJECT_SCOPES, { message: "Kies intern of extern." }),
+  status: z.enum(PROJECT_STATUSES, { message: "Kies een status." }),
+  client: optionalText(80, "Klant: maximaal 80 tekens."),
+  budget: optionalEuro,
+  deadline: z.union([z.literal(""), isoDate]).transform((v) => (v === "" ? null : v)),
+});
+
+export const progressSchema = z.object({
+  id,
+  progress: z.coerce.number().int("Kies een heel getal.").min(0).max(100),
+});
+
+export const projectIncomeSchema = z.object({
+  projectId: id,
+  date: isoDate,
+  amount: z.string().transform((value, ctx) => {
+    const cents = parseBalance(value);
+    if (cents === "invalid" || cents === 0) {
+      ctx.addIssue({ code: "custom", message: "Vul een bedrag in, bv. 750 (of -50 voor een kost)." });
+      return z.NEVER;
+    }
+    return cents;
+  }),
+  description: z.string().trim().min(1, "Geef een omschrijving, bv. Factuur 1.").max(120, "Maximaal 120 tekens."),
+});
 export const renameProjectSchema = z.object({ id, name: projectName });
 export const moveProjectSchema = z.object({
   id,

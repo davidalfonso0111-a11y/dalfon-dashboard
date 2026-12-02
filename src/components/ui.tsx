@@ -99,17 +99,25 @@ export function FormMessage({
 
 export function PageHeader({
   title,
+  eyebrow,
+  actions,
   children,
 }: {
   title: string;
+  /** Klein label boven de titel, bv. "Verdienen". */
+  eyebrow?: string;
+  /** Knoppen rechts naast de titel. */
+  actions?: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <header className="mb-8">
-      <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.01em] [font-stretch:92%]">
-        {title}
-      </h1>
-      {children ? <div className="mt-1.5 text-muted">{children}</div> : null}
+    <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0">
+        {eyebrow ? <p className="eyebrow mb-2">{eyebrow}</p> : null}
+        <h1 className="font-display text-[30px] font-bold leading-tight tracking-[-0.02em]">{title}</h1>
+        {children ? <div className="mt-1.5 max-w-2xl text-muted">{children}</div> : null}
+      </div>
+      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
   );
 }

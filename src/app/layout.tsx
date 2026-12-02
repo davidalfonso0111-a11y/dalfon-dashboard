@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/instrument-sans/wdth.css";
+import "@fontsource-variable/inter/index.css";
+import "@fontsource-variable/montserrat/index.css";
 import "./globals.css";
 import { appearanceStyle, themeColorFor } from "@/lib/appearance";
 import { readAppearance } from "@/lib/appearance-server";
 
 export const metadata: Metadata = {
-  title: { default: "AB structured", template: "%s · AB structured" },
+  title: { default: "Dalfon Dashboard", template: "%s · Dalfon Dashboard" },
   description: "Privé overzicht",
   robots: { index: false, follow: false },
 };
