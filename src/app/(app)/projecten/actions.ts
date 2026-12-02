@@ -451,15 +451,15 @@ export async function addProjectIncome(formData: FormData): Promise<ActionResult
     entry_date: parsed.data.date,
     entry_month: monthOf(parsed.data.date),
     amount_cents: parsed.data.amount,
-    category: parsed.data.amount > 0 ? "project_income" : "other",
+    // Op verzoek: geld van/naar een project staat altijd onder Software en tools.
+    category: "tools",
     source: "projects",
     project_id: parsed.data.projectId,
     description: parsed.data.description,
   });
   if (error) return { ok: false, error: SAVE_FAILED };
 
-  refresh();
-  revalidatePath("/boekhouding");
-  revalidatePath("/financien");
+  // Alle pagina's met totalen (Overzicht, Financiën, Boekhouding, …) meteen opnieuw rekenen.
+  revalidatePath("/", "layout");
   return { ok: true };
 }

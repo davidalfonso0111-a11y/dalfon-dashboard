@@ -18,7 +18,8 @@ import { payoutDescription, tradingPayoutFields } from "@/lib/trading/payouts";
 const SAVE_FAILED = "Opslaan mislukt. Probeer het opnieuw.";
 
 function refresh() {
-  for (const path of ["/", "/trading", "/trading/payouts", "/boekhouding", "/financien"]) revalidatePath(path);
+  // Bedragen tellen overal mee: alle pagina's meteen opnieuw rekenen.
+  revalidatePath("/", "layout");
 }
 
 export async function addTradingPayout(fd: FormData): Promise<ActionResult> {

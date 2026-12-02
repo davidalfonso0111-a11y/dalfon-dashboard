@@ -11,6 +11,7 @@ import {
   type Project,
 } from "@/lib/projects/logic";
 import { fieldClass } from "./forms";
+import { SignToggle } from "@/components/trading/sign-toggle";
 
 const button =
   "h-10 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink hover:bg-accent-hover disabled:opacity-60";
@@ -144,6 +145,7 @@ export function ProjectIncomeForm({ projectId, today }: { projectId: string; tod
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [formKey, setFormKey] = useState(0);
+  const [amount, setAmount] = useState("");
   const [pending, startTransition] = useTransition();
   const p = `income-${projectId}`;
 
@@ -155,6 +157,7 @@ export function ProjectIncomeForm({ projectId, today }: { projectId: string; tod
       const result = await addProjectIncome(formData);
       if (result.ok) {
         setSaved(true);
+        setAmount("");
         setFormKey((k) => k + 1);
       } else setError(result.error);
     });
@@ -163,7 +166,7 @@ export function ProjectIncomeForm({ projectId, today }: { projectId: string; tod
   return (
     <form key={formKey} action={submit} className="space-y-3">
       <p className="text-sm font-medium">Geld ontvangen (of kost)</p>
-      <div className="grid gap-3 sm:grid-cols-[150px_140px_1fr] [&>*]:min-w-0">
+      <div className="grid gap-3 sm:grid-cols-[150px_190px_1fr] [&>*]:min-w-0">
         <div>
           <label htmlFor={`${p}-date`} className="mb-1 block text-xs text-muted">
             Datum
@@ -174,15 +177,26 @@ export function ProjectIncomeForm({ projectId, today }: { projectId: string; tod
           <label htmlFor={`${p}-amount`} className="mb-1 block text-xs text-muted">
             Bedrag (€)
           </label>
-          <input
-            id={`${p}-amount`}
-            name="amount"
-            inputMode="decimal"
-            required
-            autoComplete="off"
-            placeholder="750 of -50"
-            className={fieldClass}
-          />
+          <div className="flex gap-1.5">
+            <SignToggle
+              value={amount}
+              onChange={setAmount}
+              inputId={`${p}-amount`}
+              plusLabel="Maak er een inkomst van (min weg)"
+              minusLabel="Maak er een uitgave van (min ervoor)"
+            />
+            <input
+              id={`${p}-amount`}
+              name="amount"
+              inputMode="decimal"
+              required
+              autoComplete="off"
+              placeholder="750 of -50"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className={cx(fieldClass, "min-w-0")}
+            />
+          </div>
         </div>
         <div>
           <label htmlFor={`${p}-description`} className="mb-1 block text-xs text-muted">
@@ -205,7 +219,7 @@ export function ProjectIncomeForm({ projectId, today }: { projectId: string; tod
         </button>
         {saved ? (
           <span role="status" className="text-sm text-ok">
-            Geboekt. Staat ook in Boekhouding.
+            Geboekt in Boekhouding (Software en tools) en overal meegeteld.
           </span>
         ) : null}
       </div>
