@@ -42,6 +42,8 @@ export type Project = {
   budget_cents: number | null;
   deadline: string | null;
   idea_id: string | null;
+  /** Gekoppeld Vercel-project ("prj_…"), alleen zichtbaar voor de beheerder. */
+  vercel_project_id: string | null;
   /** Netto verdiend (boekhoudregels gekoppeld aan dit project), in eurocent. */
   earned_cents: number;
   links: ProjectLink[];

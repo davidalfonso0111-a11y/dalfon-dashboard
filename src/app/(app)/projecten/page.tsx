@@ -14,6 +14,9 @@ import { PeriodFilter } from "@/components/period-filter";
 import { PERIOD_PHRASE, parsePeriod, periodRange } from "@/lib/period";
 import { loadLedger } from "@/lib/ledger/data";
 import { incomeByProject } from "@/lib/overview/logic";
+import { listVercelProjects } from "@/lib/vercel/client";
+import { unlinkedProjects } from "@/lib/vercel/rules";
+import { VercelImportList } from "@/components/projects/vercel-import";
 import { AddProjectForm } from "@/components/projects/forms";
 import { ProjectCard } from "@/components/projects/project-card";
 import { SuggestedIdea } from "@/components/projects/suggested-idea";
@@ -32,10 +35,11 @@ export default async function ProjectsPage({
   const period = parsePeriod(params.periode, "alles");
   const today = todayISO();
   const range = periodRange(period, today);
-  const [result, ideas, ledger] = await Promise.all([
+  const [result, ideas, ledger, vercel] = await Promise.all([
     loadProjects(),
     canUse(user, "ideas") ? loadIdeas() : Promise.resolve(null),
     canUse(user, "accounting") ? loadLedger() : Promise.resolve(null),
+    user.isAdmin ? listVercelProjects() : Promise.resolve(null),
   ]);
 
   if (!result.ok) {
@@ -61,6 +65,12 @@ export default async function ProjectsPage({
   };
   const income = ledger?.ok ? incomeByProject(ledger.data, all, range.from, range.to) : null;
   const earned = income ? income.reduce((s, p) => s + p.income, 0) : stats.earnedCents;
+  const linkedVercel = all.map((p) => p.vercel_project_id);
+  const vercelOptions =
+    vercel?.state === "ok"
+      ? vercel.data.map((v) => ({ id: v.id, name: v.name, taken: linkedVercel.includes(v.id) }))
+      : null;
+  const toImport = vercel?.state === "ok" ? unlinkedProjects(vercel.data, linkedVercel) : [];
 
   return (
     <>
@@ -120,6 +130,46 @@ export default async function ProjectsPage({
         <AddProjectForm />
       </div>
 
+      {vercel ? (
+        <details className="mb-6 rounded-2xl border border-line bg-panel" open={vercel.state === "ok" && toImport.length > 0 && all.length === 0}>
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-[15px] font-medium [&::-webkit-details-marker]:hidden">
+            <span>Importeren uit Vercel</span>
+            <span className="text-sm font-normal text-muted">
+              {vercel.state === "ok"
+                ? toImport.length === 0
+                  ? "alles gekoppeld"
+                  : `${toImport.length} nog niet in je dashboard`
+                : "nog niet ingesteld"}
+            </span>
+          </summary>
+          <div className="border-t border-line px-4 pb-3 pt-1">
+            {vercel.state === "ok" ? (
+              toImport.length === 0 ? (
+                <p className="py-3 text-sm text-muted">Al je Vercel-projecten staan in je dashboard.</p>
+              ) : (
+                <VercelImportList
+                  items={toImport.map((v) => ({
+                    id: v.id,
+                    name: v.name,
+                    productionUrl: v.productionUrl,
+                    repo: v.repo,
+                    framework: v.framework,
+                  }))}
+                />
+              )
+            ) : (
+              <p className="py-3 text-sm text-muted">
+                {vercel.detail}. Zet een Vercel-token als <code className="text-text">VERCEL_API_TOKEN</code> (en je team-ID als{" "}
+                <code className="text-text">VERCEL_TEAM_ID</code>) bij Environment Variables van je Vercel-project en deploy opnieuw.
+              </p>
+            )}
+            <p className="pt-2 text-xs text-faint">
+              Een bestaand project (bv. uit een idee) koppel je bij Beheren op de projectkaart.
+            </p>
+          </div>
+        </details>
+      ) : null}
+
       <LinkTabs
         active={view}
         tabs={[
@@ -147,6 +197,7 @@ export default async function ProjectsPage({
               canGithub={user.isAdmin}
               today={today}
               ideaTitle={project.idea_id ? ideaTitles.get(project.idea_id) : null}
+              vercelOptions={vercelOptions}
             />
           ))}
         </div>

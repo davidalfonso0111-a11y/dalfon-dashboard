@@ -15,6 +15,7 @@ import { AddLinkForm } from "./forms";
 import { LinkRowPending } from "./link-rows";
 import { LinkStatus } from "./link-status";
 import { GithubCommit, GithubCommitPending } from "./github-commit";
+import { VercelInfo, VercelInfoPending } from "./vercel-info";
 import { LinkManageRow, ProjectManage } from "./manage";
 import { ProjectMoveButtons } from "./move-buttons";
 
@@ -25,6 +26,7 @@ export function ProjectCard({
   canGithub,
   today,
   ideaTitle,
+  vercelOptions = null,
 }: {
   project: Project;
   isFirst: boolean;
@@ -34,6 +36,8 @@ export function ProjectCard({
   ideaTitle?: string | null;
   /** GitHub-koppeling gebruikt het token van de beheerder: alleen voor hem. */
   canGithub: boolean;
+  /** Je Vercel-projecten (alleen beheerder, null = Vercel niet ingesteld). */
+  vercelOptions?: { id: string; name: string; taken: boolean }[] | null;
 }) {
   const count = project.links.length;
   const deadline = deadlineLabel(project.deadline, today);
@@ -140,6 +144,12 @@ export function ProjectCard({
         </ul>
       )}
 
+      {canGithub && project.vercel_project_id ? (
+        <Suspense fallback={<VercelInfoPending />}>
+          <VercelInfo projectId={project.vercel_project_id} />
+        </Suspense>
+      ) : null}
+
       {canGithub && project.github_repo ? (
         <Suspense fallback={<GithubCommitPending repo={project.github_repo} />}>
           <GithubCommit repo={project.github_repo} />
@@ -163,6 +173,8 @@ export function ProjectCard({
             name={project.name}
             githubRepo={project.github_repo}
             canGithub={canGithub}
+            vercelId={project.vercel_project_id}
+            vercelOptions={vercelOptions}
           />
           {count > 0 ? (
             <ul className="divide-y divide-line">

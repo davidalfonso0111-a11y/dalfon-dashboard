@@ -16,12 +16,17 @@ import {
   projectIncomeSchema,
   renameProjectSchema,
   setRepoSchema,
+  setVercelSchema,
   updateLinkSchema,
+  vercelProjectId,
+  linkUrl,
 } from "@/lib/projects/schema";
+import { vercelProjectWithDeploys } from "@/lib/vercel/client";
+import { dashboardName } from "@/lib/vercel/rules";
 
 /**
  * Beheer van je eigen projecten en onderdelen. Alleen jouw database:
- * deze acties raken nooit GitHub, Vercel, Railway of n8n.
+ * deze acties schrijven nooit naar GitHub, Vercel, Railway of n8n (Vercel wordt enkel gelezen bij importeren).
  * Elke actie: gebruiker opnieuw controleren → invoer valideren → alleen eigen rijen.
  */
 
@@ -255,6 +260,80 @@ export async function setProjectRepo(id: string, repo: string): Promise<ActionRe
     .eq("user_id", user.id)
     .select("id");
   if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
+
+  refresh();
+  return { ok: true };
+}
+
+/** Koppel een project aan een Vercel-project (of ontkoppel met leeg). Alleen de beheerder: het is zijn token. */
+export async function setProjectVercel(id: string, vercelId: string): Promise<ActionResult> {
+  const user = await requireAdmin();
+  const parsed = setVercelSchema.safeParse({ id, vercelId });
+  if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("projects")
+    .update({ vercel_project_id: parsed.data.vercelId })
+    .eq("id", parsed.data.id)
+    .eq("user_id", user.id)
+    .select("id");
+  if (error?.code === "23505") return { ok: false, error: "Dit Vercel-project hangt al aan een ander project." };
+  if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
+
+  refresh();
+  return { ok: true };
+}
+
+/**
+ * Nieuw project uit Vercel: naam, GitHub-repo en website-link komen uit Vercel zelf
+ * (opnieuw opgehaald op de server, nooit uit het formulier).
+ */
+export async function importVercelProject(vercelId: string): Promise<ActionResult> {
+  const user = await requireAdmin();
+  const parsed = vercelProjectId.safeParse(vercelId);
+  if (!parsed.success || !parsed.data) return { ok: false, error: "Kies een Vercel-project." };
+
+  const remote = await vercelProjectWithDeploys(parsed.data);
+  if (remote.state !== "ok") return { ok: false, error: remote.detail };
+  const v = remote.data.project;
+
+  const supabase = await createClient();
+  const { data: last, error: lastError } = await supabase
+    .from("projects")
+    .select("sort_order")
+    .eq("user_id", user.id)
+    .order("sort_order", { ascending: false })
+    .limit(1);
+  if (lastError) return { ok: false, error: SAVE_FAILED };
+
+  const { data: created, error } = await supabase
+    .from("projects")
+    .insert({
+      user_id: user.id,
+      name: dashboardName(v.name),
+      scope: "internal",
+      vercel_project_id: v.id,
+      github_repo: v.repo,
+      sort_order: (last?.[0]?.sort_order ?? -1) + 1,
+    })
+    .select("id")
+    .single();
+  if (error?.code === "23505") return { ok: false, error: "Dit Vercel-project is al geïmporteerd." };
+  if (error || !created) return { ok: false, error: SAVE_FAILED };
+
+  const website = v.productionUrl ? linkUrl.safeParse(v.productionUrl) : null;
+  if (website?.success) {
+    const { error: linkError } = await supabase.from("project_links").insert({
+      user_id: user.id,
+      project_id: created.id,
+      label: "Website",
+      url: website.data,
+      kind: "website",
+      sort_order: 0,
+    });
+    if (linkError) console.error("Website-link bij import mislukt", { code: linkError.code });
+  }
 
   refresh();
   return { ok: true };

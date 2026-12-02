@@ -156,6 +156,7 @@ function baseProject(id: string, name: string, extra: Partial<Project> = {}): Pr
     budget_cents: null,
     deadline: null,
     idea_id: null,
+    vercel_project_id: null,
     earned_cents: 0,
     links: [],
     ...extra,

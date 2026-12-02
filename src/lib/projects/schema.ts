@@ -116,3 +116,10 @@ export const githubRepo = z.string().transform((value, ctx) => {
 });
 
 export const setRepoSchema = z.object({ id, repo: githubRepo });
+
+/** Leeg = ontkoppelen, anders een Vercel-project-ID "prj_…". */
+export const vercelProjectId = z
+  .union([z.literal(""), z.string().regex(/^prj_[A-Za-z0-9]{6,64}$/, "Kies een Vercel-project uit de lijst.")])
+  .transform((v) => (v === "" ? null : v));
+
+export const setVercelSchema = z.object({ id, vercelId: vercelProjectId });
