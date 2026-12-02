@@ -58,7 +58,7 @@ export type ProjectIncome = { id: string; name: string; income: number; count: n
 
 /** Inkomsten per project tussen twee datums (alleen regels die aan een project gekoppeld zijn), grootste eerst. */
 export function incomeByProject(
-  entries: Pick<LedgerEntry, "entry_date" | "amount_cents" | "project_id">[],
+  entries: (Pick<LedgerEntry, "entry_date" | "amount_cents" | "project_id"> & { project_name?: string | null })[],
   projects: { id: string; name: string }[],
   from: string,
   to: string,
@@ -67,7 +67,7 @@ export function incomeByProject(
   const map = new Map<string, ProjectIncome>();
   for (const e of entries) {
     if (!e.project_id || e.amount_cents <= 0 || e.entry_date < from || e.entry_date > to) continue;
-    const current = map.get(e.project_id) ?? { id: e.project_id, name: names.get(e.project_id) ?? "Verwijderd project", income: 0, count: 0 };
+    const current = map.get(e.project_id) ?? { id: e.project_id, name: names.get(e.project_id) ?? e.project_name ?? "Verwijderd project", income: 0, count: 0 };
     current.income += e.amount_cents;
     current.count += 1;
     map.set(e.project_id, current);

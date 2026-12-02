@@ -5,7 +5,7 @@ import type { LoadResult } from "@/lib/result";
 import type { LedgerEntry } from "./logic";
 
 const COLUMNS =
-  "id, entry_month, entry_date, amount_cents, amount_usd_cents, category, source, project_id, description, created_at";
+  "id, entry_month, entry_date, amount_cents, amount_usd_cents, category, source, project_id, project_name, description, created_at";
 
 /** Alle boekhoudregels van jou. Faalt zichtbaar, nooit stil. */
 export async function loadLedger(): Promise<LoadResult<LedgerEntry[]>> {

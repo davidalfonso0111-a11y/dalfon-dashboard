@@ -78,6 +78,7 @@ export function EntryRow({ entry }: { entry: LedgerEntry }) {
           <p className="break-words text-[15px]">{entry.description}</p>
           <p className="text-xs text-faint">
             {formatDayMonth(entry.entry_date)} · {SOURCE_LABEL[entry.source]} · {CATEGORY_LABEL[entry.category]}
+            {entry.project_name ? ` · ${entry.project_name}${entry.project_id ? "" : " (verwijderd)"}` : ""}
           </p>
         </div>
         <p

@@ -330,3 +330,16 @@ describe("versmelten: nieuwe naam", () => {
     expect(mergeProjectsSchema.safeParse({ keepId: a, otherIds: [b], newName: "x".repeat(61) }).success).toBe(false);
   });
 });
+
+describe("verwijderd project: geld blijft zichtbaar", () => {
+  it("toont de bewaarde projectnaam als het project niet meer bestaat", async () => {
+    const { incomeByProject } = await import("../src/lib/overview/logic");
+    const r = incomeByProject(
+      [{ entry_date: "2026-12-01", amount_cents: 5000, project_id: "weg", project_name: "QR code systeem" }],
+      [],
+      "2026-12-01",
+      "2026-12-31",
+    );
+    expect(r[0]?.name).toBe("QR code systeem");
+  });
+});
