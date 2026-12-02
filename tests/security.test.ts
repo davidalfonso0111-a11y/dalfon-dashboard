@@ -157,12 +157,31 @@ describe("uitgaande netwerkcalls", () => {
   const MAIL_FILE = "lib/mail/send.ts";
   const BTC_FILE = "lib/finance/btc-price.ts";
   const VERCEL_FILE = "lib/vercel/client.ts";
+  const AICLIPPER_FILE = "lib/aiclipper/client.ts";
   const USAGE_FILES = ["lib/usage/tavily.ts", "lib/usage/openai.ts"];
 
   it("alleen de online-check, de GitHub-, n8n-, kalender-lezer en de mailverzender mogen naar buiten bellen", () => {
     for (const f of files) {
-      if ([CHECK_FILE, GITHUB_FILE, N8N_FILE, FOREX_FILE, EXPORT_FILE, MAIL_FILE, BTC_FILE, VERCEL_FILE, ...USAGE_FILES].includes(rel(f))) continue;
+      if ([CHECK_FILE, GITHUB_FILE, N8N_FILE, FOREX_FILE, EXPORT_FILE, MAIL_FILE, BTC_FILE, VERCEL_FILE, AICLIPPER_FILE, ...USAGE_FILES].includes(rel(f))) continue;
       expect(read(f), rel(f)).not.toMatch(/\bfetch\(|XMLHttpRequest|axios|undici/);
+    }
+  });
+
+  it("de AI Clipper-lezer doet alleen GET naar het adres uit de omgeving, alleen voor de beheerder", () => {
+    const src = read(join(SRC, AICLIPPER_FILE));
+    expect(src).toMatch(/^import "server-only";/);
+    expect(src).toMatch(/method: "GET"/);
+    expect(src).toMatch(/redirect: "manual"/);
+    expect(src).toMatch(/viewer\?\.isAdmin/);
+    expect(src).toMatch(/aiclipperFeedUrl\(\)/);
+    expect(src).not.toMatch(/\bbody:/);
+    expect(src).not.toMatch(/"(POST|PUT|PATCH|DELETE)"/);
+  });
+
+  it("de AI Clipper-sleutel wordt alleen in env.ts en de lezer gebruikt", () => {
+    for (const f of files) {
+      if (["lib/env.ts", AICLIPPER_FILE].includes(rel(f))) continue;
+      expect(read(f), rel(f)).not.toMatch(/aiclipperFeedKey|AICLIPPER_FEED_KEY/);
     }
   });
 
