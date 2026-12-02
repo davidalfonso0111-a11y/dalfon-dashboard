@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireFeature } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ledgerFields, ledgerId } from "@/lib/ledger/schema";
-import { monthOf } from "@/lib/ledger/logic";
+import { monthOf, normalizeCategory } from "@/lib/ledger/logic";
 import type { ActionResult } from "@/lib/result";
 
 /** Boekhouding: alleen jouw eigen regels. Gebruiker controleren → invoer valideren → alleen eigen rijen. */
@@ -12,7 +12,7 @@ import type { ActionResult } from "@/lib/result";
 const SAVE_FAILED = "Opslaan mislukt. Probeer het opnieuw.";
 
 function refresh() {
-  for (const path of ["/", "/boekhouding", "/financien", "/projecten", "/clipping"]) revalidatePath(path);
+  for (const path of ["/", "/boekhouding", "/financien", "/projecten", "/clipping", "/trading/payouts"]) revalidatePath(path);
 }
 
 function parse(formData: FormData) {
@@ -32,7 +32,8 @@ function row(data: ReturnType<typeof parse> & { success: true }) {
     entry_date: data.data.date,
     project_id: data.data.projectId,
     amount_cents: data.data.amount,
-    category: data.data.category,
+    // Inkomsten krijgen de naam van hun bron: "Payouts" alleen bij trading.
+    category: normalizeCategory(data.data.category, data.data.source, data.data.amount),
     source: data.data.source,
     description: data.data.description,
   };

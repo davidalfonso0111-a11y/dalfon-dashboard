@@ -12,6 +12,8 @@ import {
   totalsOf,
 } from "@/lib/ledger/logic";
 import { PageHeader, cx } from "@/components/ui";
+import { PeriodFilter } from "@/components/period-filter";
+import { PERIOD_PHRASE, inRange, parsePeriod, periodRange } from "@/lib/period";
 import { LoadError } from "@/components/load-error";
 import { AddEntryForm } from "@/components/ledger/add-entry-form";
 import { EntryRow } from "@/components/ledger/entry-row";
@@ -22,8 +24,9 @@ function tone(cents: number) {
   return cents > 0 ? "text-ok" : cents < 0 ? "text-bad-text" : "text-text";
 }
 
-export default async function LedgerPage() {
+export default async function LedgerPage({ searchParams }: { searchParams: Promise<{ periode?: string }> }) {
   await requireFeature("accounting");
+  const period = parsePeriod((await searchParams).periode);
   const result = await loadLedger();
 
   if (!result.ok) {
@@ -35,11 +38,16 @@ export default async function LedgerPage() {
     );
   }
 
-  const entries = result.data;
+  const all = result.data;
+  const range = periodRange(period, todayISO());
+  const entries = all.filter((e) => inRange(e.entry_date, range));
   const total = totalsOf(entries);
-  const months = groupByMonth(entries);
+  // Maandtotalen en "totaal tot hier" blijven over alles berekend; de filter toont alleen de regels in de periode.
+  const months = groupByMonth(all)
+    .map((m) => ({ ...m, entries: m.entries.filter((e) => inRange(e.entry_date, range)) }))
+    .filter((m) => m.entries.length > 0);
   const categories = totalsByCategory(entries);
-  const since = sinceLabel(months);
+  const since = period === "alles" ? sinceLabel(groupByMonth(all)) : PERIOD_PHRASE[period];
   const maxCategory = Math.max(1, ...categories.map((c) => Math.abs(c.net)));
 
   return (
@@ -47,6 +55,8 @@ export default async function LedgerPage() {
       <PageHeader eyebrow="Verdienen" title="Boekhouding">
         Je inkomsten en uitgaven per maand (trading, AI, clipping, projecten). Een bedrag met een min is een uitgave, zonder min een inkomst.
       </PageHeader>
+
+      <PeriodFilter path="/boekhouding" active={period} />
 
       <section aria-labelledby="totaal-titel" className="mb-8">
         <h2 id="totaal-titel" className="sr-only">
@@ -76,7 +86,9 @@ export default async function LedgerPage() {
 
       {entries.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line px-4 py-8 text-center text-muted">
-          Nog geen regels. Voeg hierboven je eerste uitgave of payout toe.
+          {all.length === 0
+            ? "Nog geen regels. Voeg hierboven je eerste inkomst of uitgave toe."
+            : `Geen regels ${PERIOD_PHRASE[period]}. Kies een langere periode hierboven.`}
         </p>
       ) : (
         <>

@@ -7,6 +7,7 @@ import { loadTasks } from "@/lib/tasks/data";
 import { groupTasks, openCount } from "@/lib/tasks/logic";
 import { TIME_ZONE, formatLongDate, todayISO } from "@/lib/dates";
 import { greeting } from "@/lib/overview/logic";
+import { parsePeriod } from "@/lib/period";
 
 import { StatusPanelSkeleton } from "@/components/status-panel";
 import { StatusSection } from "@/components/status-section";
@@ -27,8 +28,9 @@ function brusselsHour(): number {
   return Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: TIME_ZONE }).format(new Date()));
 }
 
-export default async function TodayPage() {
+export default async function TodayPage({ searchParams }: { searchParams: Promise<{ periode?: string }> }) {
   const user = await requireUser();
+  const period = parsePeriod((await searchParams).periode);
   const today = todayISO();
   // Alleen laden en tonen wat deze gebruiker mag gebruiken.
   const result = canUse(user, "tasks") ? await loadTasks(0) : null;
@@ -126,7 +128,7 @@ export default async function TodayPage() {
       </header>
 
       <Suspense fallback={<OverviewSkeleton />}>
-        <OverviewDashboard />
+        <OverviewDashboard period={period} />
       </Suspense>
       {expiring > 0 ? (
         <Link

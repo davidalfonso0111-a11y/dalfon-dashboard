@@ -26,8 +26,8 @@ export type NavGroup = (typeof NAV_GROUPS)[number];
 export const NAV_ITEMS = [
   { href: "/", label: "Overzicht", Icon: IconGrid, group: "Werk" },
   { href: "/taken", label: "Taken", Icon: IconTasks, group: "Werk" },
-  { href: "/projecten", label: "Projecten", Icon: IconProjects, group: "Werk" },
   { href: "/ideeen", label: "Ideeën", Icon: IconBulb, group: "Werk" },
+  { href: "/projecten", label: "Projecten", Icon: IconProjects, group: "Werk" },
   { href: "/clipping", label: "AI Clipper", Icon: IconClip, group: "Verdienen" },
   { href: "/trading", label: "Trading", Icon: IconTrend, group: "Verdienen" },
   { href: "/financien", label: "Financiën", Icon: IconCoins, group: "Verdienen" },

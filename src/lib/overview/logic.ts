@@ -53,3 +53,24 @@ export function greeting(hour: number): string {
   if (hour < 18) return "Goedemiddag";
   return "Goedenavond";
 }
+
+export type ProjectIncome = { id: string; name: string; income: number; count: number };
+
+/** Inkomsten per project tussen twee datums (alleen regels die aan een project gekoppeld zijn), grootste eerst. */
+export function incomeByProject(
+  entries: Pick<LedgerEntry, "entry_date" | "amount_cents" | "project_id">[],
+  projects: { id: string; name: string }[],
+  from: string,
+  to: string,
+): ProjectIncome[] {
+  const names = new Map(projects.map((p) => [p.id, p.name]));
+  const map = new Map<string, ProjectIncome>();
+  for (const e of entries) {
+    if (!e.project_id || e.amount_cents <= 0 || e.entry_date < from || e.entry_date > to) continue;
+    const current = map.get(e.project_id) ?? { id: e.project_id, name: names.get(e.project_id) ?? "Verwijderd project", income: 0, count: 0 };
+    current.income += e.amount_cents;
+    current.count += 1;
+    map.set(e.project_id, current);
+  }
+  return [...map.values()].sort((a, b) => b.income - a.income);
+}

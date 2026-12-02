@@ -4,11 +4,12 @@ import { SOURCES, type LedgerEntry, type Source } from "@/lib/ledger/logic";
 export const SATS_PER_BTC = 100_000_000;
 const MAX_SATS = 2_100_000_000_000_000; // 21 miljoen BTC
 
-export const HOLDING_KINDS = ["bank", "btc", "other"] as const;
+export const HOLDING_KINDS = ["bank", "savings", "btc", "other"] as const;
 export type HoldingKind = (typeof HOLDING_KINDS)[number];
 
 export const HOLDING_KIND_LABEL: Record<HoldingKind, string> = {
   bank: "Rekening",
+  savings: "Spaarrekening",
   btc: "Bitcoin",
   other: "Ander bezit",
 };
@@ -60,8 +61,10 @@ export function holdingValueCents(h: Holding, btcPriceEur: number | null): numbe
 }
 
 export type NetWorth = {
-  /** Rekeningen + overig, in eurocent. */
+  /** Rekeningen + overig (zonder spaarrekeningen), in eurocent. */
   cashCents: number;
+  /** Spaarrekeningen, in eurocent. */
+  savingsCents: number;
   /** Totaal satoshi over alle BTC-regels. */
   btcSats: number;
   /** Waarde van de BTC in eurocent; null als de koers ontbreekt. */
@@ -72,14 +75,16 @@ export type NetWorth = {
 
 export function netWorth(holdings: Holding[], btcPriceEur: number | null): NetWorth {
   let cashCents = 0;
+  let savingsCents = 0;
   let btcSats = 0;
   for (const h of holdings) {
     if (h.kind === "btc") btcSats += h.amount_sats ?? 0;
+    else if (h.kind === "savings") savingsCents += h.amount_cents ?? 0;
     else cashCents += h.amount_cents ?? 0;
   }
   const btcCents =
     btcSats === 0 ? 0 : btcPriceEur === null ? null : Math.round((btcSats / SATS_PER_BTC) * btcPriceEur * 100);
-  return { cashCents, btcSats, btcCents, totalCents: btcCents === null ? null : cashCents + btcCents };
+  return { cashCents, savingsCents, btcSats, btcCents, totalCents: btcCents === null ? null : cashCents + savingsCents + btcCents };
 }
 
 export type SourceTotals = { source: Source; income: number; expenses: number; net: number };

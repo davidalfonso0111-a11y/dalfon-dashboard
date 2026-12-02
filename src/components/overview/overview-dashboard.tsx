@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { canUse } from "@/lib/auth-rules";
-import { addDays, formatDayMonth, todayISO } from "@/lib/dates";
+import { todayISO } from "@/lib/dates";
 import { loadLedger } from "@/lib/ledger/data";
 import { SOURCE_LABEL, formatSignedEuro } from "@/lib/ledger/logic";
 import { loadHoldings } from "@/lib/finance/data";
@@ -15,7 +15,19 @@ import { loadClipping } from "@/lib/clipping/data";
 import { clipStats } from "@/lib/clipping/logic";
 import { loadMonthTrades } from "@/lib/trading/data";
 import { formatUsd, monthStats, totalsByDay } from "@/lib/trading/logic";
-import { changePct, dailyNet, incomeBySource, periodTotals } from "@/lib/overview/logic";
+import { changePct, incomeByProject, incomeBySource, periodTotals } from "@/lib/overview/logic";
+import {
+  PERIOD_PHRASE,
+  inRange,
+  periodBuckets,
+  periodRange,
+  previousRange,
+  sumByBucket,
+  type Period,
+} from "@/lib/period";
+import { loadTradingPayouts } from "@/lib/trading/payout-data";
+import { formatDollar } from "@/lib/trading/payouts";
+import { PeriodFilter } from "@/components/period-filter";
 import { BarList, Panel, ProgressBar, StatTile } from "@/components/charts/widgets";
 import { BarChart } from "@/components/charts/bar-chart";
 import { IconCheck, IconClip, IconCoins, IconProjects, IconTrend, IconWallet } from "@/components/icons";
@@ -30,18 +42,16 @@ function linkClass() {
 }
 
 /** Bovenste deel van Overzicht: cijfers, grafieken en projecten. Toont alleen wat je mag zien. */
-export async function OverviewDashboard() {
+export async function OverviewDashboard({ period }: { period: Period }) {
   const user = await requireUser();
   const today = todayISO();
   const month = today.slice(0, 7);
-  const monthStart = `${month}-01`;
-  // Zelfde aantal dagen vorige maand, om te vergelijken.
-  const prevStart = addDays(monthStart, -1).slice(0, 7) + "-01";
-  const dayOfMonth = Number(today.slice(8, 10));
-  const prevSameDay = addDays(prevStart, dayOfMonth - 1);
+  const range = periodRange(period, today);
+  const prev = previousRange(period, today);
+  const phrase = PERIOD_PHRASE[period];
 
   const accounting = canUse(user, "accounting");
-  const [ledger, holdings, btc, tasks, projects, clipping, trades] = await Promise.all([
+  const [ledger, holdings, btc, tasks, projects, clipping, trades, payouts] = await Promise.all([
     accounting ? loadLedger() : null,
     accounting ? loadHoldings() : null,
     accounting ? loadBtcPriceEur() : null,
@@ -49,54 +59,70 @@ export async function OverviewDashboard() {
     canUse(user, "projects") ? loadProjects() : null,
     canUse(user, "clipping") ? loadClipping() : null,
     canUse(user, "trading") ? loadMonthTrades(month) : null,
+    canUse(user, "trading") ? loadTradingPayouts() : null,
   ]);
 
   const entries = ledger?.ok ? ledger.data : null;
-  const todayTotals = entries ? periodTotals(entries, today, today) : null;
-  const monthTotals = entries ? periodTotals(entries, monthStart, today) : null;
-  const prevTotals = entries ? periodTotals(entries, prevStart, prevSameDay) : null;
-  const change = monthTotals && prevTotals ? changePct(monthTotals.net, prevTotals.net) : null;
+  const totals = entries ? periodTotals(entries, range.from, range.to) : null;
+  const prevTotals = entries && prev ? periodTotals(entries, prev.from, prev.to) : null;
+  const change = totals && prevTotals ? changePct(totals.net, prevTotals.net) : null;
+  const projectIncome = entries && projects?.ok ? incomeByProject(entries, projects.data, range.from, range.to) : null;
+  const projectIncomeTotal = projectIncome?.reduce((s, p) => s + p.income, 0) ?? 0;
+  const periodPayouts = payouts?.ok ? payouts.data.filter((p) => inRange(p.entry_date, range)) : null;
+  const payoutUsd = periodPayouts?.reduce((s, p) => s + (p.amount_usd_cents ?? 0), 0) ?? 0;
+  const periodClips = clipping?.ok ? clipping.data.clips.filter((c) => inRange(c.posted_on, range)) : null;
+  const periodViews = periodClips?.reduce((s, c) => s + c.views, 0) ?? 0;
   const worth = holdings?.ok ? netWorth(holdings.data, btc ?? null) : null;
   const taskGroups = tasks?.ok ? groupTasks(tasks.data, today) : null;
   const pStats = projects?.ok ? projectStats(projects.data) : null;
   const cStats = clipping?.ok ? clipStats(clipping.data.clips, today) : null;
   const tradeTotals = trades?.ok ? totalsByDay(trades.data) : null;
   const tStats = tradeTotals ? monthStats(tradeTotals, month) : null;
-  const tradeToday = tradeTotals?.get(today)?.sum ?? 0;
 
   const tiles = [
-    entries && todayTotals
+    totals
       ? (
           <StatTile
-            key="today"
+            key="net"
             hero
-            href="/financien"
-            label="Vandaag verdiend"
-            value={formatSignedEuro(todayTotals.net)}
-            tone={todayTotals.net > 0 ? "ok" : todayTotals.net < 0 ? "bad" : "default"}
-            icon={<IconCoins width={18} height={18} />}
-            sub={tStats ? `Trading vandaag ${formatUsd(tradeToday)}` : `${formatEuro(todayTotals.income)} binnen`}
-          />
-        )
-      : null,
-    monthTotals
-      ? (
-          <StatTile
-            key="month"
             href="/boekhouding"
-            label="Deze maand netto"
-            value={formatSignedEuro(monthTotals.net)}
-            tone={monthTotals.net > 0 ? "ok" : monthTotals.net < 0 ? "bad" : "default"}
-            icon={<IconTrend width={18} height={18} />}
+            label={`Verdiend ${phrase}`}
+            value={formatSignedEuro(totals.net)}
+            tone={totals.net > 0 ? "ok" : totals.net < 0 ? "bad" : "default"}
+            icon={<IconCoins width={18} height={18} />}
             sub={
               change === null ? (
-                `${formatEuro(monthTotals.income)} inkomsten`
+                `${formatEuro(totals.income)} inkomsten`
               ) : (
                 <span className={change >= 0 ? "text-ok" : "text-bad-text"}>
-                  {change >= 0 ? "▲" : "▼"} {Math.abs(change)}% t.o.v. vorige maand
+                  {change >= 0 ? "▲" : "▼"} {Math.abs(change)}% t.o.v. periode ervoor
                 </span>
               )
             }
+          />
+        )
+      : null,
+    totals
+      ? (
+          <StatTile
+            key="income"
+            href="/boekhouding"
+            label={`Inkomsten ${phrase}`}
+            value={formatEuro(totals.income)}
+            icon={<IconTrend width={18} height={18} />}
+            sub={`${formatEuro(Math.abs(totals.expenses))} uitgaven`}
+          />
+        )
+      : null,
+    projectIncome
+      ? (
+          <StatTile
+            key="project-income"
+            href="/projecten"
+            label={`Projecten ${phrase}`}
+            value={formatEuro(projectIncomeTotal)}
+            icon={<IconProjects width={18} height={18} />}
+            sub={projectIncome.length > 0 ? `uit ${projectIncome.length} ${projectIncome.length === 1 ? "project" : "projecten"}` : "nog geen projectinkomsten"}
           />
         )
       : null,
@@ -142,10 +168,10 @@ export async function OverviewDashboard() {
           <StatTile
             key="clips"
             href="/clipping"
-            label="Clip-views deze maand"
-            value={compact.format(cStats.viewsThisMonth)}
+            label={`Clip-views ${phrase}`}
+            value={compact.format(periodViews)}
             icon={<IconClip width={18} height={18} />}
-            sub={`${cStats.clipsThisMonth} clips · totaal ${compact.format(cStats.views)}`}
+            sub={`${periodClips?.length ?? 0} clips · totaal ${compact.format(cStats.views)}`}
           />
         )
       : null,
@@ -153,12 +179,12 @@ export async function OverviewDashboard() {
       ? (
           <StatTile
             key="trading"
-            href="/trading"
-            label="Trading deze maand"
-            value={formatUsd(tStats.sum)}
-            tone={tStats.sum > 0 ? "ok" : tStats.sum < 0 ? "bad" : "default"}
+            href="/trading/payouts"
+            label={`Payouts ${phrase}`}
+            value={formatDollar(payoutUsd)}
+            tone={payoutUsd > 0 ? "ok" : "default"}
             icon={<IconTrend width={18} height={18} />}
-            sub={`${tStats.greenDays} groene · ${tStats.redDays} rode dagen`}
+            sub={`P&L deze maand ${formatUsd(tStats.sum)}`}
           />
         )
       : null,
@@ -167,29 +193,35 @@ export async function OverviewDashboard() {
   const activeProjects = projects?.ok
     ? projects.data.filter((p) => p.status === "active").sort((a, b) => b.progress - a.progress).slice(0, 6)
     : [];
-  const sources = entries ? incomeBySource(entries, monthStart, today) : [];
-  const daily = entries ? dailyNet(entries, today, 30) : [];
+  const sources = entries ? incomeBySource(entries, range.from, range.to) : [];
+  const buckets = periodBuckets(period, today, entries?.at(-1)?.entry_date);
+  const netSeries = entries ? sumByBucket(entries, buckets, (e) => e.entry_date, (e) => e.amount_cents) : [];
 
   if (tiles.length === 0) return null;
 
   return (
     <div className="mb-10 space-y-4">
-      <div className={cx("grid grid-cols-2 gap-3", tiles.length % 3 === 0 || tiles.length > 4 ? "lg:grid-cols-3" : "lg:grid-cols-4")}>{tiles}</div>
+      <PeriodFilter path="/" active={period} className="!mb-0" />
+      <div className={cx("grid grid-cols-2 gap-3", tiles.length % 4 === 0 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>{tiles}</div>
 
       {entries ? (
         <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-          <Panel title="Netto per dag" eyebrow="Laatste 30 dagen" action={<Link href="/financien" className={linkClass()}>Financiën</Link>}>
+          <Panel
+            title={period === "6m" || period === "jaar" ? "Netto per maand" : period === "alles" ? "Netto per jaar" : "Netto per dag"}
+            eyebrow={period === "dag" || period === "week" ? "Laatste 14 dagen" : phrase}
+            action={<Link href="/financien" className={linkClass()}>Financiën</Link>}
+          >
             <BarChart
-              label="Netto inkomsten per dag, laatste 30 dagen"
+              label={`Netto inkomsten, ${phrase}`}
               kind="eur"
               tone="signed"
-              data={daily.map((d) => ({ label: formatDayMonth(d.date), long: formatDayMonth(d.date), value: d.value }))}
+              data={buckets.map((b, i) => ({ label: b.label, long: b.label, value: netSeries[i] }))}
             />
           </Panel>
-          <Panel title="Inkomsten per bron" eyebrow="Deze maand">
+          <Panel title="Inkomsten per bron" eyebrow={phrase}>
             {sources.every((s) => s.income === 0) ? (
               <p className="py-8 text-center text-sm text-muted">
-                Nog geen inkomsten deze maand. <Link href="/boekhouding" className="underline">Boek er een</Link>.
+                Geen inkomsten {phrase}. <Link href="/boekhouding" className="underline">Boek er een</Link>.
               </p>
             ) : (
               <BarList
@@ -204,6 +236,31 @@ export async function OverviewDashboard() {
             )}
           </Panel>
         </div>
+      ) : null}
+
+      {projectIncome ? (
+        <Panel
+          title="Inkomsten per project"
+          eyebrow={phrase}
+          action={<Link href="/boekhouding" className={linkClass()}>Boekhouding</Link>}
+        >
+          {projectIncome.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted">
+              Geen projectinkomsten {phrase}. Boek ze bij een project op <Link href="/projecten" className="underline">Projecten</Link>.
+            </p>
+          ) : (
+            <BarList
+              items={projectIncome.slice(0, 8).map((p, i) => ({
+                key: p.id,
+                label: p.name,
+                value: p.income,
+                display: formatEuro(p.income),
+                sub: `${p.count}×`,
+                bar: SOURCE_BAR[i % SOURCE_BAR.length],
+              }))}
+            />
+          )}
+        </Panel>
       ) : null}
 
       {projects?.ok ? (

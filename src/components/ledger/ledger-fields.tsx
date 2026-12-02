@@ -4,7 +4,16 @@ import { useState } from "react";
 import { cx } from "@/components/ui";
 import { fieldClass } from "@/components/trading/trade-form";
 import { SignToggle } from "@/components/trading/sign-toggle";
-import { CATEGORIES, CATEGORY_LABEL, SOURCES, SOURCE_LABEL, type Category, type Source } from "@/lib/ledger/logic";
+import {
+  CATEGORIES,
+  CATEGORY_LABEL,
+  SOURCES,
+  SOURCE_LABEL,
+  incomeCategoryFor,
+  normalizeCategory,
+  type Category,
+  type Source,
+} from "@/lib/ledger/logic";
 
 /** Velden van één boekhoudregel. Negatief bedrag = uitgave, positief = inkomst (knop ± voor gsm). */
 export function LedgerFields({
@@ -26,9 +35,17 @@ export function LedgerFields({
   projectId?: string | null;
 }) {
   const [value, setValue] = useState(amount);
+  const [src, setSrc] = useState<Source>(source);
+  const [cat, setCat] = useState<Category>(category);
+  // Zolang je de categorie niet zelf kiest, volgt ze bron en teken: een inkomst van
+  // Projecten wordt "Projectinkomsten", van trading "Payouts (trading)".
+  const [catTouched, setCatTouched] = useState(amount !== "");
   const field = cx(fieldClass, "h-10 w-full");
   const amountId = `${idPrefix}-amount`;
   const negative = value.trim().startsWith("-");
+  const positive = value.trim() !== "" && !negative && value.trim() !== "-";
+  const autoCategory: Category = positive ? (incomeCategoryFor(src) ?? "other") : "account";
+  const shownCategory = !catTouched ? autoCategory : value.trim() === "" ? cat : normalizeCategory(cat, src, positive ? 1 : -1);
 
   return (
     <div className="grid gap-3 sm:grid-cols-2 [&>*]:min-w-0">
@@ -70,7 +87,16 @@ export function LedgerFields({
         <label htmlFor={`${idPrefix}-category`} className="mb-1 block text-xs text-muted">
           Categorie
         </label>
-        <select id={`${idPrefix}-category`} name="category" defaultValue={category} className={field}>
+        <select
+          id={`${idPrefix}-category`}
+          name="category"
+          value={shownCategory}
+          onChange={(e) => {
+            setCat(e.target.value as Category);
+            setCatTouched(true);
+          }}
+          className={field}
+        >
           {CATEGORIES.map((c) => (
             <option key={c} value={c}>
               {CATEGORY_LABEL[c]}
@@ -82,7 +108,13 @@ export function LedgerFields({
         <label htmlFor={`${idPrefix}-source`} className="mb-1 block text-xs text-muted">
           Bron
         </label>
-        <select id={`${idPrefix}-source`} name="source" defaultValue={source} className={field}>
+        <select
+          id={`${idPrefix}-source`}
+          name="source"
+          value={src}
+          onChange={(e) => setSrc(e.target.value as Source)}
+          className={field}
+        >
           {SOURCES.map((s) => (
             <option key={s} value={s}>
               {SOURCE_LABEL[s]}

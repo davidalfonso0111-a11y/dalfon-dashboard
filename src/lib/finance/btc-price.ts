@@ -1,5 +1,5 @@
 import "server-only";
-import { BTC_PRICE_URL, parseBtcPrice } from "./rules";
+import { BTC_PRICE_URL, parseBtcPrices, type BtcPrices } from "./rules";
 
 const TIMEOUT_MS = 5000;
 const MAX_BYTES = 10_000;
@@ -12,7 +12,7 @@ const REVALIDATE_S = 5 * 60;
  * - redirects worden niet gevolgd
  * - het antwoord wordt gevalideerd; bij twijfel null (dan toont de pagina "koers onbekend")
  */
-export async function loadBtcPriceEur(): Promise<number | null> {
+export async function loadBtcPrices(): Promise<BtcPrices | null> {
   try {
     const response = await fetch(BTC_PRICE_URL, {
       method: "GET",
@@ -27,9 +27,14 @@ export async function loadBtcPriceEur(): Promise<number | null> {
     }
     const text = await response.text();
     if (text.length > MAX_BYTES) return null;
-    return parseBtcPrice(JSON.parse(text));
+    return parseBtcPrices(JSON.parse(text));
   } catch {
     console.error("BTC-koers laden mislukt");
     return null;
   }
+}
+
+/** Alleen de koers in euro. */
+export async function loadBtcPriceEur(): Promise<number | null> {
+  return (await loadBtcPrices())?.eur ?? null;
 }

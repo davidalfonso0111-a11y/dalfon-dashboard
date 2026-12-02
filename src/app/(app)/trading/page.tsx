@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { TradingTabs } from "@/components/trading/trading-tabs";
 import type { Metadata } from "next";
 import { requireFeature } from "@/lib/auth";
@@ -40,7 +41,20 @@ export default async function TradingPage({
 
   return (
     <>
-      <PageHeader eyebrow="Verdienen" title="Trading">Je trades per dag, in USD.</PageHeader>
+      <PageHeader
+        eyebrow="Verdienen"
+        title="Trading"
+        actions={
+          <Link
+            href="/trading/payouts"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink hover:bg-accent-hover"
+          >
+            <span aria-hidden="true" className="text-base leading-none">+</span> Payout toevoegen
+          </Link>
+        }
+      >
+        Je trades per dag, in USD.
+      </PageHeader>
       <TradingTabs active="kalender" />
       <MonthNav ym={ym} todayMonth={today.slice(0, 7)} />
       {!result.ok ? (

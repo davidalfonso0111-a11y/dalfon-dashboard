@@ -1,15 +1,30 @@
 /** Boekhouding: pure rekenregels, los van de database (testbaar). Bedragen in eurocent. */
 
-export const CATEGORIES = ["account", "payout", "tools", "advice", "other"] as const;
+export const CATEGORIES = [
+  "payout",
+  "clipping_payout",
+  "project_income",
+  "ai_income",
+  "account",
+  "tools",
+  "advice",
+  "other",
+] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const CATEGORY_LABEL: Record<Category, string> = {
+  payout: "Payouts (trading)",
+  clipping_payout: "Uitbetaling AI Clipper",
+  project_income: "Projectinkomsten",
+  ai_income: "AI-inkomsten",
   account: "Accounts en challenges",
-  payout: "Payouts",
   tools: "Software en tools",
   advice: "Advies en boekhouding",
   other: "Overig",
 };
+
+/** Categorieën die een inkomst zijn. Elke bron heeft zijn eigen naam: "Payouts" is alleen trading. */
+export const INCOME_CATEGORIES = ["payout", "clipping_payout", "project_income", "ai_income"] as const;
 
 /** Bron: waar het geld vandaan komt (of waarvoor het uitgegeven werd). */
 export const SOURCES = ["trading", "ai", "clipping", "projects", "other"] as const;
@@ -23,6 +38,26 @@ export const SOURCE_LABEL: Record<Source, string> = {
   other: "Andere",
 };
 
+/** De inkomsten-categorie die bij een bron hoort (null = geen eigen soort, bv. "Andere"). */
+export function incomeCategoryFor(source: Source): Category | null {
+  if (source === "trading") return "payout";
+  if (source === "clipping") return "clipping_payout";
+  if (source === "projects") return "project_income";
+  if (source === "ai") return "ai_income";
+  return null;
+}
+
+/**
+ * Houdt de namen zuiver: kies je een inkomsten-categorie, dan volgt die de bron
+ * (een inkomst van Projecten heet nooit "Payouts"). Uitgaven en andere categorieën blijven zoals gekozen.
+ */
+export function normalizeCategory(category: Category, source: Source, amountCents: number): Category {
+  const isIncomeCategory = (INCOME_CATEGORIES as readonly string[]).includes(category);
+  if (!isIncomeCategory) return category;
+  if (amountCents < 0) return "other";
+  return incomeCategoryFor(source) ?? "other";
+}
+
 /** Negatief = uitgave, positief = inkomst. */
 export type LedgerEntry = {
   id: string;
@@ -32,6 +67,8 @@ export type LedgerEntry = {
   category: Category;
   source: Source;
   project_id: string | null;
+  /** Bij een propfirm-payout: het bedrag in dollarcent zoals uitbetaald. */
+  amount_usd_cents?: number | null;
   description: string;
   created_at: string;
 };

@@ -233,7 +233,7 @@ describe("uitgaande netwerkcalls", () => {
     expect(src).not.toMatch(/\bbody:/);
     expect(src).not.toMatch(/"(POST|PUT|PATCH|DELETE)"/i);
     expect(read(join(SRC, "lib/finance/rules.ts"))).toMatch(
-      /BTC_PRICE_URL = "https:\/\/api\.coingecko\.com\/api\/v3\/simple\/price\?ids=bitcoin&vs_currencies=eur"/,
+      /BTC_PRICE_URL = "https:\/\/api\.coingecko\.com\/api\/v3\/simple\/price\?ids=bitcoin&vs_currencies=eur,usd"/,
     );
     expect(src).not.toMatch(/authorization|cookie|api[-_]?key|bearer/i);
   });

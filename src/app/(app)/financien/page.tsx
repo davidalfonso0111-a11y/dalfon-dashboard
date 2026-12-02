@@ -8,6 +8,8 @@ import { loadHoldings } from "@/lib/finance/data";
 import { loadBtcPriceEur } from "@/lib/finance/btc-price";
 import { formatBtc, formatEuro, monthsBySource, netWorth, totalsBySource } from "@/lib/finance/logic";
 import { PageHeader, cx } from "@/components/ui";
+import { PeriodFilter } from "@/components/period-filter";
+import { PERIOD_PHRASE, inRange, parsePeriod, periodRange } from "@/lib/period";
 import { Panel, StatTile } from "@/components/charts/widgets";
 import { StackedBarChart } from "@/components/charts/stacked-bar-chart";
 
@@ -28,8 +30,9 @@ function tone(cents: number) {
   return cents > 0 ? "text-ok" : cents < 0 ? "text-bad-text" : "text-text";
 }
 
-export default async function FinancePage() {
+export default async function FinancePage({ searchParams }: { searchParams: Promise<{ periode?: string }> }) {
   await requireFeature("accounting");
+  const period = parsePeriod((await searchParams).periode);
   const [ledger, holdings, btcPrice] = await Promise.all([loadLedger(), loadHoldings(), loadBtcPriceEur()]);
   const currentMonth = todayISO().slice(0, 7);
   const currentYear = currentMonth.slice(0, 4);
@@ -37,7 +40,7 @@ export default async function FinancePage() {
   return (
     <>
       <PageHeader eyebrow="Verdienen" title="Financiën">
-        Je vermogen (rekeningen en bitcoin) en wat je verdient per bron: trading, AI, clipping en projecten.
+        Je vermogen (rekeningen, spaarrekeningen en bitcoin) en wat je verdient per bron: trading, AI, clipping en projecten.
       </PageHeader>
 
       <section aria-labelledby="vermogen-titel" className="mb-10">
@@ -49,9 +52,11 @@ export default async function FinancePage() {
         ) : (
           (() => {
             const worth = netWorth(holdings.data, btcPrice);
+            const savings = holdings.data.filter((h) => h.kind === "savings");
+            const others = holdings.data.filter((h) => h.kind !== "savings");
             return (
               <>
-                <div className="mb-4 grid gap-3 sm:grid-cols-3 [&>*]:min-w-0">
+                <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4 [&>*]:min-w-0">
                   <StatTile
                     hero
                     label="Totaal vermogen"
@@ -59,6 +64,11 @@ export default async function FinancePage() {
                     sub={worth.totalCents === null ? "BTC-koers niet beschikbaar" : undefined}
                   />
                   <StatTile label="Op rekeningen" value={formatEuro(worth.cashCents)} sub="Wise-koppeling volgt" />
+                  <StatTile
+                    label="Spaarrekeningen"
+                    value={formatEuro(worth.savingsCents)}
+                    sub={savings.length === 0 ? "nog geen" : `${savings.length} ${savings.length === 1 ? "rekening" : "rekeningen"}`}
+                  />
                   <StatTile
                     label="Bitcoin"
                     value={worth.btcCents === null ? formatBtc(worth.btcSats) : formatEuro(worth.btcCents)}
@@ -69,9 +79,43 @@ export default async function FinancePage() {
                     }
                   />
                 </div>
-                {holdings.data.length > 0 ? (
+                <Panel title="Spaarrekeningen" eyebrow="Sparen" className="mb-4">
+                  {savings.length > 0 ? (
+                    <>
+                      <ul className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        {savings.map((h) => (
+                          <li key={h.id} className="rounded-xl border border-line bg-raised/60 p-4">
+                            <p className="truncate text-sm text-muted">{h.name}</p>
+                            <p className="mt-1 font-display text-[22px] font-bold tabular-nums">{formatEuro(h.amount_cents ?? 0)}</p>
+                            {worth.totalCents ? (
+                              <p className="mt-0.5 text-xs text-faint">
+                                {Math.round(((h.amount_cents ?? 0) / Math.max(1, worth.totalCents)) * 100)}% van je vermogen
+                              </p>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                      <details className="mb-4 rounded-xl border border-line">
+                        <summary className="flex min-h-11 cursor-pointer list-none items-center px-4 text-sm text-muted hover:text-text [&::-webkit-details-marker]:hidden">
+                          Saldo bijwerken of verwijderen
+                        </summary>
+                        <ul className="divide-y divide-line border-t border-line px-3 py-1">
+                          {savings.map((h) => (
+                            <HoldingRow key={h.id} holding={h} btcPriceEur={btcPrice} />
+                          ))}
+                        </ul>
+                      </details>
+                    </>
+                  ) : (
+                    <p className="mb-4 rounded-xl border border-dashed border-line px-4 py-5 text-center text-sm text-muted">
+                      Nog geen spaarrekening. Voeg er hieronder een toe, bv. Wise Interest of je spaarboekje.
+                    </p>
+                  )}
+                  <AddHoldingForm kind="savings" title="Spaarrekening toevoegen" idPrefix="new-savings" />
+                </Panel>
+                {others.length > 0 ? (
                   <ul className="mb-4 divide-y divide-line rounded-2xl border border-line bg-panel px-3 py-1">
-                    {holdings.data.map((h) => (
+                    {others.map((h) => (
                       <HoldingRow key={h.id} holding={h} btcPriceEur={btcPrice} />
                     ))}
                   </ul>
@@ -100,7 +144,8 @@ export default async function FinancePage() {
           <LoadError what="Je boekhouding" />
         ) : (
           (() => {
-            const month = totalsBySource(ledger.data, currentMonth, currentMonth);
+            const range = periodRange(period, todayISO());
+            const month = totalsBySource(ledger.data.filter((e) => inRange(e.entry_date, range)));
             const year = totalsBySource(ledger.data, `${currentYear}-01`, `${currentYear}-12`);
             const all = totalsBySource(ledger.data);
             const sum = (list: typeof all) => list.reduce((s, x) => s + x.net, 0);
@@ -108,8 +153,9 @@ export default async function FinancePage() {
             const months = monthsBySource(ledger.data, currentMonth, 12);
             return (
               <>
+                <PeriodFilter path="/financien" active={period} />
                 <div className="mb-4 grid gap-3 sm:grid-cols-3 [&>*]:min-w-0">
-                  <StatTile hero label={`Netto ${monthLabel(currentMonth)}`} value={formatSignedEuro(sum(month))} tone={sum(month) > 0 ? "ok" : sum(month) < 0 ? "bad" : "default"} />
+                  <StatTile hero label={`Netto ${PERIOD_PHRASE[period]}`} value={formatSignedEuro(sum(month))} tone={sum(month) > 0 ? "ok" : sum(month) < 0 ? "bad" : "default"} />
                   <StatTile label={`Netto ${currentYear}`} value={formatSignedEuro(sum(year))} />
                   <StatTile label="Netto sinds het begin" value={formatSignedEuro(sum(all))} />
                 </div>
@@ -136,7 +182,7 @@ export default async function FinancePage() {
                           {SOURCE_LABEL[s]}
                         </span>
                         <span className="text-sm text-muted">
-                          deze maand{" "}
+                          {PERIOD_PHRASE[period]}{" "}
                           <span className={cx("font-semibold tabular-nums", tone(month[i].net))}>
                             {formatSignedEuro(month[i].net)}
                           </span>
