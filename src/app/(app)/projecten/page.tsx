@@ -79,7 +79,7 @@ export default async function ProjectsPage({
   })();
   const income = ledger?.ok ? incomeByProject(ledger.data, all, range.from, range.to) : null;
   const earned = income ? income.reduce((s, p) => s + p.income, 0) : stats.earnedCents;
-  const linkedVercel = all.map((p) => p.vercel_project_id);
+  const linkedVercel = all.flatMap((p) => [p.vercel_project_id, ...p.extra_vercel_ids]);
   const vercelOptions =
     vercel?.state === "ok"
       ? vercel.data.map((v) => ({ id: v.id, name: v.name, taken: linkedVercel.includes(v.id) }))

@@ -10,6 +10,7 @@ type Option = { id: string; name: string; date: string };
 export function MergeProjects({ projects }: { projects: Option[] }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [keep, setKeep] = useState<string | null>(null);
+  const [newName, setNewName] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -32,10 +33,11 @@ export function MergeProjects({ projects }: { projects: Option[] }) {
     if (!keepId) return;
     setError(null);
     startTransition(async () => {
-      const r = await mergeProjects(keepId, others);
+      const r = await mergeProjects(keepId, others, newName);
       if (r.ok) {
-        setDone(`Samengevoegd tot "${names.get(keepId) ?? "project"}".`);
+        setDone(`Samengevoegd tot "${newName.trim() || names.get(keepId) || "project"}".`);
         setSelected([]);
+        setNewName("");
         setKeep(null);
         setConfirming(false);
       } else setError(r.error);
@@ -63,7 +65,7 @@ export function MergeProjects({ projects }: { projects: Option[] }) {
 
         {selected.length >= 2 ? (
           <fieldset>
-            <legend className="mb-2 text-sm text-muted">2. Welk project blijft over (met zijn naam)?</legend>
+            <legend className="mb-2 text-sm text-muted">2. Welk project is de basis?</legend>
             <div className="flex flex-wrap gap-1.5">
               {selected.map((id) => (
                 <label
@@ -87,9 +89,25 @@ export function MergeProjects({ projects }: { projects: Option[] }) {
                 </label>
               ))}
             </div>
+            <label htmlFor="merge-name" className="mb-1 mt-3 block text-sm text-muted">
+              3. Naam van het nieuwe project (leeg = naam van de basis)
+            </label>
+            <input
+              id="merge-name"
+              value={newName}
+              onChange={(e) => {
+                setNewName(e.target.value);
+                setConfirming(false);
+              }}
+              maxLength={60}
+              autoComplete="off"
+              placeholder={keepId ? names.get(keepId) : ""}
+              className="h-10 w-full max-w-sm rounded-lg border border-line bg-raised px-3 text-sm focus:border-accent focus:outline-none"
+            />
             <p className="mt-2 text-xs text-faint">
-              Links, boekhoudregels, Vercel-koppeling, omschrijving, klant, deadline en budget gaan naar dit project. De
-              andere projecten worden daarna verwijderd.
+              Alles versmelt tot één kaart: alle Vercel-sites en deploys, alle GitHub-repo&apos;s, alle links,
+              boekhoudregels en verdiensten, de omschrijvingen en klanten samen, en de budgetten opgeteld. De losse
+              projecten verdwijnen daarna.
             </p>
           </fieldset>
         ) : (
@@ -100,9 +118,8 @@ export function MergeProjects({ projects }: { projects: Option[] }) {
           confirming ? (
             <div role="group" aria-label="Samenvoegen bevestigen" className="rounded-lg border border-bad/40 bg-bad/5 p-3">
               <p className="text-sm">
-                {others.map((id) => `"${names.get(id)}"`).join(", ")} {others.length === 1 ? "gaat" : "gaan"} op in{" "}
-                <strong>&quot;{names.get(keepId)}&quot;</strong> en {others.length === 1 ? "wordt" : "worden"} verwijderd.
-                Dit kan niet ongedaan gemaakt worden.
+                {selected.map((id) => `"${names.get(id)}"`).join(" en ")} versmelten tot{" "}
+                <strong>&quot;{newName.trim() || names.get(keepId)}&quot;</strong>. Dit kan niet ongedaan gemaakt worden.
               </p>
               <div className="mt-2 flex gap-2">
                 <button

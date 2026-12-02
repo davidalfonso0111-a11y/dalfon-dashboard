@@ -159,6 +159,8 @@ function baseProject(id: string, name: string, extra: Partial<Project> = {}): Pr
     deadline: null,
     idea_id: null,
     vercel_project_id: null,
+    extra_vercel_ids: [],
+    extra_github_repos: [],
     created_at: "2026-11-01T10:00:00Z",
     earned_cents: 0,
     links: [],
@@ -274,18 +276,32 @@ describe("projecten zoeken", () => {
 });
 
 describe("projecten samenvoegen", () => {
-  const base = { github_repo: null, description: null, client: null, budget_cents: null, deadline: null, idea_id: null, vercel_project_id: null, progress: 0 };
-  it("houdt eigen waarden, vult lege aan, telt budget op en neemt de laatste deadline", async () => {
+  const base = {
+    github_repo: null,
+    description: null,
+    client: null,
+    budget_cents: null,
+    deadline: null,
+    idea_id: null,
+    vercel_project_id: null,
+    progress: 0,
+    extra_vercel_ids: [] as string[],
+    extra_github_repos: [] as string[],
+  };
+  it("versmelt alles: beide Vercel-projecten en repo's, klanten, omschrijvingen, budget", async () => {
     const { mergeProjectFields } = await import("../src/lib/projects/logic");
-    const keeper = { ...base, client: "Klant A", description: "Payable", budget_cents: 50000, deadline: "2026-12-10", progress: 40 };
-    const other = { ...base, client: "Klant B", description: "QR code", budget_cents: 20000, deadline: "2027-01-05", vercel_project_id: "prj_abcdef12", progress: 70 };
+    const keeper = { ...base, client: "Klant A", description: "Payable", budget_cents: 50000, deadline: "2026-12-10", progress: 40, vercel_project_id: "prj_payable1", github_repo: "dav/payable" };
+    const other = { ...base, client: "Klant B", description: "QR code", budget_cents: 20000, deadline: "2027-01-05", vercel_project_id: "prj_qrcode12", github_repo: "dav/qr", extra_vercel_ids: ["prj_payable1", "prj_qrextra1"], progress: 70 };
     expect(mergeProjectFields(keeper, [other])).toEqual({
       ...base,
-      client: "Klant A",
+      github_repo: "dav/payable",
+      extra_github_repos: ["dav/qr"],
+      vercel_project_id: "prj_payable1",
+      extra_vercel_ids: ["prj_qrcode12", "prj_qrextra1"],
+      client: "Klant A, Klant B",
       description: "Payable\n\nQR code",
       budget_cents: 70000,
       deadline: "2027-01-05",
-      vercel_project_id: "prj_abcdef12",
       progress: 70,
     });
   });
@@ -299,8 +315,31 @@ describe("projecten samenvoegen", () => {
     const { mergeProjectsSchema } = await import("../src/lib/projects/schema");
     const a = "11111111-1111-4111-8111-111111111111";
     const b = "22222222-2222-4222-8222-222222222222";
-    expect(mergeProjectsSchema.safeParse({ keepId: a, otherIds: [b] }).success).toBe(true);
-    expect(mergeProjectsSchema.safeParse({ keepId: a, otherIds: [] }).success).toBe(false);
-    expect(mergeProjectsSchema.safeParse({ keepId: a, otherIds: [a] }).success).toBe(false);
+    expect(mergeProjectsSchema.safeParse({ keepId: a, otherIds: [b], newName: "" }).success).toBe(true);
+    expect(mergeProjectsSchema.safeParse({ keepId: a, otherIds: [], newName: "" }).success).toBe(false);
+    expect(mergeProjectsSchema.safeParse({ keepId: a, otherIds: [a], newName: "" }).success).toBe(false);
+  });
+});
+
+describe("versmelten: nieuwe naam", () => {
+  it("lege naam of geldige nieuwe naam", async () => {
+    const { mergeProjectsSchema } = await import("../src/lib/projects/schema");
+    const a = "11111111-1111-4111-8111-111111111111";
+    const b = "22222222-2222-4222-8222-222222222222";
+    expect(mergeProjectsSchema.safeParse({ keepId: a, otherIds: [b], newName: "Payable QR" }).success).toBe(true);
+    expect(mergeProjectsSchema.safeParse({ keepId: a, otherIds: [b], newName: "x".repeat(61) }).success).toBe(false);
+  });
+});
+
+describe("verwijderd project: geld blijft zichtbaar", () => {
+  it("toont de bewaarde projectnaam als het project niet meer bestaat", async () => {
+    const { incomeByProject } = await import("../src/lib/overview/logic");
+    const r = incomeByProject(
+      [{ entry_date: "2026-12-01", amount_cents: 5000, project_id: "weg", project_name: "QR code systeem" }],
+      [],
+      "2026-12-01",
+      "2026-12-31",
+    );
+    expect(r[0]?.name).toBe("QR code systeem");
   });
 });

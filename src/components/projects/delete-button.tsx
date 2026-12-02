@@ -27,6 +27,9 @@ export function ProjectDeleteButton({ id, name }: { id: string; name: string }) 
   return (
     <div role="group" aria-label={`Project ${name} verwijderen?`} className="flex flex-col items-end gap-1">
       <span className="text-xs text-muted">Verwijderen?</span>
+      <span className="max-w-[14rem] text-right text-[11px] leading-snug text-faint">
+        Inkomsten en kosten blijven in Boekhouding en Financiën.
+      </span>
       <span className="flex items-center gap-1">
         <button
           type="button"

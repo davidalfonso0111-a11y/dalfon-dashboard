@@ -67,6 +67,8 @@ export type LedgerEntry = {
   category: Category;
   source: Source;
   project_id: string | null;
+  /** Naam van het project bij het boeken; blijft staan als het project verwijderd is. */
+  project_name?: string | null;
   /** Bij een propfirm-payout: het bedrag in dollarcent zoals uitbetaald. */
   amount_usd_cents?: number | null;
   description: string;
