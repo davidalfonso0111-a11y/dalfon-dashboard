@@ -49,7 +49,7 @@ export function ProjectCard({
     <section
       aria-labelledby={`p-${project.id}`}
       className={cx(
-        "flex min-w-0 flex-col rounded-2xl border border-line bg-panel px-5 pb-2 pt-5",
+        "flex min-w-0 flex-col rounded-2xl border border-line bg-panel px-4 pb-2 pt-4 sm:px-5 sm:pt-5",
         project.status === "active" && "shadow-[inset_0_3px_0_var(--color-accent)]",
       )}
     >
@@ -86,12 +86,15 @@ export function ProjectCard({
           {project.client ? <p className="text-sm text-muted">voor {project.client}</p> : null}
         </div>
         <div className="flex shrink-0 items-start">
-          <ProjectMoveButtons
+          {/* Volgorde wijzigen op gsm weggelaten: zo krijgt de projectnaam de volle breedte. */}
+          <div className="hidden sm:flex">
+            <ProjectMoveButtons
             id={project.id}
             name={project.name}
             isFirst={isFirst}
             isLast={isLast}
-          />
+            />
+          </div>
           <ProjectDeleteButton id={project.id} name={project.name} />
         </div>
       </div>

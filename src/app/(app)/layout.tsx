@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { SideNav } from "@/components/nav";
 import { MobileMenu } from "@/components/mobile-menu";
+import { BottomBar } from "@/components/bottom-bar";
 import { loadInboxCount } from "@/lib/ai-inbox/data";
 import { loadExpiringCount } from "@/lib/credentials/data";
 import { MENU_PATHS, canOpen } from "@/lib/auth-rules";
@@ -95,9 +96,10 @@ export default async function AppLayout({
           />
         </header>
 
-        <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 md:px-10 md:pt-10">
+        <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 md:px-10 md:pb-16 md:pt-10">
           {children}
         </main>
+        <BottomBar visible={visible} />
       </div>
 
     </div>

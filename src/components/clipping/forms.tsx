@@ -175,8 +175,8 @@ export function CampaignActions({ campaign }: { campaign: Campaign }) {
 
 function ClipFields({ p, c, campaigns, today }: { p: string; c?: Clip; campaigns: Campaign[]; today: string }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <div className="sm:col-span-2">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="col-span-2">
         <Field id={`${p}-title`} label="Titel">
           <input id={`${p}-title`} name="title" required maxLength={120} defaultValue={c?.title} placeholder="bv. Hormozi over pricing" className={fieldClass} />
         </Field>
@@ -193,7 +193,7 @@ function ClipFields({ p, c, campaigns, today }: { p: string; c?: Clip; campaigns
       <Field id={`${p}-posted`} label="Gepost op">
         <input id={`${p}-posted`} name="postedOn" type="date" required defaultValue={c?.posted_on ?? today} className={fieldClass} />
       </Field>
-      <div className="sm:col-span-2">
+      <div className="col-span-2">
         <Field id={`${p}-campaign`} label="Campagne">
           <select id={`${p}-campaign`} name="campaignId" defaultValue={c?.campaign_id ?? ""} className={fieldClass}>
             <option value="">Geen campagne (eigen account)</option>
@@ -205,7 +205,7 @@ function ClipFields({ p, c, campaigns, today }: { p: string; c?: Clip; campaigns
           </select>
         </Field>
       </div>
-      <div className="sm:col-span-2">
+      <div className="col-span-2">
         <Field id={`${p}-url`} label="Link naar de clip (optioneel)">
           <input id={`${p}-url`} name="url" type="url" defaultValue={c?.url ?? ""} placeholder="https://www.tiktok.com/@…" className={fieldClass} />
         </Field>

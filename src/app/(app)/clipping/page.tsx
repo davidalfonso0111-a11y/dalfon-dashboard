@@ -102,7 +102,7 @@ export default async function ClippingPage({
 
       <PeriodFilter path="/clipping" active={period} fallback="alles" keep={{ platform: platform === "all" ? undefined : platform }} />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5 [&>*:last-child:nth-child(odd)]:col-span-2 lg:[&>*:last-child:nth-child(odd)]:col-span-1">
         <StatTile hero label={`Views ${phrase}`} value={compact.format(stats.views)} sub={`${num.format(stats.clips)} clips gepost`} />
         <StatTile label="Views deze maand" value={compact.format(allStats.viewsThisMonth)} sub={`${allStats.clipsThisMonth} clips gepost`} />
         <StatTile label={`Ontvangen ${phrase}`} value={formatEuro(received)} tone={received > 0 ? "ok" : "default"} sub={`in totaal ${formatEuro(receivedAll)}`} />
