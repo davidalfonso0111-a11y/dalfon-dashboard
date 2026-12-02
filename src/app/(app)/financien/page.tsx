@@ -28,6 +28,8 @@ import { MoneyFlow } from "@/components/finance/money-flow";
 import { loadWiseAccount } from "@/lib/wise/client";
 import { loadCryptoChanges } from "@/lib/finance/crypto-data";
 import { buildAuto } from "@/lib/finance/auto-data";
+import { diffIsOk } from "@/lib/finance/auto";
+import { WISE_HISTORY_START } from "@/lib/wise/rules";
 import { loadBtcWallet } from "@/lib/btcwallet/client";
 import { BtcWalletPanel } from "@/components/finance/btc-wallet-panel";
 
@@ -76,7 +78,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
             const others = holdings.data.filter((h) => h.kind !== "savings");
             return (
               <>
-                <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5 [&>*]:min-w-0">
+                <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-6 [&>*]:min-w-0">
                   <StatTile
                     hero
                     className="col-span-2 lg:col-span-1"
@@ -120,6 +122,36 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                         : `${formatBtc(worth.btcSats)} · 1 BTC = ${formatEuro(Math.round(btcPrice * 100))}`
                     }
                   />
+                  {(() => {
+                    // Boekhouding = controle: telt NIET mee in het vermogen (wens David).
+                    if (!ledger.ok) {
+                      return <StatTile className="col-span-2 lg:col-span-1" label="Boekhouding (controle)" href="/boekhouding" value="—" sub="kon niet laden" />;
+                    }
+                    const ledgerTotal = ledger.data.reduce((s, e) => s + e.amount_cents, 0);
+                    const manualSince = ledger.data
+                      .filter((e) => e.entry_date >= WISE_HISTORY_START)
+                      .reduce((s, e) => s + e.amount_cents, 0);
+                    const autoSince = auto.items.reduce((s, a) => s + (a.eurCents ?? 0), 0);
+                    const diff = manualSince - autoSince;
+                    const ok = diffIsOk({ diff, autoNet: autoSince });
+                    return (
+                      <StatTile
+                        className="col-span-2 lg:col-span-1"
+                        label="Boekhouding (controle)"
+                        href="/boekhouding"
+                        value={formatSignedEuro(ledgerTotal)}
+                        tone={ledgerTotal > 0 ? "ok" : ledgerTotal < 0 ? "bad" : "default"}
+                        sub={
+                          <>
+                            telt niet mee ·{" "}
+                            <span className={ok ? "text-ok" : "text-bad-text"}>
+                              {ok ? "✓ klopt met Wise + crypto" : `verschil ${formatSignedEuro(diff)} sinds 1/9`}
+                            </span>
+                          </>
+                        }
+                      />
+                    );
+                  })()}
                 </div>
                 <WisePanel wise={wise} />
                 <BtcWalletPanel wallet={wallet} btcPriceEur={btcPrice} />
