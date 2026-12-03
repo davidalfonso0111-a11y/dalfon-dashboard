@@ -21,7 +21,7 @@ export async function loadAiClips(): Promise<AiClipperResult> {
 
   const url = aiclipperFeedUrl();
   const key = aiclipperFeedKey();
-  if (!url || !key) return { state: "off", detail: "AICLIPPER_FEED_URL en AICLIPPER_FEED_KEY ontbreken in Vercel" };
+  if (!url || !key) return { state: "off", detail: "AICLIPPER_FEED_KEY ontbreekt in Vercel (de sleutel uit de n8n-workflow Dashboard feed)" };
 
   try {
     const response = await fetch(`${url}?key=${encodeURIComponent(key)}`, {
