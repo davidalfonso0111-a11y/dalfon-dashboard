@@ -392,11 +392,11 @@ Eenmalig in Supabase → SQL Editor uitvoeren: `supabase/migrations/202610130200
 
 De tab **AI Clipper** toont live alle clips uit je AI Clipper (repo `aiclipper`), elke minuut ververst. Een nieuwe clip in de clipper verschijnt dus vanzelf. Alleen lezen, alleen voor de beheerder.
 
-1. Open in n8n de workflow **03 Dashboard API** en zet hem aan (Publish).
+1. Open in n8n op je VPS de workflow **AI Clipper – Dashboard feed (Studio)** en zet hem aan (Publish). Die leest dezelfde clips-tabel als de Clipper Studio, dus elke clip in de Studio staat ook hier.
 2. Kopieer de **Production URL** van de node "Dashboard webhook" (eindigt op `/webhook/clipper-dashboard`).
 3. Zet in Vercel → Settings → Environment Variables:
    - `AICLIPPER_FEED_URL` = die Production URL
-   - `AICLIPPER_FEED_KEY` = de geheime sleutel die in die workflow staat (op de plaats van `VERVANG_DOOR_EIGEN_GEHEIME_SLEUTEL`)
+   - `AICLIPPER_FEED_KEY` = de geheime sleutel uit de node "Sleutel juist?" van die workflow (het veld rechts, Value 2)
 4. Redeploy.
 
 De sleutel blijft op de server en komt nooit in de browser.

@@ -31,7 +31,7 @@ import { AddCampaignForm, AddClipForm, CampaignActions, ClipRow, PayoutForm } fr
 
 export const metadata: Metadata = { title: "AI Clipper" };
 
-const STUDIO_URL = "https://davidalfonso0111-a11y.github.io/aiclipper/studio/";
+const STUDIO_URL = "https://aiclipper-three.vercel.app/studio/";
 const num = new Intl.NumberFormat("nl-BE");
 const compact = { format: compactNumber };
 
