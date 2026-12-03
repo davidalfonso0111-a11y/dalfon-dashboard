@@ -152,9 +152,13 @@ export function mailWebhookKey(): string | undefined {
  * Optioneel: de clips uit je AI Clipper (n8n-workflow "03 Dashboard API").
  * AICLIPPER_FEED_URL: https://…/webhook/clipper-dashboard. AICLIPPER_FEED_KEY: dezelfde geheime sleutel als in die workflow.
  */
+/** Standaard: de feed op je VPS (workflow "AI Clipper – Dashboard feed (Studio)"). Overschrijfbaar via AICLIPPER_FEED_URL. */
+const DEFAULT_AICLIPPER_FEED_URL = "https://reginia-chronogrammatic-elidia.ngrok-free.dev/webhook/clipper-dashboard";
+
 export function aiclipperFeedUrl(): string | undefined {
   const value = read("AICLIPPER_FEED_URL");
-  return value && /^https:\/\/[^\s?#]+$/.test(value) ? value : undefined;
+  if (!value) return DEFAULT_AICLIPPER_FEED_URL;
+  return /^https:\/\/[^\s?#]+$/.test(value) ? value : undefined;
 }
 
 export function aiclipperFeedKey(): string | undefined {
