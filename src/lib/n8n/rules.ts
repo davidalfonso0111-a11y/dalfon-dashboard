@@ -254,3 +254,14 @@ export function describeInstanceError(error: string): string {
   if (/HTTP 5\d\d/.test(error)) return "n8n geeft een serverfout";
   return error.slice(0, 120);
 }
+
+/** Begrijpelijke uitleg bij een HTTP-fout van het statusadres. */
+export function describeHttpError(status: number, host: string): string {
+  if (status === 404) {
+    return `Het statusadres op ${host} bestaat niet (404). Zet in n8n de workflow "Dashboard – Workflowstatus (alleen lezen)" aan, of controleer N8N_STATUS_URL in Vercel.`;
+  }
+  if (status === 500) {
+    return `De statusworkflow op ${host} geeft een fout (500). Controleer in n8n of de credential "n8n API (dashboard)" een geldige API-sleutel heeft.`;
+  }
+  return `Het statusadres op ${host} antwoordt met ${status}`;
+}

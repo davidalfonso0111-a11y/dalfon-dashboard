@@ -126,8 +126,8 @@ export async function N8nPanel() {
         <p className="font-medium">Nog niet gekoppeld</p>
         <p className="mt-2 max-w-prose text-muted">
           Zet in Vercel (Settings → Environment Variables) de variabele{" "}
-          <span className="text-text">N8N_STATUS_URL</span> op het adres van je eigen dashboard, bv.{" "}
-          <span className="text-text">https://abtest.website/api/workflows</span>, en klik op Redeploy.
+          <span className="text-text">N8N_STATUS_URL</span> op het adres van je statusworkflow, bv.{" "}
+          <span className="text-text">https://…/webhook/dashboard-workflows</span>, en klik op Redeploy.
         </p>
       </div>
     );

@@ -1,7 +1,7 @@
 import "server-only";
 import { n8nInstanceFilter, n8nStatusUrls } from "@/lib/env";
 import { validateCheckUrl } from "@/lib/status/check-rules";
-import { mergeN8nStatus, parseN8nStatus, type N8nInstance, type N8nStatus } from "./rules";
+import { describeHttpError, mergeN8nStatus, parseN8nStatus, type N8nInstance, type N8nStatus } from "./rules";
 
 const TIMEOUT_MS = 12_000;
 
@@ -70,7 +70,7 @@ async function readOne(configured: string, filter: string[] | undefined): Promis
     });
     if (!response.ok) {
       void response.body?.cancel().catch(() => undefined);
-      return { state: "error", detail: `Je dashboard antwoordt met ${response.status}`, host };
+      return { state: "error", detail: describeHttpError(response.status, host), host };
     }
     const status = parseN8nStatus(await response.json(), filter);
     if (!status) return { state: "error", detail: "Onverwacht antwoord van je dashboard", host };

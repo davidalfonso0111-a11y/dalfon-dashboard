@@ -176,13 +176,18 @@ Hoe het werkt:
 
 ## Fase 5: n8n
 
-Het dashboard leest de status van je workflows bij **je eigen dashboard** (`/api/workflows`, op je VPS). Er is dus geen
-n8n-sleutel nodig in het dashboard of Vercel.
+Het dashboard leest de status van je workflows bij de alleen-lezen workflow **Dashboard – Workflowstatus (alleen lezen)**
+in je eigen n8n (webhook `GET /webhook/dashboard-workflows`). Er is dus geen n8n-sleutel nodig in het dashboard of Vercel.
 
-1. Vercel → Settings → Environment Variables → `N8N_STATUS_URL` = `https://abtest.website/api/workflows` (geen geheim, wel https).
-1b. Meerdere n8n's? Zet meerdere adressen in `N8N_STATUS_URL`, gescheiden door een komma (max. 5). Elk adres is een eigen alleen-lezen status-workflow in die n8n met hetzelfde antwoordformaat. Antwoordt één adres niet, dan zie je de andere gewoon en krijgt die n8n een foutmelding.
-2. Optioneel: `N8N_INSTANCES`. Zonder deze variabele toont de app alleen de n8n met sleutel `AB`. Meerdere: `AB,Oronero`. Alles: `*`.
-3. **Redeploy**, daarna open je **n8n** in het menu.
+1. n8n → Settings → **n8n API** → *Create an API key*.
+2. Open de workflow **Dashboard – Workflowstatus (alleen lezen)**, open de node *Alle workflows*, maak de credential
+   **n8n API (dashboard)** aan met die sleutel en als Base URL `https://<jouw-n8n>/api/v1`. Kies dezelfde credential bij
+   *Laatste uitvoeringen*. Zet de workflow aan (**Publish**).
+3. Vercel: zonder `N8N_STATUS_URL` gebruikt de app standaard het adres van je VPS
+   (`https://reginia-chronogrammatic-elidia.ngrok-free.dev/webhook/dashboard-workflows`). Staat er nog een oud adres
+   (zoals `abtest.website/api/workflows`), verwijder die variabele of zet hem op het nieuwe adres, en **Redeploy**.
+3b. Meerdere n8n's? Zet meerdere adressen in `N8N_STATUS_URL`, gescheiden door een komma (max. 5). Elk adres is een eigen alleen-lezen status-workflow in die n8n met hetzelfde antwoordformaat. Antwoordt één adres niet, dan zie je de andere gewoon en krijgt die n8n een foutmelding.
+4. Optioneel: `N8N_INSTANCES` (bv. `VPS`). Zonder deze variabele worden alle n8n's getoond.
 
 Je ziet per n8n of het antwoordt, hoeveel workflows actief zijn, welke workflows mislukt zijn (bovenaan), de laatste uitvoeringen
 en een ingeklapte lijst met niet-actieve workflows. Alles is alleen lezen: één GET, zonder sleutels, zonder redirects.

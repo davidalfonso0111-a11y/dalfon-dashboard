@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  describeHttpError,
   ago,
   describeInstanceError,
   isFailure,
@@ -183,5 +184,19 @@ describe("mergeN8nStatus", () => {
     expect(m.feed[0].name).toBe("b");
     expect(m.errors24h).toBe(2);
     expect(m.generatedAt).toBe("2026-10-27T11:00:00Z");
+  });
+});
+
+describe("describeHttpError", () => {
+  it("legt een 404 uit met de naam van de statusworkflow", () => {
+    const msg = describeHttpError(404, "voorbeeld.dev");
+    expect(msg).toContain("404");
+    expect(msg).toContain("Dashboard – Workflowstatus");
+  });
+  it("noemt de API-sleutel bij een 500", () => {
+    expect(describeHttpError(500, "voorbeeld.dev")).toContain("API-sleutel");
+  });
+  it("toont andere codes gewoon", () => {
+    expect(describeHttpError(503, "voorbeeld.dev")).toContain("503");
   });
 });
