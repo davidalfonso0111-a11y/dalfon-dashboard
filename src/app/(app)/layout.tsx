@@ -10,6 +10,8 @@ import { IconLogout } from "@/components/icons";
 import { Brand } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { readAppearance } from "@/lib/appearance-server";
+import { LiveRefresh } from "@/components/live-refresh";
+import { PageTransition } from "@/components/page-transition";
 import { signOut } from "./actions";
 
 export default async function AppLayout({
@@ -36,6 +38,9 @@ export default async function AppLayout({
         </Link>
         <SideNav badges={badges} visible={visible} />
         <div className="mt-auto border-t border-line px-3 pt-4">
+          <div className="mb-2">
+            <LiveRefresh />
+          </div>
           {user.email ? (
             <p className="mb-2 truncate text-xs text-faint" title={user.email}>
               {user.email}
@@ -67,6 +72,8 @@ export default async function AppLayout({
           <Link href="/">
             <Brand />
           </Link>
+          <div className="flex items-center gap-1">
+          <LiveRefresh compact />
           <MobileMenu
             badges={badges}
             visible={visible}
@@ -94,10 +101,11 @@ export default async function AppLayout({
               </div>
             }
           />
+          </div>
         </header>
 
         <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 md:px-10 md:pb-16 md:pt-10">
-          {children}
+          <PageTransition>{children}</PageTransition>
         </main>
         <BottomBar visible={visible} />
       </div>

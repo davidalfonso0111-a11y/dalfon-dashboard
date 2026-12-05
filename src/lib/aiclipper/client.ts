@@ -27,7 +27,9 @@ export async function loadAiClips(): Promise<AiClipperResult> {
     const response = await fetch(`${url}?key=${encodeURIComponent(key)}`, {
       method: "GET",
       redirect: "manual",
-      next: { revalidate: 60 },
+      // Kort cachen: het dashboard ververst /clipping elke 10 s, zo zie je een nieuwe clip snel
+      // zonder je VPS bij elke klik opnieuw te bevragen.
+      next: { revalidate: 8 },
       signal: AbortSignal.timeout(TIMEOUT_MS),
       headers: { accept: "application/json", "user-agent": "DalfonDashboard-ReadOnly/1.0" },
     });
