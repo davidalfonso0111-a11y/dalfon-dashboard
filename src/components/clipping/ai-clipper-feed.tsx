@@ -29,7 +29,7 @@ function Shell({ children, count }: { children: React.ReactNode; count?: number 
   );
 }
 
-/** Live alle clips uit je AI Clipper (n8n), elke minuut ververst. Alleen lezen. */
+/** Live alle clips uit je AI Clipper (n8n), ververst vanzelf elke 10 seconden. Alleen lezen. */
 export async function AiClipperFeed({ from, to }: { from: string | null; to: string | null }) {
   const result = await loadAiClips();
   if (result.state === "off" && result.detail === "Alleen voor de beheerder") return null;
@@ -99,13 +99,25 @@ export async function AiClipperFeed({ from, to }: { from: string | null; to: str
                 {clip.earningsUsdCents > 0 ? (
                   <span className="text-sm font-semibold tabular-nums text-ok">{usd.format(clip.earningsUsdCents / 100)}</span>
                 ) : null}
-                <span className={cx("rounded-full px-2 py-0.5 text-[11px] font-semibold", s.tone)}>{s.label}</span>
+                <span className={cx("rounded-full px-2 py-0.5 text-[11px] font-semibold transition-colors duration-500", s.tone)}>{s.label}</span>
+                {clip.stage && clip.stage !== "done" && clip.stage !== "failed" ? (
+                  <div
+                    className="h-1 w-full overflow-hidden rounded-full bg-raised"
+                    role="progressbar"
+                    aria-label={`${clip.title}: ${clip.progress}%`}
+                    aria-valuenow={clip.progress}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
+                    <div className="live-bar h-full rounded-full bg-warn" style={{ width: `${Math.max(4, clip.progress)}%` }} />
+                  </div>
+                ) : null}
               </li>
             );
           })}
         </ul>
       )}
-      <p className="mt-2 text-xs text-faint">Live uit je AI Clipper, elke minuut ververst. Aanpassen doe je in de Clipper Studio.</p>
+      <p className="mt-2 text-xs text-faint">Live uit je AI Clipper: nieuwe clips en de voortgang verschijnen vanzelf. Aanpassen doe je in de Clipper Studio.</p>
     </Shell>
   );
 }
@@ -113,7 +125,16 @@ export async function AiClipperFeed({ from, to }: { from: string | null; to: str
 export function AiClipperFeedPending() {
   return (
     <Shell>
-      <p className="animate-pulse text-sm text-muted">Clips ophalen uit je AI Clipper…</p>
+      <div aria-busy="true" aria-label="Clips ophalen uit je AI Clipper" className="space-y-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="skeleton h-14 rounded-xl" />
+          ))}
+        </div>
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="skeleton h-12 rounded-xl" />
+        ))}
+      </div>
     </Shell>
   );
 }
