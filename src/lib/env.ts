@@ -82,11 +82,17 @@ export function btcWallet(): string | undefined {
 }
 
 /**
- * Optioneel: adres van je eigen dashboard-server die de n8n-status levert
- * (bv. https://abtest.website/api/workflows). Geen sleutel nodig.
+ * Standaard: de alleen-lezen statusworkflow op je VPS-n8n
+ * ("Dashboard – Workflowstatus (alleen lezen)", webhook /webhook/dashboard-workflows).
+ */
+export const DEFAULT_N8N_STATUS_URL = "https://reginia-chronogrammatic-elidia.ngrok-free.dev/webhook/dashboard-workflows";
+
+/**
+ * Adres(sen) die de n8n-status leveren. Zonder N8N_STATUS_URL in Vercel wordt de statusworkflow
+ * op je VPS gebruikt. Geen sleutel nodig.
  */
 export function n8nStatusUrl(): string | undefined {
-  return read("N8N_STATUS_URL");
+  return read("N8N_STATUS_URL") ?? DEFAULT_N8N_STATUS_URL;
 }
 
 /**
