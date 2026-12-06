@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { cx } from "@/components/ui";
+import { CountUp } from "@/components/count-up";
 
-/** Kaart met een groot cijfer (KPI). `hero` krijgt de blauwe lijn uit de huisstijl. */
+/** KPI-kaart: icoon in een afgerond vlak, groot cijfer dat optelt, en een korte toelichting. `hero` krijgt de zachte blauwe glow. */
 export function StatTile({
   label,
   value,
@@ -24,26 +25,29 @@ export function StatTile({
 }) {
   const body = (
     <>
-      <div className="flex items-center justify-between gap-2">
-        <p className="eyebrow !text-[10px] !tracking-[0.1em] !text-muted sm:!tracking-[0.16em]">{label}</p>
-        {icon ? <span className="text-accent-soft">{icon}</span> : null}
+      <div className="flex items-start justify-between gap-2">
+        {icon ? (
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-accent/14 text-accent-soft sm:h-10 sm:w-10">
+            {icon}
+          </span>
+        ) : null}
       </div>
       <p
         className={cx(
-          "mt-2 truncate font-display font-bold tabular-nums tracking-[-0.02em]",
-          hero ? "text-[19px] sm:text-[30px]" : "text-[19px] sm:text-[24px]",
+          "mt-4 truncate font-display font-bold leading-none tabular-nums tracking-[-0.03em]",
+          hero ? "text-[22px] sm:text-[40px]" : "text-[22px] sm:text-[34px]",
           tone === "ok" ? "text-ok" : tone === "bad" ? "text-bad-text" : "text-text",
         )}
       >
-        {value}
+        <CountUp text={value} />
       </p>
-      {sub ? <div className="mt-1 text-xs text-faint">{sub}</div> : null}
+      <p className="eyebrow mt-3 !text-[11px] sm:!text-[12px]">{label}</p>
+      {sub ? <div className="mt-1 text-xs text-muted">{sub}</div> : null}
     </>
   );
   const cls = cx(
-    "block min-w-0 rounded-2xl border border-line bg-panel p-3.5 transition-colors sm:p-4",
+    "card block min-w-0 rounded-2xl border border-line bg-panel p-4 sm:p-5",
     hero && "card-hero",
-    href && "hover:border-line-strong hover:bg-raised/40",
     className,
   );
   return href ? (
@@ -70,11 +74,11 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={cx("min-w-0 rounded-2xl border border-line bg-panel p-4 sm:p-5", className)}>
+    <section className={cx("card min-w-0 rounded-2xl border border-line bg-panel p-5 sm:p-6", className)}>
       <header className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          {eyebrow ? <p className="eyebrow mb-1 !text-[10px]">{eyebrow}</p> : null}
-          <h2 className="font-display text-[17px] font-bold">{title}</h2>
+          {eyebrow ? <p className="eyebrow mb-1">{eyebrow}</p> : null}
+          <h2 className="font-display text-[18px] font-bold tracking-[-0.01em]">{title}</h2>
         </div>
         {action}
       </header>
@@ -96,7 +100,7 @@ export function BarList({
         <li key={i.key}>
           <div className="flex items-baseline justify-between gap-3 text-sm">
             <span className="flex items-center gap-2">
-              <span className={cx("h-2.5 w-2.5 rounded-sm", i.bar)} aria-hidden="true" />
+              <span className={cx("h-2 w-2 rounded-[3px]", i.bar)} aria-hidden="true" />
               <span className="font-medium">{i.label}</span>
               {i.sub ? <span className="text-xs text-faint">{i.sub}</span> : null}
             </span>
@@ -126,7 +130,7 @@ export function ProgressBar({ value, className }: { value: number; className?: s
       className={cx("h-2 overflow-hidden rounded-full bg-raised", className)}
     >
       <div
-        className={cx("h-full rounded-full", v >= 100 ? "bg-ok" : "bg-accent")}
+        className={cx("live-bar h-full rounded-full", v >= 100 ? "bg-ok" : "bg-gradient-to-r from-accent to-accent-2")}
         style={{ width: `${v}%` }}
       />
     </div>
@@ -142,15 +146,15 @@ export function LinkTabs({
   active: string;
 }) {
   return (
-    <nav className="mb-6 flex gap-1 overflow-x-auto rounded-xl border border-line bg-panel p-1" aria-label="Weergave">
+    <nav className="mb-6 inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-line bg-raised p-1" aria-label="Weergave">
       {tabs.map((t) => (
         <Link
           key={t.id}
           href={t.href}
           aria-current={t.id === active ? "page" : undefined}
           className={cx(
-            "flex h-9 shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-medium transition-colors",
-            t.id === active ? "bg-accent text-accent-ink" : "text-muted hover:bg-raised hover:text-text",
+            "press flex h-9 shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold",
+            t.id === active ? "bg-panel text-text shadow-[0_1px_3px_rgb(0_0_0/0.25),0_0_0_1px_var(--color-line-strong)]" : "text-muted hover:text-text",
           )}
         >
           {t.label}
@@ -158,7 +162,7 @@ export function LinkTabs({
             <span
               className={cx(
                 "rounded-full px-1.5 text-[11px] tabular-nums",
-                t.id === active ? "bg-white/20" : "bg-raised text-faint",
+                t.id === active ? "bg-accent/14 text-accent-soft" : "bg-panel text-faint",
               )}
             >
               {t.count}

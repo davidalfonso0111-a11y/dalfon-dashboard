@@ -68,7 +68,7 @@ export function CredentialRow({ credential: c, today }: { credential: Credential
   }
 
   return (
-    <li className={cx("rounded-xl border border-line bg-panel p-3.5", pending && "opacity-70")}>
+    <li className={cx("card rounded-2xl border border-line bg-panel p-3.5", pending && "opacity-70")}>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">

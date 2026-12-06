@@ -7,7 +7,11 @@ import { loadInboxCount } from "@/lib/ai-inbox/data";
 import { loadExpiringCount } from "@/lib/credentials/data";
 import { MENU_PATHS, canOpen } from "@/lib/auth-rules";
 import { IconLogout } from "@/components/icons";
-import { Brand } from "@/components/logo";
+import { Brand, Logo } from "@/components/logo";
+import { ShellFrame } from "@/components/shell-frame";
+import { CommandPalette, NewMenu, NotificationsMenu } from "@/components/topbar-menus";
+import { TIME_ZONE, formatLongDate, todayISO } from "@/lib/dates";
+import { greeting } from "@/lib/overview/logic";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { readAppearance } from "@/lib/appearance-server";
 import { LiveRefresh } from "@/components/live-refresh";
@@ -27,89 +31,111 @@ export default async function AppLayout({
     : [0, 0];
   const badges = { "/postvak": inboxCount, "/tokens": expiringCount };
 
-  return (
-    <div className="min-h-dvh md:grid md:grid-cols-[248px_1fr]">
-      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-line bg-panel/80 px-3 py-5 backdrop-blur md:flex">
-        <Link
-          href="/"
-          className="mb-8 block px-3"
-        >
-          <Brand />
-        </Link>
-        <SideNav badges={badges} visible={visible} />
-        <div className="mt-auto border-t border-line px-3 pt-4">
-          <div className="mb-2">
-            <LiveRefresh />
-          </div>
-          {user.email ? (
-            <p className="mb-2 truncate text-xs text-faint" title={user.email}>
-              {user.email}
-            </p>
-          ) : null}
-          <div className="flex items-center justify-between">
-            <form action={signOut}>
-              <button
-                type="submit"
-                className="-mx-1 flex items-center gap-2 rounded-md px-1 py-1 text-sm text-muted hover:text-text"
-              >
-                <IconLogout width={18} height={18} />
-                Uitloggen
-              </button>
-            </form>
-            <div className="flex items-center">
-              <ThemeToggle theme={theme} />
-            </div>
-          </div>
-          <p className="mt-4 font-display text-[9px] font-semibold uppercase tracking-[0.24em] text-faint">
-            Dalfon Digital Technologies
-          </p>
-        </div>
-      </aside>
+  const today = todayISO();
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: TIME_ZONE }).format(new Date()),
+  );
+  const date = formatLongDate(today);
+  const initials = (user.email ?? "DA").slice(0, 2).toUpperCase();
+  const name = user.isAdmin ? "David" : (user.email?.split("@")[0] ?? "Gebruiker");
 
-      <div className="min-w-0">
-        {/* Bovenbalk op gsm: logo en hamburgerknop */}
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between bg-ink/90 px-4 shadow-[inset_0_-2px_0_var(--color-accent)] backdrop-blur md:hidden">
-          <Link href="/">
+  return (
+    <ShellFrame
+      sidebar={
+        <>
+          <Link href="/" className="mb-7 block px-1.5" aria-label="DALFON, naar Overzicht">
             <Brand />
           </Link>
-          <div className="flex items-center gap-1">
-          <LiveRefresh compact />
-          <MobileMenu
-            badges={badges}
-            visible={visible}
-            footer={
-              <div className="space-y-3">
-                {user.email ? (
-                  <p className="truncate text-xs text-faint" title={user.email}>
-                    {user.email}
-                  </p>
-                ) : null}
-                <div className="flex items-center justify-between">
-                  <form action={signOut}>
-                    <button
-                      type="submit"
-                      className="flex h-10 items-center gap-2 rounded-lg px-2 text-sm text-muted hover:bg-raised hover:text-text"
-                    >
-                      <IconLogout width={18} height={18} />
-                      Uitloggen
-                    </button>
-                  </form>
-                  <div className="flex items-center">
-                    <ThemeToggle theme={theme} />
-                  </div>
-                </div>
-              </div>
-            }
-          />
+          <div className="shell-nav min-h-0 flex-1">
+            <SideNav badges={badges} visible={visible} />
           </div>
-        </header>
+          <div className="mt-3 border-t border-line pt-3">
+            <div className="side-hide mb-2 px-1.5">
+              <LiveRefresh />
+            </div>
+            <div className="side-stack flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#1e3a8a] to-accent font-display text-xs font-bold text-white"
+              >
+                {user.isAdmin ? "DA" : initials}
+              </span>
+              <span className="side-hide min-w-0 flex-1 leading-tight">
+                <b className="block truncate text-[13.5px] font-semibold">{user.isAdmin ? "David Alfonso" : name}</b>
+                <span className="block truncate text-xs text-muted" title={user.email ?? undefined}>
+                  {user.isAdmin ? "Zaakvoerder" : "Gebruiker"}
+                </span>
+              </span>
+              <ThemeToggle theme={theme} />
+              <form action={signOut} className="side-hide">
+                <button
+                  type="submit"
+                  aria-label="Uitloggen"
+                  title="Uitloggen"
+                  className="press flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-raised hover:text-text"
+                >
+                  <IconLogout width={18} height={18} />
+                </button>
+              </form>
+            </div>
+          </div>
+        </>
+      }
+    >
+      {/* Topbalk: begroeting en datum, command palette, meldingen en + Nieuw. */}
+      <header className="sticky top-0 z-30 border-b border-line bg-ink/80 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:gap-4 md:h-[72px] md:px-8">
+          <Link href="/" className="md:hidden" aria-label="DALFON, naar Overzicht">
+            <Logo size={34} gradientId="dalfon-mark-top" />
+          </Link>
+          <div className="min-w-0 leading-tight">
+            <p className="truncate font-display text-[15px] font-bold tracking-[-0.01em] md:text-base">
+              {greeting(hour)}, {name}
+            </p>
+            <p className="hidden truncate text-[12.5px] text-muted first-letter:uppercase sm:block">{date}</p>
+          </div>
+          <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5 sm:gap-3">
+            <CommandPalette visible={visible} theme={theme} />
+            <NotificationsMenu badges={badges} />
+            <NewMenu visible={visible} />
+            <div className="flex items-center md:hidden">
+              <MobileMenu
+                badges={badges}
+                visible={visible}
+                footer={
+                  <div className="space-y-3">
+                    {user.email ? (
+                      <p className="truncate text-xs text-faint" title={user.email}>
+                        {user.email}
+                      </p>
+                    ) : null}
+                    <div className="flex items-center justify-between">
+                      <form action={signOut}>
+                        <button
+                          type="submit"
+                          className="flex h-11 items-center gap-2 rounded-lg px-2 text-sm text-muted hover:bg-raised hover:text-text"
+                        >
+                          <IconLogout width={18} height={18} />
+                          Uitloggen
+                        </button>
+                      </form>
+                      <div className="flex items-center gap-1">
+                        <LiveRefresh compact />
+                        <ThemeToggle theme={theme} />
+                      </div>
+                    </div>
+                  </div>
+                }
+              />
+            </div>
+          </div>
+        </div>
+      </header>
 
-        <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 md:px-10 md:pb-16 md:pt-10">
-          <PageTransition>{children}</PageTransition>
-        </main>
-        <BottomBar visible={visible} />
-      </div>
-
-    </div>
+      <main className="mx-auto w-full max-w-[1440px] px-4 pb-32 pt-6 sm:px-6 md:px-8 md:pb-16 md:pt-8">
+        <PageTransition>{children}</PageTransition>
+      </main>
+      <BottomBar visible={visible} />
+    </ShellFrame>
   );
 }

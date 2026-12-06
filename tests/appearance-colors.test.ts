@@ -93,7 +93,7 @@ describe("kleuren: wat de app op de pagina zet", () => {
 
   it("de browserbalk op gsm volgt de achtergrond", () => {
     expect(themeColorFor({ theme: "dark", background: "black" })).toBe("#000000");
-    expect(themeColorFor({ theme: "light", background: "dalfon" })).toBe("#f4f6fb");
+    expect(themeColorFor({ theme: "light", background: "dalfon" })).toBe("#f7f8fa");
     expect(themeColorFor({ theme: "light", background: "night" })).toBe("#f3f5fa");
   });
 });

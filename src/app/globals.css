@@ -1,46 +1,59 @@
 @import "tailwindcss";
 
 /*
-  Dalfon Dashboard — ontwerp volgens de huisstijl van Dalfon Digital Technologies:
-  inktzwart, wit en elektrisch blauw, met Montserrat voor titels en cijfers en Inter voor tekst.
-  Statuskleuren betekenen altijd hetzelfde:
-  groen = werkt, rood = probleem, amber = let op, grijs = onbekend/niet gekoppeld.
+  DALFON Digital Technologies — design tokens (herontwerp december 2026).
+  Premium tech-studio: rustig, veel witruimte. Standaard donker, licht via instellingen.
+  Accent elektrisch blauw #3B82F6, cyaan #22D3EE alleen voor highlights, actieve staat en grafieken.
+  Statuskleuren betekenen altijd hetzelfde: groen = werkt, rood = probleem, amber = let op, violet = info.
 */
 
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Montserrat Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
 
-  --color-ink: #0b0d12;
-  --color-panel: #12151d;
-  --color-raised: #1a1e2a;
-  --color-line: #252a38;
-  --color-line-strong: #353c50;
-  --color-text: #f4f6fb;
-  --color-muted: #8f97ab;
-  --color-faint: #7d859b;
-  --color-accent: #2e6afd;
+  --color-ink: #07090f;
+  --color-shell: #0e121b;
+  --color-panel: #131826;
+  --color-raised: #1a2030;
+  --color-line: rgb(255 255 255 / 0.06);
+  --color-line-strong: rgb(255 255 255 / 0.11);
+  --color-text: #f1f5f9;
+  --color-muted: #94a3b8;
+  --color-faint: #8391a7;
+  /* #3B82F6 uit de specificatie, een tikje dieper zodat witte knoptekst WCAG AA (4,5 : 1) haalt. */
+  --color-accent: #2f6fed;
+  --color-accent-2: #22d3ee;
   --color-accent-ink: #ffffff;
-  --color-accent-hover: #2459e0;
+  --color-accent-hover: #2563eb;
   /* Accent als tekst of klein icoon: lichtere tint, zodat het ook op donker 4,5 : 1 haalt. */
-  --color-accent-soft: color-mix(in srgb, var(--color-accent) 55%, #ffffff);
-  --color-ok: #3fd39b;
-  --color-bad: #ff6b6b;
-  --color-bad-text: #ffa3a3;
-  --color-warn: #f5b84a;
-  --color-orange: #f29a4a;
-  --color-unknown: #8f97ab;
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 70%, #ffffff);
+  --color-ok: #22c55e;
+  --color-bad: #f05252;
+  --color-bad-text: #fca5a5;
+  --color-warn: #f59e0b;
+  --color-info: #a78bfa;
+  --color-orange: #fb923c;
+  --color-unknown: #94a3b8;
 
-  /* Grafieken: vaste volgorde per bron/platform (gevalideerd op kleurenblindheid, donker en licht). */
-  --color-chart-1: #338ced;
-  --color-chart-2: #e76624;
-  --color-chart-3: #00a888;
-  --color-chart-4: #d28e05;
-  --color-chart-5: #e24d8b;
+  /* Grafieken: eigen palet in vaste volgorde (blauw, cyaan, violet, groen, amber). */
+  --color-chart-1: #3b82f6;
+  --color-chart-2: #22d3ee;
+  --color-chart-3: #a78bfa;
+  --color-chart-4: #22c55e;
+  --color-chart-5: #f59e0b;
+
+  /* Afronding: kaarten 20px, knoppen en velden 12px. */
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
 }
 
 :root {
   color-scheme: dark;
+  --glow: rgb(59 130 246 / 0.08);
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset;
 }
 
 html {
@@ -50,14 +63,14 @@ html {
 
 body {
   background:
-    radial-gradient(1200px 600px at 85% -10%, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent 60%),
+    radial-gradient(900px 480px at 30% -120px, var(--glow), transparent 70%),
     var(--color-ink);
   background-attachment: fixed;
   color: var(--color-text);
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.5;
-  font-feature-settings: "tnum" 1;
+  font-size: 14.5px;
+  line-height: 1.55;
+  font-feature-settings: "tnum" 1, "cv11" 1;
 }
 
 h1,
@@ -65,23 +78,192 @@ h2,
 h3,
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+}
+h1 { letter-spacing: -0.025em; }
+
+code, kbd, samp, .font-mono {
+  font-family: var(--font-mono);
 }
 
-/* Kleine hoofdletter-labels zoals in de Dalfon-huisstijl. */
+/* Labels: 12px/600 in kleine kapitalen met letter-spacing 0.08em. */
 .eyebrow {
-  font-family: var(--font-display);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-accent-soft);
+  color: var(--color-muted);
+}
+
+/* ---------- Kaarten ---------- */
+/* Elke kaart: rand van 1px, afronding 20px. Bij hover 2px omhoog en een lichtere rand. */
+.card {
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s ease-out, border-color 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+.card:hover {
+  border-color: var(--color-line-strong);
+}
+.card:is(a, article):hover,
+.card.lift:hover {
+  transform: translateY(-2px);
+}
+.card:focus-within {
+  box-shadow: var(--shadow-card), 0 0 0 3px rgb(59 130 246 / 0.12);
+}
+/* Staggered fade-in van kaarten bij het laden van een pagina. */
+main .card {
+  animation: card-in 0.25s ease-out both;
+}
+main :nth-child(2 of .card) { animation-delay: 40ms; }
+main :nth-child(3 of .card) { animation-delay: 80ms; }
+main :nth-child(4 of .card) { animation-delay: 120ms; }
+main :nth-child(5 of .card) { animation-delay: 160ms; }
+main :nth-child(6 of .card) { animation-delay: 200ms; }
+main :nth-child(n + 7 of .card) { animation-delay: 240ms; }
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/* Knoppen: press-animatie. */
+button, a[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+.press {
+  transition: transform 0.15s ease-out, background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Pills en tags: volledig rond, 12px/600, zachte tint met tekst in de volle kleur. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Invoervelden: 44px hoog, afronding 12px, blauwe focus-ring van 3px op 20%. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+select,
+textarea {
+  border-radius: 12px;
+  transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgb(59 130 246 / 0.2);
+  outline: none;
+}
+
+/*
+  NOOIT gewone checkboxes: elke aan/uit-keuze is een iPhone-schakelaar (51×31, groen als die aanstaat).
+  Zo blijft het een echte <input type="checkbox"> (formulieren en toetsenbord werken zoals voorheen).
+*/
+input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 51px;
+  height: 31px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--color-line-strong);
+  cursor: pointer;
+  transition: background-color 0.25s ease-out;
+  vertical-align: middle;
+}
+input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+  transition: transform 0.25s cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+input[type="checkbox"]:checked {
+  background: #34c759;
+}
+input[type="checkbox"]:checked::after {
+  transform: translateX(20px);
+}
+input[type="checkbox"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* Een aan/uit-optie: tekst links in een afgerond kader, schakelaar rechts. */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-raised);
+  cursor: pointer;
+}
+
+/* Rond vinkje dat animeert (taken). */
+.check-round {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1.75px solid var(--color-line-strong);
+  transition: background-color 0.2s ease-out, border-color 0.2s ease-out;
+}
+.check-round:hover { border-color: var(--color-ok); }
+.check-round[data-on="true"] {
+  background: var(--color-ok);
+  border-color: var(--color-ok);
+  color: #fff;
+  animation: check-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes check-pop { 50% { transform: scale(1.18); } }
+
+/* Glas voor modals en drawers. */
+.glass {
+  background: color-mix(in srgb, var(--color-shell) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.scrim {
+  background: rgb(3 6 12 / 0.45);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+@keyframes spring-in {
+  0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+  60% { opacity: 1; transform: translateY(-2px) scale(1.005); }
+  100% { transform: none; }
+}
+.spring-in { animation: spring-in 0.35s ease-out both; }
+
+/* Zachte blauwe glow achter de actieve kaart. */
+.glow {
+  background-image: radial-gradient(120% 80% at 0% 0%, var(--glow), transparent 60%);
 }
 
 /* Kaart met blauwe lijn bovenaan: voor de belangrijkste cijfers. */
 .card-hero {
-  box-shadow: inset 0 3px 0 var(--color-accent);
-  border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-line));
+  background-image: radial-gradient(120% 80% at 0% 0%, var(--glow), transparent 60%);
+  border-color: color-mix(in srgb, var(--color-accent) 30%, var(--color-line));
 }
 
 /* Schuifbalk voor voortgang. */
@@ -187,7 +369,7 @@ main article {
 }
 /* Laadschermen: zachte glans in plaats van een lege pagina. */
 .skeleton {
-  background: linear-gradient(90deg, var(--color-panel) 0%, var(--color-raised) 50%, var(--color-panel) 100%);
+  background: linear-gradient(90deg, var(--color-raised) 0%, color-mix(in srgb, var(--color-raised) 60%, var(--color-line-strong)) 50%, var(--color-raised) 100%);
   background-size: 200% 100%;
   animation: skeleton-shine 1.4s ease-in-out infinite;
 }
@@ -208,26 +390,31 @@ main article {
 /* ---------- Licht thema ---------- */
 html[data-theme="light"] {
   color-scheme: light;
-  --color-ink: #f4f6fb;
+  --glow: rgb(59 130 246 / 0.07);
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -16px rgb(15 23 42 / 0.18);
+  --color-ink: #f7f8fa;
+  --color-shell: #ffffff;
   --color-panel: #ffffff;
-  --color-raised: #eef1f8;
-  --color-line: #dde2ee;
-  --color-line-strong: #c3cadb;
-  --color-text: #0b0d12;
-  --color-muted: #5c6478;
-  --color-faint: #636b80;
-  --color-accent-soft: var(--color-accent);
-  --color-chart-1: #257de0;
-  --color-chart-2: #f47230;
-  --color-chart-3: #00b894;
-  --color-chart-4: #f2a600;
-  --color-chart-5: #ee7fac;
-  --color-ok: #0f7a54;
-  --color-bad: #c0352b;
-  --color-bad-text: #a8271e;
-  --color-warn: #94600a;
-  --color-orange: #c2620a;
-  --color-unknown: #525d78;
+  --color-raised: #f3f4f6;
+  --color-line: #e5e7eb;
+  --color-line-strong: #d1d5db;
+  --color-text: #0b1220;
+  /* #64748B uit de specificatie, iets donkerder zodat het WCAG AA haalt op elke achtergrond. */
+  --color-muted: #556274;
+  --color-faint: #5f6b7d;
+  --color-accent-soft: #2563eb;
+  --color-chart-1: #2563eb;
+  --color-chart-2: #0891b2;
+  --color-chart-3: #7c3aed;
+  --color-chart-4: #16a34a;
+  --color-chart-5: #d97706;
+  --color-ok: #15803d;
+  --color-bad: #d12424;
+  --color-bad-text: #b91c1c;
+  --color-warn: #b45309;
+  --color-info: #7c3aed;
+  --color-orange: #c2410c;
+  --color-unknown: #64748b;
 }
 
 html[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator,
@@ -237,15 +424,15 @@ html[data-theme="light"] input[type="month"]::-webkit-calendar-picker-indicator 
 
 /* ---------- Accentkleuren (donker = standaard, licht = donkerder tint) ---------- */
 [data-accent="dalfon"] {
-  --color-accent: #2e6afd;
+  --color-accent: #2f6fed;
   --color-accent-ink: #ffffff;
-  --color-accent-hover: #2459e0;
+  --color-accent-hover: #2563eb;
 }
 html[data-theme="light"][data-accent="dalfon"],
 html[data-theme="light"] [data-accent="dalfon"] {
-  --color-accent: #2e6afd;
+  --color-accent: #2563eb;
   --color-accent-ink: #ffffff;
-  --color-accent-hover: #2459e0;
+  --color-accent-hover: #1d4ed8;
 }
 [data-accent="iris"] {
   --color-accent: #a9b4ff;
@@ -320,3 +507,32 @@ html[data-theme="light"] textarea,
 html[data-theme="light"] select {
   border-color: var(--color-line-strong);
 }
+
+/* ---------- Raamwerk: zijbalk 260px, inklapbaar tot 72px; tablet = icoonbalk; gsm = onderbalk ---------- */
+@media (min-width: 768px) {
+  .shell {
+    display: grid;
+    grid-template-columns: var(--sidebar-w, 260px) minmax(0, 1fr);
+    transition: grid-template-columns 0.25s ease-out;
+  }
+  .shell[data-collapsed="true"] { --sidebar-w: 72px; }
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .shell { --sidebar-w: 72px; }
+}
+@media (min-width: 768px) {
+  .shell[data-collapsed="true"] .nav-label,
+  .shell[data-collapsed="true"] .nav-badge,
+  .shell[data-collapsed="true"] .brand-word,
+  .shell[data-collapsed="true"] .side-hide { display: none; }
+  .shell[data-collapsed="true"] .nav-link { justify-content: center; padding: 0; }
+  .shell[data-collapsed="true"] .side-stack { flex-direction: column; }
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .shell .nav-label, .shell .nav-badge, .shell .brand-word, .shell .side-hide { display: none; }
+  .shell .nav-link { justify-content: center; padding: 0; }
+  .shell .side-stack { flex-direction: column; }
+}
+.shell-side { position: sticky; overflow: visible; }
+.shell-nav { overflow-y: auto; overflow-x: hidden; scrollbar-width: none; margin-left: -14px; padding-left: 14px; }
+

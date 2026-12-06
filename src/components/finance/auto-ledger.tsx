@@ -43,7 +43,7 @@ export function CompareTable({ rows }: { rows: CompareRow[] }) {
     );
   }
   return (
-    <ul className="divide-y divide-line rounded-2xl border border-line bg-panel px-4">
+    <ul className="divide-y divide-line card rounded-2xl border border-line bg-panel px-4">
       {shown.map((r) => {
         const ok = diffIsOk(r);
         return (
@@ -92,7 +92,7 @@ export function AutoLedger({ items, notes }: { items: AutoItem[]; notes: string[
             const income = tx.reduce((s, t) => s + Math.max(0, t.eurCents ?? 0), 0);
             const expenses = tx.reduce((s, t) => s + Math.min(0, t.eurCents ?? 0), 0);
             return (
-              <article key={month} className="rounded-2xl border border-line bg-panel p-4">
+              <article key={month} className="card rounded-2xl border border-line bg-panel p-4">
                 <header className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-2">
                   <h3 className="text-[16px] font-semibold capitalize">{monthLabel(month)}</h3>
                   <p className="text-sm tabular-nums text-muted">

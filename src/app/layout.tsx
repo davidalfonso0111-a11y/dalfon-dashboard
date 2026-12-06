@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter/index.css";
-import "@fontsource-variable/montserrat/index.css";
+import "@fontsource-variable/space-grotesk/index.css";
+import "@fontsource-variable/jetbrains-mono/index.css";
 import "./globals.css";
 import { appearanceStyle, themeColorFor } from "@/lib/appearance";
 import { readAppearance } from "@/lib/appearance-server";
 
 export const metadata: Metadata = {
-  title: { default: "Dalfon Dashboard", template: "%s · Dalfon Dashboard" },
+  title: { default: "DALFON", template: "%s · DALFON" },
   description: "Privé overzicht",
   robots: { index: false, follow: false },
 };

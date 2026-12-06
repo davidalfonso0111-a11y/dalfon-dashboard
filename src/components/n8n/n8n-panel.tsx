@@ -38,7 +38,7 @@ function Dot({ tone }: { tone: RunTone }) {
 function InstanceCard({ instance }: { instance: N8nInstance }) {
   const tone: RunTone = !instance.configured ? "muted" : instance.error ? "bad" : "ok";
   return (
-    <div className="rounded-2xl border border-line bg-panel px-5 py-4">
+    <div className="card rounded-2xl border border-line bg-panel px-5 py-4">
       <div className="flex items-start gap-3">
         <Dot tone={tone} />
         <div className="min-w-0 flex-1">
@@ -243,7 +243,7 @@ export function N8nPanelSkeleton() {
   return (
     <div className="space-y-3" aria-busy="true">
       <p className="animate-pulse text-muted">Workflows ophalen…</p>
-      <div className="h-24 animate-pulse rounded-2xl border border-line bg-panel" />
+      <div className="h-24 animate-pulse card rounded-2xl border border-line bg-panel" />
     </div>
   );
 }

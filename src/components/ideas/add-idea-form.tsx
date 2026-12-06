@@ -35,7 +35,7 @@ export function AddIdeaForm() {
     <form
       ref={formRef}
       onSubmit={onSubmit}
-      className={cx("space-y-3 rounded-xl border border-line bg-panel p-3", pending && "opacity-80")}
+      className={cx("space-y-3 card rounded-2xl border border-line bg-panel p-3", pending && "opacity-80")}
     >
       <p className="text-sm font-medium">Nieuw idee</p>
       <div>

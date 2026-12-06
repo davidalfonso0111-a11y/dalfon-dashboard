@@ -116,7 +116,7 @@ export function InboxCard({ item }: { item: InboxItem }) {
   }
 
   return (
-    <li className={cx("rounded-xl border border-line bg-panel p-3.5", pending && "opacity-70", handled && "opacity-80")}>
+    <li className={cx("card rounded-2xl border border-line bg-panel p-3.5", pending && "opacity-70", handled && "opacity-80")}>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="mb-1 flex flex-wrap items-center gap-2 text-xs text-faint">

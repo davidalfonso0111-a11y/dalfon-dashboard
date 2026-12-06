@@ -134,7 +134,7 @@ export function TaskRow({ task, today }: { task: Task; today: string }) {
         className={cx(
           "mt-0.5 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors",
           done
-            ? "border-ok bg-ok text-ink"
+            ? "border-ok bg-ok text-white animate-[check-pop_0.35s_cubic-bezier(0.3,1.6,0.5,1)]"
             : "border-line-strong text-transparent hover:border-ok hover:text-ok/60",
         )}
       >

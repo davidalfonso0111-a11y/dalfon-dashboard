@@ -180,7 +180,7 @@ export default async function ClippingPage({
         {summaries.length > 0 ? (
           <ul className="mb-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {summaries.map((c) => (
-              <li key={c.id} className={cx("min-w-0 rounded-2xl border border-line bg-panel p-4", c.status === "active" && "card-hero")}>
+              <li key={c.id} className={cx("min-w-0 card rounded-2xl border border-line bg-panel p-4", c.status === "active" && "card-hero")}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-faint">{CAMPAIGN_STATUS_LABEL[c.status]}</p>
@@ -253,7 +253,7 @@ export default async function ClippingPage({
             {allClips.length === 0 ? "Nog geen clips. Voeg hierboven je eerste clip toe." : `Geen clips gepost ${phrase}.`}
           </p>
         ) : (
-          <ul className="divide-y divide-line rounded-2xl border border-line bg-panel px-4">
+          <ul className="divide-y divide-line card rounded-2xl border border-line bg-panel px-4">
             {shown.slice(0, 200).map((clip) => (
               <ClipRow
                 key={clip.id}

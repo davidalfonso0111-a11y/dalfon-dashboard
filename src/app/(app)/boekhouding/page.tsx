@@ -89,17 +89,17 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
           Totaal
         </h2>
         <div className="grid grid-cols-3 gap-2 sm:gap-3 [&>*]:min-w-0">
-          <div className="rounded-2xl border border-line bg-panel px-2.5 py-3 sm:p-4">
+          <div className="card rounded-2xl border border-line bg-panel px-2.5 py-3 sm:p-4">
             <p className="truncate text-xs text-muted sm:text-sm">Netto<span className="hidden sm:inline"> {since ?? ""}</span></p>
             <p className={cx("mt-1 truncate text-[14px] font-semibold tabular-nums sm:text-3xl", tone(total.net))}>
               {formatSignedEuro(total.net)}
             </p>
           </div>
-          <div className="rounded-2xl border border-line bg-panel px-2.5 py-3 sm:p-4">
+          <div className="card rounded-2xl border border-line bg-panel px-2.5 py-3 sm:p-4">
             <p className="text-xs text-muted sm:text-sm">Inkomsten</p>
             <p className="mt-1 truncate text-[14px] font-semibold tabular-nums text-ok sm:text-2xl">{formatSignedEuro(total.income)}</p>
           </div>
-          <div className="rounded-2xl border border-line bg-panel px-2.5 py-3 sm:p-4">
+          <div className="card rounded-2xl border border-line bg-panel px-2.5 py-3 sm:p-4">
             <p className="text-xs text-muted sm:text-sm">Uitgaven</p>
             <p className="mt-1 truncate text-[14px] font-semibold tabular-nums sm:text-2xl">{formatSignedEuro(total.expenses)}</p>
           </div>
@@ -133,7 +133,7 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
             <h2 id="categorie-titel" className="mb-3 text-lg font-semibold">
               Waaraan
             </h2>
-            <ul className="space-y-2 rounded-2xl border border-line bg-panel p-4">
+            <ul className="space-y-2 card rounded-2xl border border-line bg-panel p-4">
               {categories.map((c) => (
                 <li key={c.category}>
                   <div className="flex items-baseline justify-between gap-3">
@@ -161,7 +161,7 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
             </h2>
             <div className="space-y-4">
               {months.map((m) => (
-                <article key={m.month} className="rounded-2xl border border-line bg-panel p-4">
+                <article key={m.month} className="card rounded-2xl border border-line bg-panel p-4">
                   <header className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-2">
                     <h3 className="text-[16px] font-semibold capitalize">{monthLabel(m.month)}</h3>
                     <p className="text-sm text-muted">

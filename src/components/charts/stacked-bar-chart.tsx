@@ -56,7 +56,7 @@ export function StackedBarChart({
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} className="block overflow-visible" role="img" aria-label={label}>
         {[max, max / 2, 0].map((t) => (
           <g key={t}>
-            <line x1={padL} x2={W} y1={y(t)} y2={y(t)} className="stroke-line" strokeWidth={1} strokeDasharray={t === 0 ? undefined : "2 4"} />
+            <line x1={padL} x2={W} y1={y(t)} y2={y(t)} className="stroke-line" strokeWidth={1}  />
             <text x={padL - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-faint text-[11px]">
               {formatShort(t, kind)}
             </text>
@@ -114,20 +114,20 @@ export function StackedBarChart({
       {current && active !== null ? (
         <div
           role="status"
-          className="pointer-events-none absolute top-8 z-10 min-w-40 -translate-x-1/2 rounded-lg border border-line-strong bg-panel px-3 py-2 text-xs shadow-xl"
+          className="pointer-events-none absolute top-8 z-10 min-w-40 -translate-x-1/2 rounded-[10px] border border-white/10 bg-[#0b1020] px-3 py-2 text-xs text-[#f1f5f9] shadow-[0_12px_30px_-10px_rgb(0_0_0/0.6)]"
           style={{ left: `${Math.min(85, Math.max(15, ((padL + active * slot + slot / 2) / W) * 100))}%` }}
         >
-          <p className="mb-1 font-medium capitalize text-text">{current.long ?? current.label}</p>
+          <p className="mb-1 font-medium capitalize text-white">{current.long ?? current.label}</p>
           {series.map((s) => (
             <p key={s.key} className="flex items-center justify-between gap-3 tabular-nums">
-              <span className="flex items-center gap-1.5 text-muted">
+              <span className="flex items-center gap-1.5 text-[#94a3b8]">
                 <span className={cx("h-2 w-2 rounded-sm", s.dot)} aria-hidden="true" />
                 {s.label}
               </span>
-              <span className="text-text">{formatValue(current.values[s.key] ?? 0, kind)}</span>
+              <span className="text-white">{formatValue(current.values[s.key] ?? 0, kind)}</span>
             </p>
           ))}
-          <p className="mt-1 flex justify-between border-t border-line pt-1 font-semibold tabular-nums text-text">
+          <p className="mt-1 flex justify-between border-t border-white/10 pt-1 font-semibold tabular-nums text-white">
             <span>Totaal</span>
             <span>{formatValue(totals[active], kind)}</span>
           </p>

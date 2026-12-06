@@ -182,7 +182,7 @@ export default async function ProjectsPage({
           autoComplete="off"
           placeholder="Zoek op naam, klant of datum"
           title="Bv. Payable, Bakkerij Jan, 2026-11, 02/12 of december"
-          className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-panel px-4 text-[15px] text-text placeholder:text-faint focus:border-accent focus:outline-none"
+          className="h-11 min-w-0 flex-1 card rounded-2xl border border-line bg-panel px-4 text-[15px] text-text placeholder:text-faint focus:border-accent focus:outline-none"
         />
         <button type="submit" className="h-11 shrink-0 rounded-xl bg-raised px-4 text-sm font-medium hover:bg-line">
           Zoeken

@@ -53,7 +53,7 @@ export function BarChart({
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} className="block overflow-visible" role="img" aria-label={label}>
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={padL} x2={W} y1={y(t)} y2={y(t)} className="stroke-line" strokeWidth={1} strokeDasharray={t === 0 ? undefined : "2 4"} />
+            <line x1={padL} x2={W} y1={y(t)} y2={y(t)} className="stroke-line" strokeWidth={1}  />
             <text x={padL - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-faint text-[11px]">
               {formatShort(t, kind)}
             </text>
@@ -64,7 +64,7 @@ export function BarChart({
           const top = d.value >= 0 ? y(d.value) : zero;
           const h = Math.max(d.value === 0 ? 0 : 2, Math.abs(y(d.value) - zero));
           const fill =
-            tone === "signed" ? (d.value >= 0 ? "fill-ok" : "fill-bad") : "fill-accent";
+            tone === "signed" ? (d.value >= 0 ? "fill-accent" : "fill-bad") : "fill-accent";
           return (
             <g key={i}>
               <rect
@@ -72,7 +72,7 @@ export function BarChart({
                 y={top}
                 width={barW}
                 height={h}
-                rx={Math.min(4, barW / 2)}
+                rx={Math.min(6, barW / 2)}
                 className={cx(fill, active !== null && active !== i && "opacity-45", "transition-opacity")}
               />
               {/* Groter raakvlak dan de staaf zelf. */}
@@ -102,11 +102,11 @@ export function BarChart({
       {current && active !== null ? (
         <div
           role="status"
-          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg border border-line-strong bg-panel px-2.5 py-1.5 text-xs shadow-xl"
+          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-[10px] border border-white/10 bg-[#0b1020] px-3 py-2 text-xs text-[#f1f5f9] shadow-[0_12px_30px_-10px_rgb(0_0_0/0.6)]"
           style={{ left: `${((padL + active * slot + slot / 2) / W) * 100}%` }}
         >
-          <p className="text-muted">{current.long ?? current.label}</p>
-          <p className="font-display text-sm font-semibold tabular-nums text-text">{formatValue(current.value, kind)}</p>
+          <p className="text-[#94a3b8]">{current.long ?? current.label}</p>
+          <p className="font-display text-sm font-semibold tabular-nums text-white">{formatValue(current.value, kind)}</p>
         </div>
       ) : null}
       <details className="mt-2 text-xs text-faint">

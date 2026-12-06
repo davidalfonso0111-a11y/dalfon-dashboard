@@ -57,7 +57,7 @@ export function isActiveRoute(pathname: string, href: string) {
   return !NAV_ITEMS.some((i) => i.href.length > href.length && i.href.startsWith(href) && pathname.startsWith(i.href));
 }
 
-/** Verticale navigatie voor computer. */
+/** Verticale navigatie voor computer. Labels verdwijnen in de ingeklapte zijbalk (alleen iconen). */
 export function SideNav({
   badges = {},
   visible,
@@ -68,10 +68,10 @@ export function SideNav({
 }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Hoofdmenu" className="space-y-5">
+    <nav aria-label="Hoofdmenu" className="space-y-4">
       {groupedItems(visible).map(({ group, items }) => (
         <div key={group}>
-          <p className="eyebrow mb-1.5 px-3 !text-[10px] !text-faint">{group}</p>
+          <p className="nav-label mb-1.5 px-3 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-faint">{group}</p>
           <div className="space-y-0.5">
             {items.map(({ href, label, Icon }) => {
               const active = isActiveRoute(pathname, href);
@@ -79,16 +79,17 @@ export function SideNav({
                 <Link
                   key={href}
                   href={href}
+                  title={label}
                   aria-current={active ? "page" : undefined}
                   className={cx(
-                    "group relative flex h-10 items-center gap-3 rounded-lg px-3 text-[14.5px] font-medium transition-colors",
+                    "nav-link group relative flex h-10 items-center gap-3 rounded-lg px-3 text-[14px] font-medium whitespace-nowrap transition-colors duration-150",
                     active
-                      ? "bg-accent/12 text-text before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-accent"
-                      : "text-muted hover:bg-raised/70 hover:text-text",
+                      ? "bg-accent/14 text-text before:absolute before:inset-y-2 before:-left-3 before:w-[3px] before:rounded-r-full before:bg-accent before:shadow-[0_0_12px_1px_var(--color-accent)]"
+                      : "text-muted hover:bg-raised hover:text-text",
                   )}
                 >
-                  <Icon className={active ? "text-accent-soft" : "text-faint group-hover:text-text"} />
-                  {label}
+                  <Icon width={18} height={18} className={active ? "text-accent-soft" : "text-faint group-hover:text-text"} />
+                  <span className="nav-label">{label}</span>
                   <Badge count={badges[href]} />
                 </Link>
               );
@@ -106,7 +107,7 @@ export function Badge({ count }: { count?: number }) {
   return (
     <span
       aria-label={`${count} nieuw`}
-      className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold text-accent-ink"
+      className="nav-badge ml-auto flex h-5 min-w-5 items-center justify-center rounded-full border border-line-strong bg-raised px-1.5 font-mono text-[11px] font-medium text-muted"
     >
       {count > 99 ? "99+" : count}
     </span>

@@ -49,7 +49,7 @@ export function ProjectCard({
     <section
       aria-labelledby={`p-${project.id}`}
       className={cx(
-        "flex min-w-0 flex-col rounded-2xl border border-line bg-panel px-4 pb-2 pt-4 sm:px-5 sm:pt-5",
+        "flex min-w-0 flex-col card rounded-2xl border border-line bg-panel px-4 pb-2 pt-4 sm:px-5 sm:pt-5",
         project.status === "active" && "shadow-[inset_0_3px_0_var(--color-accent)]",
       )}
     >

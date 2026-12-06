@@ -159,7 +159,7 @@ export function CertificateCard({ cert }: { cert: Certificate }) {
   return (
     <li
       className={cx(
-        "group rounded-xl border border-line bg-panel p-3.5",
+        "group card rounded-2xl border border-line bg-panel p-3.5",
         pending && "opacity-70",
       )}
     >

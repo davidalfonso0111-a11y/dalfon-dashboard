@@ -319,7 +319,7 @@ export function OverviewSkeleton() {
   return (
     <div className="mb-10 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-hidden="true">
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="h-[108px] animate-pulse rounded-2xl border border-line bg-panel" />
+        <div key={i} className="h-[108px] animate-pulse card rounded-2xl border border-line bg-panel" />
       ))}
     </div>
   );

@@ -5,7 +5,7 @@ import { cx } from "@/components/ui";
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-line bg-panel p-4">
+    <div className="card rounded-2xl border border-line bg-panel p-4">
       <h3 className="mb-2 text-[15px] font-semibold">{title}</h3>
       {children}
     </div>
@@ -90,8 +90,8 @@ export async function UsagePanel() {
 export function UsagePanelSkeleton() {
   return (
     <div className="grid gap-3 md:grid-cols-2" aria-busy="true">
-      <div className="h-28 animate-pulse rounded-2xl border border-line bg-panel" />
-      <div className="h-28 animate-pulse rounded-2xl border border-line bg-panel" />
+      <div className="h-28 animate-pulse card rounded-2xl border border-line bg-panel" />
+      <div className="h-28 animate-pulse card rounded-2xl border border-line bg-panel" />
     </div>
   );
 }
