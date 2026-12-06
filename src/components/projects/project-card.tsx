@@ -19,6 +19,8 @@ import { VercelInfo, VercelInfoPending } from "./vercel-info";
 import { LinkManageRow, ProjectManage } from "./manage";
 import { ProjectMoveButtons } from "./move-buttons";
 import { ProjectDeleteButton } from "./delete-button";
+import { ProjectTasks } from "./project-tasks";
+import type { Task } from "@/lib/tasks/logic";
 
 export function ProjectCard({
   project,
@@ -28,7 +30,10 @@ export function ProjectCard({
   today,
   ideaTitle,
   vercelOptions = null,
+  tasks = null,
 }: {
+  /** Taken van dit project (null = geen toegang tot taken, of de SQL is nog niet gedraaid). */
+  tasks?: Task[] | null;
   project: Project;
   isFirst: boolean;
   isLast: boolean;
@@ -50,7 +55,7 @@ export function ProjectCard({
       aria-labelledby={`p-${project.id}`}
       className={cx(
         "flex min-w-0 flex-col card rounded-2xl border border-line bg-panel px-4 pb-2 pt-4 sm:px-5 sm:pt-5",
-        project.status === "active" && "shadow-[inset_0_3px_0_var(--color-accent)]",
+        project.status === "active" && "card-hero",
       )}
     >
       <div className="flex items-start justify-between gap-3">
@@ -130,6 +135,8 @@ export function ProjectCard({
           ) : null}
         </div>
       </div>
+
+      {tasks ? <ProjectTasks projectId={project.id} projectName={project.name} tasks={tasks} /> : null}
 
       <p className="mt-5 text-xs font-medium uppercase tracking-wider text-faint">Links</p>
       {count === 0 ? (

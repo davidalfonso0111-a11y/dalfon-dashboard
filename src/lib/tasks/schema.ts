@@ -16,9 +16,18 @@ export const taskDueDate = z
 
 export const taskId = z.uuid();
 
+/** Leeg veld = losse taak. Anders het id van een project. */
+export const taskProjectId = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => (v ? v : null))
+  .refine((v) => v === null || z.uuid().safeParse(v).success, "Ongeldig project.");
+
 export const createTaskSchema = z.object({
   title: taskTitle,
   dueDate: taskDueDate,
+  projectId: taskProjectId,
 });
 
 export const updateTaskSchema = z.object({

@@ -76,7 +76,14 @@ describe("dates", () => {
 describe("taakvalidatie", () => {
   it("knipt spaties weg en zet een lege datum om naar null", () => {
     const r = createTaskSchema.parse({ title: "  Facturen  ", dueDate: "" });
-    expect(r).toEqual({ title: "Facturen", dueDate: null });
+    expect(r).toEqual({ title: "Facturen", dueDate: null, projectId: null });
+  });
+
+  it("aanvaardt een project-id of geen project, maar geen rommel", () => {
+    const id = "6f1c2d3e-4b5a-4c6d-8e7f-0123456789ab";
+    expect(createTaskSchema.parse({ title: "A", dueDate: "", projectId: id }).projectId).toBe(id);
+    expect(createTaskSchema.parse({ title: "A", dueDate: "", projectId: "" }).projectId).toBeNull();
+    expect(createTaskSchema.safeParse({ title: "A", dueDate: "", projectId: "x' or 1=1" }).success).toBe(false);
   });
 
   it("weigert lege titels, te lange titels en foute datums", () => {

@@ -22,6 +22,7 @@ const SAVE_FAILED = "Opslaan mislukt. Probeer het opnieuw.";
 function refresh() {
   revalidatePath("/");
   revalidatePath("/taken");
+  revalidatePath("/projecten");
 }
 
 export async function createTask(
@@ -32,16 +33,29 @@ export async function createTask(
   const parsed = createTaskSchema.safeParse({
     title: formData.get("title") ?? "",
     dueDate: formData.get("dueDate") ?? "",
+    projectId: formData.get("projectId") ?? "",
   });
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? SAVE_FAILED };
   }
 
   const supabase = await createClient();
+  const projectId = parsed.data.projectId;
+  if (projectId) {
+    // Alleen aan een eigen project koppelen.
+    const { data: project } = await supabase
+      .from("projects")
+      .select("id")
+      .eq("id", projectId)
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (!project) return { ok: false, error: SAVE_FAILED };
+  }
   const { error } = await supabase.from("tasks").insert({
     user_id: user.id,
     title: parsed.data.title,
     due_date: parsed.data.dueDate,
+    ...(projectId ? { project_id: projectId } : {}),
   });
   if (error) return { ok: false, error: SAVE_FAILED };
 

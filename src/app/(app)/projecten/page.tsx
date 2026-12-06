@@ -17,6 +17,8 @@ import { incomeByProject } from "@/lib/overview/logic";
 import { listVercelProjects } from "@/lib/vercel/client";
 import { unlinkedProjects } from "@/lib/vercel/rules";
 import { ProjectCard } from "@/components/projects/project-card";
+import { loadTasks, projectTasksReady } from "@/lib/tasks/data";
+import type { Task } from "@/lib/tasks/logic";
 import { SuggestedIdea } from "@/components/projects/suggested-idea";
 import { MergeProjects } from "@/components/projects/merge-projects";
 
@@ -34,12 +36,17 @@ export default async function ProjectsPage({
   const period = parsePeriod(params.periode, "alles");
   const today = todayISO();
   const range = periodRange(period, today);
-  const [result, ideas, ledger, vercel] = await Promise.all([
+  const [result, ideas, ledger, vercel, tasks, tasksReady] = await Promise.all([
     loadProjects(),
     canUse(user, "ideas") ? loadIdeas() : Promise.resolve(null),
     canUse(user, "accounting") ? loadLedger() : Promise.resolve(null),
     user.isAdmin ? listVercelProjects() : Promise.resolve(null),
+    canUse(user, "tasks") ? loadTasks(200) : Promise.resolve(null),
+    canUse(user, "tasks") ? projectTasksReady() : Promise.resolve(false),
   ]);
+  // Taken per project. Alleen als de kolom project_id al bestaat (anders blijft het blok weg).
+  const tasksByProject = new Map<string, Task[]>();
+  if (tasks?.ok) for (const t of tasks.data) if (t.project_id) tasksByProject.set(t.project_id, [...(tasksByProject.get(t.project_id) ?? []), t]);
 
   if (!result.ok) {
     return (
@@ -229,6 +236,7 @@ export default async function ProjectsPage({
               today={today}
               ideaTitle={project.idea_id ? ideaTitles.get(project.idea_id) : null}
               vercelOptions={vercelOptions}
+              tasks={tasksReady && tasks?.ok ? (tasksByProject.get(project.id) ?? []) : null}
             />
           ))}
         </div>
