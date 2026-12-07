@@ -30,7 +30,7 @@ export function UserCard({ user }: { user: ManagedUser }) {
   }
 
   return (
-    <li className={cx("rounded-xl border border-line bg-panel p-4", pending && "opacity-70")}>
+    <li className={cx("card rounded-2xl border border-line bg-panel p-4", pending && "opacity-70")}>
       <h3 className="break-all text-[16px] font-semibold">{user.email}</h3>
       <p className="mt-0.5 text-xs text-faint">
         Aangemaakt {user.createdAt ? formatDateTime(user.createdAt) : "?"} · Laatst ingelogd{" "}

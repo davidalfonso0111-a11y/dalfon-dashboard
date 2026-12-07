@@ -10,7 +10,7 @@ export const DEFAULT_THEME: Theme = "dark";
 export const THEME_LABEL: Record<Theme, string> = { dark: "Donker", light: "Licht" };
 
 /** Kleur van de browserbalk op gsm, passend bij de achtergrond van het thema. */
-export const THEME_COLOR: Record<Theme, string> = { dark: "#0b0d12", light: "#f4f6fb" };
+export const THEME_COLOR: Record<Theme, string> = { dark: "#07090f", light: "#f7f8fa" };
 
 export const ACCENTS = [
   { id: "dalfon", label: "Dalfon blauw" },
@@ -51,9 +51,9 @@ type Ink = { text: string; muted: string; faint: string };
 export const BACKGROUNDS = [
   {
     id: "dalfon",
-    label: "Dalfon inkt",
-    dark: { ink: "#0b0d12", panel: "#12151d", raised: "#1a1e2a", line: "#252a38", lineStrong: "#353c50" },
-    light: { ink: "#f4f6fb", panel: "#ffffff", raised: "#eef1f8", line: "#dde2ee", lineStrong: "#c3cadb" },
+    label: "Dalfon nacht",
+    dark: { ink: "#07090f", panel: "#131826", raised: "#1a2030", line: "#212633", lineStrong: "#2d313e" },
+    light: { ink: "#f7f8fa", panel: "#ffffff", raised: "#f1f3f6", line: "#e5e7eb", lineStrong: "#d1d5db" },
   },
   {
     id: "night",
@@ -100,8 +100,8 @@ export const TEXT_TONES = [
   {
     id: "standard",
     label: "Standaard",
-    dark: { text: "#f4f6fb", muted: "#8f97ab", faint: "#7d859b" },
-    light: { text: "#0b0d12", muted: "#5c6478", faint: "#636b80" },
+    dark: { text: "#f1f5f9", muted: "#94a3b8", faint: "#8391a7" },
+    light: { text: "#0b1220", muted: "#556274", faint: "#5f6b7d" },
   },
   {
     id: "bright",

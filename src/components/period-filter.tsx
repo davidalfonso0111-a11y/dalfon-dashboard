@@ -21,7 +21,7 @@ export function PeriodFilter({
   return (
     <nav
       aria-label="Periode"
-      className={cx("mb-5 flex gap-0.5 overflow-x-auto rounded-xl border border-line bg-panel p-1 sm:mb-6 sm:gap-1", className)}
+      className={cx("mb-5 flex gap-0.5 overflow-x-auto rounded-xl border border-line bg-raised p-1 sm:mb-6 sm:w-fit sm:gap-1", className)}
     >
       {PERIODS.map((p) => (
         <Link
@@ -30,8 +30,10 @@ export function PeriodFilter({
           scroll={false}
           aria-current={p === active ? "page" : undefined}
           className={cx(
-            "flex h-9 shrink-0 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2 text-[13px] font-medium transition-colors sm:h-8 sm:px-3",
-            p === active ? "bg-accent text-accent-ink" : "text-muted hover:bg-raised hover:text-text",
+            "press flex h-9 shrink-0 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2 text-[13px] font-semibold sm:h-8 sm:flex-none sm:px-3",
+            p === active
+              ? "bg-panel text-text shadow-[0_1px_3px_rgb(0_0_0/0.25),0_0_0_1px_var(--color-line-strong)]"
+              : "text-muted hover:text-text",
           )}
         >
           <span className="sm:hidden">{PERIOD_SHORT[p]}</span>

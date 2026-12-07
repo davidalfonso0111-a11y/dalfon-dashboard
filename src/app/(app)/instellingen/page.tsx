@@ -57,7 +57,7 @@ export default async function SettingsPage() {
           {order.map((id, index) => (
             <li
               key={id}
-              className="flex items-center gap-3 rounded-xl border border-line bg-panel px-3 py-2"
+              className="flex items-center gap-3 card rounded-2xl border border-line bg-panel px-3 py-2"
             >
               <span className="w-5 text-sm tabular-nums text-faint">{index + 1}</span>
               <span className="flex-1 text-[15px]">{SECTION_LABEL[id]}</span>

@@ -104,7 +104,7 @@ export function AddCampaignForm() {
   const { error, pending, run } = useAction();
   const [key, setKey] = useState(0);
   return (
-    <details className="rounded-xl border border-line bg-panel">
+    <details className="card rounded-2xl border border-line bg-panel">
       <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 text-[15px] font-medium [&::-webkit-details-marker]:hidden">
         + Campagne toevoegen
       </summary>
@@ -231,7 +231,7 @@ export function AddClipForm({ campaigns, today }: { campaigns: Campaign[]; today
   const [key, setKey] = useState(0);
   const [saved, setSaved] = useState(false);
   return (
-    <details className="rounded-xl border border-line bg-panel" open>
+    <details className="card rounded-2xl border border-line bg-panel" open>
       <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 text-[15px] font-medium [&::-webkit-details-marker]:hidden">
         + Clip toevoegen
       </summary>

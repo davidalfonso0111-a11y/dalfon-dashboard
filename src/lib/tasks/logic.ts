@@ -6,6 +6,8 @@ export type Task = {
   due_date: string | null;
   completed_at: string | null;
   created_at: string;
+  /** Project waar de taak bij hoort (null = losse taak). */
+  project_id?: string | null;
 };
 
 export type TaskGroups = {

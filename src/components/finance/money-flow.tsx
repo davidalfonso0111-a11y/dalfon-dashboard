@@ -72,7 +72,7 @@ export function MoneyFlow({
           const tx = auto.filter((a) => a.date.slice(0, 7) === r.month);
           const ok = diffIsOk(r);
           return (
-            <li key={r.month} className="min-w-0 rounded-xl border border-line bg-panel p-4">
+            <li key={r.month} className="min-w-0 card rounded-2xl border border-line bg-panel p-4">
               <div className="mb-2 flex items-baseline justify-between gap-2">
                 <h3 className="font-display text-[15px] font-bold capitalize">{monthLabel(r.month)}</h3>
                 <span className={cx("font-semibold tabular-nums", tone(r.autoNet))}>{formatSignedEuro(r.autoNet)}</span>

@@ -5,18 +5,17 @@ export function FeatureCheckboxes({ defaultChecked, idPrefix }: { defaultChecked
   return (
     <fieldset className="space-y-1">
       <legend className="mb-1 text-xs text-muted">Mag gebruiken</legend>
-      <div className="flex flex-wrap gap-x-5 gap-y-1">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {FEATURES.map((f) => (
-          <label key={f} htmlFor={`${idPrefix}-${f}`} className="flex h-9 items-center gap-2 text-[15px]">
+          <label key={f} htmlFor={`${idPrefix}-${f}`} className="switch-row text-[14.5px] font-medium">
+            {FEATURE_LABEL[f]}
             <input
               id={`${idPrefix}-${f}`}
               type="checkbox"
               name="features"
               value={f}
               defaultChecked={defaultChecked.includes(f)}
-              className="h-4 w-4 accent-[var(--color-accent)]"
             />
-            {FEATURE_LABEL[f]}
           </label>
         ))}
       </div>

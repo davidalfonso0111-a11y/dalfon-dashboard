@@ -36,7 +36,7 @@ export function AddPaymentForm() {
         ref={formRef}
         onSubmit={onSubmit}
         className={cx(
-          "flex flex-wrap items-center gap-2 rounded-xl border border-line bg-panel p-2 focus-within:border-line-strong",
+          "flex flex-wrap items-center gap-2 card rounded-2xl border border-line bg-panel p-2 focus-within:border-line-strong",
           pending && "opacity-80",
         )}
       >

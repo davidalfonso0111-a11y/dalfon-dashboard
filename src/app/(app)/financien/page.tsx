@@ -190,7 +190,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                   <AddHoldingForm kind="savings" title="Spaarrekening toevoegen" idPrefix="new-savings" />
                 </Panel>
                 {others.length > 0 ? (
-                  <ul className="mb-4 divide-y divide-line rounded-2xl border border-line bg-panel px-3 py-1">
+                  <ul className="mb-4 divide-y divide-line card rounded-2xl border border-line bg-panel px-3 py-1">
                     {others.map((h) => (
                       <HoldingRow key={h.id} holding={h} btcPriceEur={btcPrice} />
                     ))}
@@ -261,7 +261,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                   />
                 </Panel>
 
-                <ul className="mb-6 space-y-3 rounded-2xl border border-line bg-panel p-4" aria-label="Netto per bron">
+                <ul className="mb-6 space-y-3 card rounded-2xl border border-line bg-panel p-4" aria-label="Netto per bron">
                   {SOURCES.map((s, i) => (
                     <li key={s}>
                       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -292,7 +292,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                 </ul>
 
                 <h3 className="mb-2 font-display text-[16px] font-bold">Laatste 12 maanden (netto)</h3>
-                <div className="overflow-x-auto rounded-2xl border border-line bg-panel">
+                <div className="overflow-x-auto card rounded-2xl border border-line bg-panel">
                   <table className="w-full min-w-[560px] text-sm tabular-nums">
                     <thead>
                       <tr className="border-b border-line text-left text-xs text-muted">

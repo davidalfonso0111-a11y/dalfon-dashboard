@@ -5,8 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { canUse } from "@/lib/auth-rules";
 import { loadTasks } from "@/lib/tasks/data";
 import { groupTasks, openCount } from "@/lib/tasks/logic";
-import { TIME_ZONE, formatLongDate, todayISO } from "@/lib/dates";
-import { greeting } from "@/lib/overview/logic";
+import { formatLongDate, todayISO } from "@/lib/dates";
 import { parsePeriod } from "@/lib/period";
 
 import { StatusPanelSkeleton } from "@/components/status-panel";
@@ -14,6 +13,7 @@ import { StatusSection } from "@/components/status-section";
 import { ForexSection, ForexSkeleton } from "@/components/forex/forex-section";
 import { TaskSections } from "@/components/tasks/task-sections";
 import { LoadError } from "@/components/load-error";
+import { PageHeader } from "@/components/ui";
 import { PaymentRow } from "@/components/payments/payment-row";
 import { loadPayments } from "@/lib/payments/data";
 import { dueSoon, SOON_DAYS } from "@/lib/payments/logic";
@@ -23,10 +23,6 @@ import { visibleSections, type SectionId } from "@/lib/today-layout/logic";
 import { OverviewDashboard, OverviewSkeleton } from "@/components/overview/overview-dashboard";
 
 export const metadata: Metadata = { title: "Overzicht" };
-
-function brusselsHour(): number {
-  return Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: TIME_ZONE }).format(new Date()));
-}
 
 export default async function TodayPage({ searchParams }: { searchParams: Promise<{ periode?: string }> }) {
   const user = await requireUser();
@@ -113,19 +109,17 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="eyebrow mb-2 first-letter:uppercase">{formatLongDate(today)}</p>
-          <h1 className="font-display text-[30px] font-bold leading-tight tracking-[-0.02em]">{greeting(brusselsHour())}</h1>
-          <p className="mt-1 text-muted">Alles wat je doet, op één plek.</p>
-        </div>
-        <Link
-          href="/instellingen"
-          className="text-sm text-muted underline decoration-line underline-offset-4 hover:text-text"
-        >
-          Indeling aanpassen
-        </Link>
-      </header>
+      <PageHeader
+        eyebrow="Overzicht"
+        title="Alles op één plek"
+        actions={
+          <Link href="/instellingen" className="press inline-flex h-10 items-center rounded-lg border border-line-strong px-4 text-sm font-medium text-muted hover:border-accent hover:text-text">
+            Indeling aanpassen
+          </Link>
+        }
+      >
+        <span className="first-letter:uppercase">{formatLongDate(today)}</span> · je cockpit voor DALFON, trading en clipping.
+      </PageHeader>
 
       <Suspense fallback={<OverviewSkeleton />}>
         <OverviewDashboard period={period} />

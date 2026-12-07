@@ -19,9 +19,9 @@ export function BottomBar({ visible }: { visible: string[] }) {
   return (
     <nav
       aria-label="Snel naar"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-panel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-2.5 bottom-[max(10px,env(safe-area-inset-bottom))] z-30 rounded-[22px] border border-line-strong bg-shell/85 p-1.5 shadow-[0_14px_40px_-12px_rgb(0_0_0/0.55)] backdrop-blur-xl md:hidden"
     >
-      <ul className="mx-auto flex max-w-md">
+      <ul className="mx-auto flex max-w-md gap-1">
         {items.map(({ href, label, Icon }) => {
           const active = isActiveRoute(pathname, href);
           return (
@@ -30,8 +30,8 @@ export function BottomBar({ visible }: { visible: string[] }) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cx(
-                  "flex h-14 flex-col items-center justify-center gap-0.5 text-[10px] font-medium",
-                  active ? "text-accent-soft" : "text-muted hover:text-text",
+                  "press flex h-[52px] flex-col items-center justify-center gap-1 rounded-2xl text-[10.5px] font-semibold",
+                  active ? "bg-accent/14 text-text [&_svg]:text-accent-soft" : "text-muted hover:text-text",
                 )}
               >
                 <Icon width={20} height={20} aria-hidden="true" />

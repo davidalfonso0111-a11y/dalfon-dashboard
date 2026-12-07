@@ -149,7 +149,7 @@ export function ExportPanel({ ym }: { ym: string }) {
     "h-10 rounded-lg border px-3 text-sm disabled:opacity-60";
 
   return (
-    <details className="mt-10 rounded-xl border border-line bg-panel px-4 py-3">
+    <details className="mt-10 card rounded-2xl border border-line bg-panel px-4 py-3">
       <summary className="cursor-pointer text-[15px] font-medium">Exporteren voor een andere chat</summary>
       <div className="mt-3 space-y-3">
         <p className="text-sm text-muted">

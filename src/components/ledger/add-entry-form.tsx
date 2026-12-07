@@ -29,7 +29,7 @@ export function AddEntryForm({ date }: { date: string }) {
   }
 
   return (
-    <details className="rounded-xl border border-line bg-panel" open>
+    <details className="card rounded-2xl border border-line bg-panel" open>
       <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 text-[15px] font-medium [&::-webkit-details-marker]:hidden">
         Regel toevoegen
       </summary>

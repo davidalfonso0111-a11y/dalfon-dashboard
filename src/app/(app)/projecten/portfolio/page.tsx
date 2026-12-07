@@ -69,7 +69,7 @@ export default async function PortfolioPage() {
             const repos = user.isAdmin ? [p.github_repo, ...p.extra_github_repos].filter((r): r is string => Boolean(r)) : [];
             const period = portfolioPeriod(p);
             return (
-              <li key={p.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-panel">
+              <li key={p.id} className="flex min-w-0 flex-col overflow-hidden card rounded-2xl border border-line bg-panel">
                 {preview && main ? (
                   <a href={main.url} target="_blank" rel="noopener noreferrer" className="block border-b border-line bg-raised">
                     {/* eslint-disable-next-line @next/next/no-img-element -- externe schermafbeelding, geen Next-optimalisatie */}

@@ -52,7 +52,7 @@ export function MonthNav({ ym, todayMonth }: { ym: string; todayMonth: string })
 export function MonthStatsBar({ stats }: { stats: MonthStats }) {
   const tone = pnlTone(stats.sum);
   return (
-    <div className="mb-6 rounded-2xl border border-line bg-panel px-5 py-4">
+    <div className="mb-6 card rounded-2xl border border-line bg-panel px-5 py-4">
       <p className="text-sm text-muted">Resultaat deze maand</p>
       <p
         className={cx(

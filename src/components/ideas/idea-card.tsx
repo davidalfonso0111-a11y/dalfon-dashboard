@@ -10,17 +10,29 @@ import { fieldClass } from "@/components/trading/trade-form";
 import { formatDateTime } from "@/lib/dates";
 import { STATUS_LABEL, STATUSES, type Idea } from "@/lib/ideas/logic";
 
-const LONG_TEXT = 220;
+const LONG_TEXT = 90;
 
 export function IdeaCard({
   idea,
   projectName = null,
   canProjects = false,
+  stripColor,
+  draggable = false,
+  dragging = false,
+  onDragStart,
+  onDragEnd,
 }: {
   idea: Idea;
   /** Naam van het project dat uit dit idee ontstond (of null). */
   projectName?: string | null;
   canProjects?: boolean;
+  /** Kleurstrip bovenaan (per status). */
+  stripColor?: string;
+  /** Kan versleept worden naar een andere kolom (Kanban). */
+  draggable?: boolean;
+  dragging?: boolean;
+  onDragStart?: () => void;
+  onDragEnd?: () => void;
 }) {
   const [mode, setMode] = useState<"view" | "edit" | "confirm-delete">("view");
   const [expanded, setExpanded] = useState(false);
@@ -162,26 +174,38 @@ export function IdeaCard({
 
   return (
     <li
+      draggable={draggable && mode === "view"}
+      onDragStart={(e) => {
+        e.dataTransfer.setData("text/plain", idea.id);
+        e.dataTransfer.effectAllowed = "move";
+        onDragStart?.();
+      }}
+      onDragEnd={onDragEnd}
       className={cx(
-        "group rounded-xl border border-line bg-panel p-3.5",
+        "group card relative overflow-hidden rounded-2xl border border-line bg-panel p-4 pt-[18px]",
+        draggable && "cursor-grab active:cursor-grabbing",
+        dragging && "rotate-[1.5deg] scale-[1.02] border-accent opacity-90 shadow-[0_30px_60px_-18px_rgb(0_0_0/0.6)]",
         pending && "opacity-70",
       )}
     >
+      {stripColor ? (
+        <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px]" style={{ background: stripColor }} />
+      ) : null}
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h3 className="break-words text-[16px] font-semibold leading-snug">{idea.title}</h3>
-          <p className="mt-0.5 text-xs text-faint">{formatDateTime(idea.created_at)}</p>
+          <h3 className="break-words font-display text-[15.5px] font-semibold leading-snug tracking-[-0.005em]">{idea.title}</h3>
+          <p className="mt-0.5 font-mono text-[11.5px] text-faint">{formatDateTime(idea.created_at)}</p>
           {projectName ? (
             <Link
               href="/projecten"
-              className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-accent/15 px-2 py-0.5 text-xs font-medium text-accent-soft hover:bg-accent/25"
+              className="pill mt-2 bg-accent/14 text-accent-soft hover:bg-accent/25"
             >
               Project: {projectName}
             </Link>
           ) : canProjects && idea.status !== "dropped" ? (
             <Link
               href={`/projecten?idee=${idea.id}#idee-${idea.id}`}
-              className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-line-strong px-2 py-0.5 text-xs font-medium text-muted hover:border-accent hover:text-text"
+              className="pill mt-2 border border-line-strong text-muted hover:border-accent hover:text-text"
             >
               Maak er een project van
             </Link>
@@ -232,13 +256,13 @@ export function IdeaCard({
         <div className="mt-2">
           <p
             className={cx(
-              "whitespace-pre-wrap break-words text-[14px] leading-snug text-text/85",
-              long && !expanded && "line-clamp-4",
+              "whitespace-pre-wrap break-words text-[13.5px] leading-snug text-muted",
+              !expanded && "line-clamp-2",
             )}
           >
             {idea.body}
           </p>
-          {long ? (
+          {long || (idea.body?.includes("\n") ?? false) ? (
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
@@ -268,7 +292,7 @@ export function IdeaCard({
         </a>
       ) : null}
 
-      <div className="mt-3 flex items-center gap-2">
+      <div className="mt-3 flex items-center gap-2 border-t border-line pt-3">
         <label htmlFor={`status-${idea.id}`} className="text-xs text-muted">
           Status
         </label>
@@ -277,7 +301,7 @@ export function IdeaCard({
           value={idea.status}
           disabled={pending}
           onChange={(e) => changeStatus(e.target.value)}
-          className={cx(fieldClass, "h-8 py-0 text-[13px]")}
+          className={cx(fieldClass, "!h-8 !rounded-full py-0 text-[12.5px] font-semibold")}
         >
           {STATUSES.map((s) => (
             <option key={s} value={s}>

@@ -53,7 +53,7 @@ export async function AiClipperFeed({ from, to }: { from: string | null; to: str
           { label: "Views", value: compactNumber(stats.views) },
           { label: "Verdiend", value: usd.format(stats.earningsUsdCents / 100) },
         ].map((t) => (
-          <div key={t.label} className="rounded-xl border border-line bg-panel px-3 py-2">
+          <div key={t.label} className="card rounded-2xl border border-line bg-panel px-3 py-2">
             <dt className="text-[11px] uppercase tracking-wider text-faint">{t.label}</dt>
             <dd className="font-display text-lg font-bold tabular-nums">{t.value}</dd>
           </div>
@@ -66,7 +66,7 @@ export async function AiClipperFeed({ from, to }: { from: string | null; to: str
           Geen clips uit je AI Clipper in deze periode.
         </p>
       ) : (
-        <ul className="divide-y divide-line rounded-2xl border border-line bg-panel px-4">
+        <ul className="divide-y divide-line card rounded-2xl border border-line bg-panel px-4">
           {clips.slice(0, 100).map((clip) => {
             const s = statusOf(clip);
             const link = clip.postUrl ?? clip.clipUrl;
