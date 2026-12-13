@@ -204,7 +204,7 @@ export function IdeaCard({
             </Link>
           ) : canProjects && idea.status !== "dropped" ? (
             <Link
-              href={`/projecten?idee=${idea.id}#idee-${idea.id}`}
+              href={`/projecten?idee=${idea.id}#nieuw-project`}
               className="pill mt-2 border border-line-strong text-muted hover:border-accent hover:text-text"
             >
               Maak er een project van

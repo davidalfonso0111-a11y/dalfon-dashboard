@@ -19,7 +19,7 @@ import { unlinkedProjects } from "@/lib/vercel/rules";
 import { ProjectCard } from "@/components/projects/project-card";
 import { loadTasks, projectTasksReady } from "@/lib/tasks/data";
 import type { Task } from "@/lib/tasks/logic";
-import { SuggestedIdea } from "@/components/projects/suggested-idea";
+import { IdeaPicker } from "@/components/projects/idea-picker";
 import { MergeProjects } from "@/components/projects/merge-projects";
 
 export const metadata: Metadata = { title: "Projecten" };
@@ -64,11 +64,6 @@ export default async function ProjectsPage({
   const shown = searchProjects(inView, query);
   const suggestions = ideas?.ok ? suggestedIdeas(ideas.data, all) : [];
   const openIdea = typeof params.idee === "string" ? params.idee : null;
-  // Het idee waarop je klikte (bv. vanuit Ideeën) altijd tonen, ook als het buiten de eerste 9 valt.
-  const visibleSuggestions = [
-    ...suggestions.filter((i) => i.id === openIdea),
-    ...suggestions.filter((i) => i.id !== openIdea),
-  ].slice(0, 9);
   const ideaTitles = new Map(ideas?.ok ? ideas.data.map((i) => [i.id, i.title]) : []);
   const periodParam = period === "alles" ? undefined : period;
   const href = (v: string) => {
@@ -131,7 +126,7 @@ export default async function ProjectsPage({
         </Panel>
       ) : null}
 
-      <section aria-labelledby="voorstellen-titel" className="mb-10">
+      <section id="nieuw-project" aria-labelledby="voorstellen-titel" className="mb-10 scroll-mt-24">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="voorstellen-titel" className="font-display text-lg font-bold">
             Nieuw project starten{" "}
@@ -150,27 +145,19 @@ export default async function ProjectsPage({
             ; het verschijnt dan hier.
           </p>
         ) : (
-          <>
-            <p className="mb-3 text-sm text-muted">Klik op een idee en kies: importeren uit Vercel of starten zonder Vercel.</p>
-            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {visibleSuggestions.map((i) => (
-                <SuggestedIdea
-                  key={i.id}
-                  id={i.id}
-                  title={i.title}
-                  body={i.body}
-                  vercel={vercelChoices}
-                  vercelNote={vercelNote}
-                  initiallyOpen={i.id === openIdea}
-                />
-              ))}
-            </ul>
-            {suggestions.length > 9 ? (
-              <p className="mt-2 text-sm text-faint">
-                En nog {suggestions.length - 9} in <Link href="/ideeen" className="underline">Ideeën</Link>.
-              </p>
-            ) : null}
-          </>
+          <IdeaPicker
+            ideas={suggestions.map((i) => ({
+              id: i.id,
+              title: i.title,
+              body: i.body,
+              status: i.status,
+              hasImage: !!i.image_path,
+              date: formatDayMonth(i.created_at.slice(0, 10)),
+            }))}
+            vercel={vercelChoices}
+            vercelNote={vercelNote}
+            initialId={openIdea}
+          />
         )}
       </section>
 
