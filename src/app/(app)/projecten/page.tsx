@@ -21,6 +21,7 @@ import { loadTasks, projectTasksReady } from "@/lib/tasks/data";
 import type { Task } from "@/lib/tasks/logic";
 import { IdeaPicker } from "@/components/projects/idea-picker";
 import { MergeProjects } from "@/components/projects/merge-projects";
+import { VercelProjectPicker } from "@/components/projects/vercel-project-picker";
 
 export const metadata: Metadata = { title: "Projecten" };
 
@@ -138,11 +139,11 @@ export default async function ProjectsPage({
         </div>
         {suggestions.length === 0 ? (
           <p className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-muted">
-            Een project start altijd vanuit een idee. Schrijf eerst een idee op in{" "}
+            Een project start vanuit een idee. Schrijf eerst een idee op in{" "}
             <Link href="/ideeen" className="text-accent-soft underline">
               Ideeën
             </Link>
-            ; het verschijnt dan hier.
+            ; het verschijnt dan hier.{user.isAdmin ? " Of voeg hieronder een los project toe uit Vercel." : ""}
           </p>
         ) : (
           <IdeaPicker
@@ -159,6 +160,7 @@ export default async function ProjectsPage({
             initialId={openIdea}
           />
         )}
+        {user.isAdmin ? <VercelProjectPicker vercel={vercelChoices} vercelNote={vercelNote} /> : null}
       </section>
 
       <form method="get" action="/projecten" role="search" className="mb-4 flex gap-2">
