@@ -586,3 +586,9 @@ html[data-theme="light"] select {
 }
 .landing[data-landing="light"] .logo-tile { fill: #0b0d12; }
 .landing[data-landing="light"] .logo-d { stroke: #ffffff; }
+
+/* Beginstand van de animaties: pas verborgen als het script ze overneemt (zie /digital). */
+.landing[data-motion="on"] :is([data-hero], [data-hero-title], [data-reveal-title], [data-row], [data-step]) {
+  visibility: hidden;
+}
+.landing[data-motion="on"] [data-flat-d] { visibility: hidden; }
