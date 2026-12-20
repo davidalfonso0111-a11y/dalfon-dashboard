@@ -60,3 +60,32 @@ export function Brand({
     </span>
   );
 }
+
+/**
+ * Het officiële D-logo van Dalfon Digital Technologies (hetzelfde als het icoon van de site):
+ * wit vlak, inktzwarte D met een elektrisch blauwe balk. Werkt op donkere achtergronden.
+ */
+export function LogoD({ size = 40, className }: { size?: number; className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" className={cx("shrink-0", className)}>
+      <rect width="64" height="64" rx="15" fill="#ffffff" />
+      <path d="M21 15h11a17 17 0 0 1 0 34H21z" fill="none" stroke="#0b0d12" strokeWidth="5.5" strokeLinejoin="round" />
+      <path d="M21 32h14" stroke="#2f6bff" strokeWidth="5.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** D-logo met woordmerk DALFON en daaronder DIGITAL TECHNOLOGIES, voor de landingspage. */
+export function BrandD({ className }: { className?: string }) {
+  return (
+    <span className={cx("inline-flex items-center gap-3", className)} aria-label="DALFON Digital Technologies">
+      <LogoD />
+      <span className="grid leading-none" aria-hidden="true">
+        <b className="font-display text-[22px] font-extrabold tracking-[0.02em] text-white">DALFON</b>
+        <i className="mt-1.5 whitespace-nowrap text-[9.5px] font-semibold not-italic uppercase tracking-[0.28em] text-muted">
+          Digital Technologies
+        </i>
+      </span>
+    </span>
+  );
+}

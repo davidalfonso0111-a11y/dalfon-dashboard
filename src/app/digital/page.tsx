@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Brand } from "@/components/logo";
+import { BrandD } from "@/components/logo";
 import { RequestForm } from "@/components/landing/request-form";
 import { SERVICES } from "@/lib/aanvragen/logic";
 
@@ -24,9 +24,9 @@ const STEPS = [
 
 export default function LandingPage() {
   return (
-    <div className="min-h-dvh bg-ink text-text">
+    <div className="landing min-h-dvh">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
-        <Brand />
+        <BrandD />
         <a
           href="#aanvraag"
           className="press inline-flex h-10 items-center rounded-lg border border-line-strong px-4 text-sm font-medium hover:border-accent hover:bg-raised"
@@ -39,7 +39,7 @@ export default function LandingPage() {
         <section className="mx-auto max-w-6xl px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20">
           <p className="eyebrow mb-4">Dalfon Digital Technologies</p>
           <h1 className="max-w-3xl font-display text-[38px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[60px]">
-            Software en apps, gebouwd <span className="text-accent-2">precies zoals jij ze nodig hebt</span>.
+            Software en apps, gebouwd <span className="text-accent-soft">precies zoals jij ze nodig hebt</span>.
           </h1>
           <p className="mt-6 max-w-2xl text-[17px] leading-relaxed text-muted sm:text-[19px]">
             Geen standaardpakket dat bijna past. Ik bouw websites, apps, dashboards en automatiseringen op maat van je
@@ -70,7 +70,7 @@ export default function LandingPage() {
                   <ul className="mt-4 space-y-1.5 text-sm">
                     {s.points.map((p) => (
                       <li key={p} className="flex gap-2">
-                        <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent-2" />
+                        <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
                         {p}
                       </li>
                     ))}
@@ -86,7 +86,7 @@ export default function LandingPage() {
           <ol className="mt-4 grid gap-4 sm:grid-cols-3">
             {STEPS.map((s, i) => (
               <li key={s.title} className="rounded-2xl border border-line p-5 sm:p-6">
-                <span className="font-mono text-sm text-accent-2">0{i + 1}</span>
+                <span className="font-display text-sm font-bold text-accent-soft">0{i + 1}</span>
                 <h3 className="mt-2 font-display text-[17px] font-bold">{s.title}</h3>
                 <p className="mt-1.5 text-[14.5px] text-muted">{s.text}</p>
               </li>
