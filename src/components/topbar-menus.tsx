@@ -93,6 +93,7 @@ export function NotificationsMenu({ badges }: { badges: Record<string, number> }
   const total = items.reduce((t, i) => t + i.n, 0);
   const TEXT: Record<string, (n: number) => string> = {
     "/postvak": (n) => `${n} nieuwe ${n === 1 ? "voorstel" : "voorstellen"} in het AI-postvak`,
+    "/aanvragen": (n) => `${n} nieuwe ${n === 1 ? "aanvraag" : "aanvragen"} via je landingspage`,
     "/tokens": (n) => `${n} ${n === 1 ? "token verloopt" : "tokens verlopen"} binnenkort`,
   };
   return (

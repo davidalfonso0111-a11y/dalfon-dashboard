@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isPublicPath } from "@/lib/auth-rules";
+import { landingRewrite } from "@/lib/aanvragen/logic";
 
 /**
  * Draait vóór elk verzoek:
@@ -11,6 +12,10 @@ import { isPublicPath } from "@/lib/auth-rules";
  * datafunctie controleert de gebruiker opnieuw server-side via requireUser().
  */
 export async function proxy(request: NextRequest) {
+  // Op het eigen domein van Dalfon Digital (zodra gekoppeld in Vercel) toont de voorpagina de landingspage.
+  const landing = landingRewrite(request.headers.get("host"), request.nextUrl.pathname);
+  if (landing) return NextResponse.rewrite(new URL(landing, request.url));
+
   let response = NextResponse.next({ request });
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

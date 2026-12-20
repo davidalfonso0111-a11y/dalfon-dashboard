@@ -261,3 +261,10 @@ export const IconKanban = (p: IconProps) => (
     <rect x="17" y="3" width="4" height="18" rx="1.5" />
   </Base>
 );
+
+export const IconSend = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M21 3 10.5 13.5" />
+    <path d="M21 3 14.5 21l-4-7.5L3 9.5z" />
+  </Base>
+);
