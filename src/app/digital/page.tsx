@@ -24,7 +24,7 @@ const STEPS = [
 
 export default function LandingPage() {
   return (
-    <div data-theme="dark" className="min-h-dvh bg-ink text-text">
+    <div className="min-h-dvh bg-ink text-text">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
         <Brand />
         <a
