@@ -81,7 +81,7 @@ export const SERVICES: readonly { title: string; text: string; points: readonly 
   {
     title: "Websites en landingspages",
     text: "Een snelle, moderne site die er op gsm en computer goed uitziet, met je eigen domein.",
-    points: ["Bedrijfssite of one-pager", "Aanvraag- en contactformulieren", "Online binnen enkele dagen"],
+    points: ["Bedrijfssite of one-pager", "Aanvraag- en contactformulieren", "Op je eigen domein"],
   },
   {
     title: "Web-apps en dashboards",

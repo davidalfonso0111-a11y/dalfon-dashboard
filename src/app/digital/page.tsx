@@ -6,7 +6,7 @@ import { SERVICES } from "@/lib/aanvragen/logic";
 export const metadata: Metadata = {
   title: { absolute: "Dalfon Digital Technologies · Websites, apps en software op maat" },
   description:
-    "Dalfon Digital bouwt websites, web-apps, dashboards, automatiseringen en AI-assistenten op maat. Dien je aanvraag in en je hoort snel van ons.",
+    "Dalfon Digital bouwt websites, web-apps, dashboards, automatiseringen en AI-assistenten op maat. Beschrijf wat je nodig hebt en je krijgt antwoord per e-mail.",
   robots: { index: true, follow: true },
   openGraph: {
     title: "Dalfon Digital Technologies",
@@ -17,102 +17,140 @@ export const metadata: Metadata = {
 };
 
 const STEPS = [
-  { title: "Je vertelt wat je nodig hebt", text: "Via het formulier hieronder, zo concreet als je kan." },
-  { title: "Ik antwoord met een voorstel", text: "Met een duidelijke aanpak, planning en prijs, zonder verrassingen." },
-  { title: "Ik bouw en jij volgt mee", text: "Je ziet het resultaat groeien en kan onderweg bijsturen." },
+  { title: "Je beschrijft wat je nodig hebt", text: "Via het formulier hieronder. Hoe concreter, hoe beter het voorstel." },
+  { title: "Je krijgt een voorstel", text: "Met de aanpak, een planning en een prijs, zodat je weet waar je aan toe bent." },
+  { title: "Ik bouw, jij kijkt mee", text: "Je ziet het resultaat groeien en kan onderweg bijsturen." },
 ];
+
+/**
+ * Het D uit het logo, groot: de bocht van de D in blauw, de witte balk als lijn door het midden.
+ * Hetzelfde vormenspel als het logo, maar schermvullend en bijgesneden.
+ */
+function BigD() {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true" className="h-full w-full overflow-visible">
+      <path d="M21 15h11a17 17 0 0 1 0 34H21z" fill="none" stroke="#2f6bff" strokeWidth="3.2" strokeLinejoin="round" />
+      <path d="M21 32h14" stroke="#ffffff" strokeWidth="3.2" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 export default function LandingPage() {
   return (
     <div className="landing min-h-dvh">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
+      <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
         <BrandD />
         <a
           href="#aanvraag"
-          className="press inline-flex h-10 items-center rounded-lg border border-line-strong px-4 text-sm font-medium hover:border-accent hover:bg-raised"
+          className="press inline-flex h-10 items-center rounded-lg border border-line-strong px-4 text-sm font-semibold hover:border-accent hover:bg-raised"
         >
           Aanvraag doen
         </a>
       </header>
 
       <main>
-        <section className="mx-auto max-w-6xl px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20">
-          <p className="eyebrow mb-4">Dalfon Digital Technologies</p>
-          <h1 className="max-w-3xl font-display text-[38px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[60px]">
-            Software en apps, gebouwd <span className="text-accent-soft">precies zoals jij ze nodig hebt</span>.
-          </h1>
-          <p className="mt-6 max-w-2xl text-[17px] leading-relaxed text-muted sm:text-[19px]">
-            Geen standaardpakket dat bijna past. Ik bouw websites, apps, dashboards en automatiseringen op maat van je
-            zaak, snel en met een vaste aanpak.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a
-              href="#aanvraag"
-              className="press inline-flex h-12 items-center rounded-lg bg-accent px-6 text-[15px] font-semibold text-accent-ink shadow-[0_8px_20px_-10px_var(--color-accent)] hover:bg-accent-hover"
-            >
-              Vraag je project aan
-            </a>
-            <a href="#diensten" className="press inline-flex h-12 items-center rounded-lg border border-line-strong px-6 text-[15px] font-medium hover:border-accent hover:bg-raised">
-              Bekijk de diensten
-            </a>
+        <section className="relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-16 top-4 hidden h-[560px] w-[560px] opacity-20 sm:block sm:-right-16 lg:right-[-60px] lg:top-0 lg:h-[680px] lg:w-[680px] lg:opacity-100"
+          >
+            <BigD />
+          </div>
+          <div className="relative mx-auto max-w-6xl px-5 pb-20 pt-14 sm:px-8 sm:pb-28 sm:pt-24">
+            <h1 className="max-w-[13ch] font-display text-[44px] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-[68px] lg:text-[80px]">
+              Software die past bij hoe jij werkt.
+            </h1>
+            <p className="mt-7 max-w-[52ch] text-[17px] leading-relaxed text-muted sm:text-[19px]">
+              Websites, apps en automatiseringen op maat van je zaak. Je werkt rechtstreeks met degene die het bouwt,
+              zonder tussenlagen en zonder standaardpakket dat bijna past.
+            </p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <a
+                href="#aanvraag"
+                className="press inline-flex h-12 items-center rounded-lg bg-accent px-6 text-[15px] font-semibold text-accent-ink shadow-[0_8px_24px_-10px_var(--color-accent)] hover:bg-accent-hover"
+              >
+                Aanvraag doen
+              </a>
+              <a
+                href="#diensten"
+                className="press inline-flex h-12 items-center rounded-lg border border-line-strong px-6 text-[15px] font-semibold hover:border-accent hover:bg-raised"
+              >
+                Bekijk wat ik bouw
+              </a>
+            </div>
           </div>
         </section>
 
-        <section id="diensten" className="border-t border-line bg-shell py-16 sm:py-20">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <p className="eyebrow mb-3">Diensten</p>
-            <h2 className="font-display text-[28px] font-extrabold tracking-[-0.02em] sm:text-[36px]">Wat ik vandaag voor je kan maken</h2>
-            <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {SERVICES.map((s) => (
-                <li key={s.title} className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
-                  <h3 className="font-display text-[18px] font-bold">{s.title}</h3>
-                  <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{s.text}</p>
-                  <ul className="mt-4 space-y-1.5 text-sm">
-                    {s.points.map((p) => (
-                      <li key={p} className="flex gap-2">
-                        <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                        {p}
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
-          <p className="eyebrow mb-3">Zo werkt het</p>
-          <ol className="mt-4 grid gap-4 sm:grid-cols-3">
-            {STEPS.map((s, i) => (
-              <li key={s.title} className="rounded-2xl border border-line p-5 sm:p-6">
-                <span className="font-display text-sm font-bold text-accent-soft">0{i + 1}</span>
-                <h3 className="mt-2 font-display text-[17px] font-bold">{s.title}</h3>
-                <p className="mt-1.5 text-[14.5px] text-muted">{s.text}</p>
+        <section id="diensten" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+          <h2 className="max-w-[18ch] font-display text-[30px] font-extrabold leading-tight sm:text-[40px]">
+            Wat ik voor je kan bouwen
+          </h2>
+          <ul className="mt-10 border-t border-line-strong">
+            {SERVICES.map((s) => (
+              <li
+                key={s.title}
+                className="grid gap-x-10 gap-y-3 border-b border-line py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)] md:py-8"
+              >
+                <h3 className="font-display text-[19px] font-bold leading-snug">{s.title}</h3>
+                <p className="max-w-[48ch] text-[15.5px] leading-relaxed text-muted">{s.text}</p>
+                <ul className="space-y-1.5 text-[14.5px]">
+                  {s.points.map((p) => (
+                    <li key={p} className="flex gap-2.5">
+                      <span aria-hidden="true" className="mt-[9px] h-px w-3 shrink-0 bg-accent" />
+                      {p}
+                    </li>
+                  ))}
+                </ul>
               </li>
             ))}
-          </ol>
+          </ul>
         </section>
 
-        <section id="aanvraag" className="border-t border-line bg-shell py-16 sm:py-20">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_1.2fr]">
+        <section className="border-t border-line bg-shell">
+          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[1fr_1.4fr]">
+            <h2 className="max-w-[14ch] font-display text-[30px] font-extrabold leading-tight sm:text-[40px]">
+              Zo gaat het in zijn werk
+            </h2>
+            <ol className="relative space-y-9 border-l border-line-strong pl-8">
+              {STEPS.map((s, i) => (
+                <li key={s.title} className="relative">
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-[45px] top-0 flex h-7 w-7 items-center justify-center rounded-full bg-accent font-display text-[13px] font-bold text-white"
+                  >
+                    {i + 1}
+                  </span>
+                  <h3 className="font-display text-[19px] font-bold leading-snug">{s.title}</h3>
+                  <p className="mt-1.5 max-w-[48ch] text-[15.5px] leading-relaxed text-muted">{s.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section id="aanvraag" className="border-t border-line">
+          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[1fr_1.3fr]">
             <div>
-              <p className="eyebrow mb-3">Aanvraag</p>
-              <h2 className="font-display text-[28px] font-extrabold tracking-[-0.02em] sm:text-[36px]">Vertel wat je nodig hebt</h2>
-              <p className="mt-4 max-w-md text-[16px] leading-relaxed text-muted">
-                Een korte omschrijving is genoeg. Ik lees elke aanvraag zelf en antwoord per e-mail, meestal binnen een of
-                twee werkdagen. Vrijblijvend.
+              <h2 className="max-w-[14ch] font-display text-[30px] font-extrabold leading-tight sm:text-[40px]">
+                Vertel wat je nodig hebt
+              </h2>
+              <p className="mt-5 max-w-[44ch] text-[16.5px] leading-relaxed text-muted">
+                Een korte beschrijving is genoeg. Ik lees elke aanvraag zelf en antwoord per e-mail. Een aanvraag doen is
+                vrijblijvend.
               </p>
             </div>
-            <div className="rounded-2xl border border-line bg-panel p-5 shadow-[inset_0_3px_0_var(--color-accent)] sm:p-7">
+            <div className="rounded-xl border border-line-strong bg-panel p-5 sm:p-8">
               <RequestForm />
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-line px-5 py-8 text-center font-display text-[10px] font-semibold uppercase tracking-[0.24em] text-faint">
-        Dalfon Digital Technologies · Building the future, digitally.
+      <footer className="border-t border-line px-5 py-8 sm:px-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 text-sm text-faint">
+          <span>Dalfon Digital Technologies</span>
+          <span>Building the future, digitally.</span>
+        </div>
       </footer>
     </div>
   );

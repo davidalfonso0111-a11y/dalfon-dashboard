@@ -7,7 +7,7 @@ import { BUDGETS, BUDGET_LABEL, KINDS, KIND_LABEL, TIMINGS, TIMING_LABEL } from 
 
 const field =
   "w-full rounded-lg border border-line-strong bg-ink px-3.5 text-[15px] text-text placeholder:text-faint hover:border-line-strong focus:border-accent focus:outline-none";
-const label = "mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.08em] text-muted";
+const label = "mb-1.5 block text-[14px] font-semibold text-text";
 
 export function RequestForm() {
   const [state, action, pending] = useActionState<AanvraagState, FormData>(submitAanvraag, { status: "idle" });
@@ -18,7 +18,7 @@ export function RequestForm() {
     return (
       <div role="status" className="rounded-2xl border border-ok/40 bg-ok/10 p-6 text-center">
         <p className="font-display text-xl font-bold">Bedankt, je aanvraag is binnen!</p>
-        <p className="mt-2 text-muted">Ik bekijk ze zelf en neem zo snel mogelijk contact met je op via je e-mailadres.</p>
+        <p className="mt-2 text-muted">Je krijgt antwoord op het e-mailadres dat je hebt opgegeven.</p>
       </div>
     );
   }
@@ -38,27 +38,27 @@ export function RequestForm() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="name" className={label}>Naam *</label>
+          <label htmlFor="name" className={label}>Naam</label>
           <input id="name" name="name" required maxLength={120} autoComplete="name" className={cx(field, "h-11", bad("name") && "border-bad")} />
         </div>
         <div>
-          <label htmlFor="email" className={label}>E-mail *</label>
+          <label htmlFor="email" className={label}>E-mailadres</label>
           <input id="email" name="email" type="email" required maxLength={200} autoComplete="email" className={cx(field, "h-11", bad("email") && "border-bad")} />
         </div>
         <div>
-          <label htmlFor="company" className={label}>Bedrijf</label>
+          <label htmlFor="company" className={label}>Bedrijf (optioneel)</label>
           <input id="company" name="company" maxLength={120} autoComplete="organization" className={cx(field, "h-11")} />
         </div>
         <div>
-          <label htmlFor="phone" className={label}>Telefoon</label>
+          <label htmlFor="phone" className={label}>Telefoon (optioneel)</label>
           <input id="phone" name="phone" type="tel" maxLength={40} autoComplete="tel" className={cx(field, "h-11")} />
         </div>
       </div>
 
       <div>
-        <label htmlFor="kind" className={label}>Wat heb je nodig? *</label>
+        <label htmlFor="kind" className={label}>Wat wil je laten maken?</label>
         <select id="kind" name="kind" required defaultValue="" className={cx(field, "h-11", bad("kind") && "border-bad")}>
-          <option value="" disabled>Kies een soort</option>
+          <option value="" disabled>Kies een soort project</option>
           {KINDS.map((k) => (
             <option key={k} value={k}>{KIND_LABEL[k]}</option>
           ))}
@@ -75,7 +75,7 @@ export function RequestForm() {
           </select>
         </div>
         <div>
-          <label htmlFor="timing" className={label}>Wanneer?</label>
+          <label htmlFor="timing" className={label}>Wanneer wil je starten?</label>
           <select id="timing" name="timing" defaultValue="flexible" className={cx(field, "h-11")}>
             {TIMINGS.map((t) => (
               <option key={t} value={t}>{TIMING_LABEL[t]}</option>
@@ -85,7 +85,7 @@ export function RequestForm() {
       </div>
 
       <div>
-        <label htmlFor="description" className={label}>Vertel wat je wil laten maken *</label>
+        <label htmlFor="description" className={label}>Beschrijf je project</label>
         <textarea
           id="description"
           name="description"
@@ -109,7 +109,7 @@ export function RequestForm() {
       >
         {pending ? "Bezig met versturen…" : "Aanvraag versturen"}
       </button>
-      <p className="text-xs text-muted">Je gegevens gebruik ik alleen om op je aanvraag te antwoorden.</p>
+      <p className="text-sm text-muted">Je gegevens gebruik ik alleen om op je aanvraag te antwoorden. Verplicht: naam, e-mailadres, soort project en beschrijving.</p>
     </form>
   );
 }
