@@ -30,14 +30,15 @@ function BigD() {
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true" className="h-full w-full overflow-visible">
       <path d="M21 15h11a17 17 0 0 1 0 34H21z" fill="none" stroke="#2f6bff" strokeWidth="3.2" strokeLinejoin="round" />
-      <path d="M21 32h14" stroke="#ffffff" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M21 32h14" stroke="var(--color-text)" strokeWidth="3.2" strokeLinecap="round" />
     </svg>
   );
 }
 
-export default function LandingPage() {
+export default async function LandingPage({ searchParams }: { searchParams: Promise<{ thema?: string }> }) {
+  const { thema } = await searchParams;
   return (
-    <div className="landing min-h-dvh">
+    <div className="landing min-h-dvh" data-landing={thema === "licht" ? "light" : "dark"}>
       <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
         <BrandD />
         <a

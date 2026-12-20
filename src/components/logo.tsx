@@ -68,8 +68,8 @@ export function Brand({
 export function LogoD({ size = 40, className }: { size?: number; className?: string }) {
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" className={cx("shrink-0", className)}>
-      <rect width="64" height="64" rx="15" fill="#ffffff" />
-      <path d="M21 15h11a17 17 0 0 1 0 34H21z" fill="none" stroke="#0b0d12" strokeWidth="5.5" strokeLinejoin="round" />
+      <rect className="logo-tile" width="64" height="64" rx="15" fill="#ffffff" />
+      <path className="logo-d" d="M21 15h11a17 17 0 0 1 0 34H21z" fill="none" stroke="#0b0d12" strokeWidth="5.5" strokeLinejoin="round" />
       <path d="M21 32h14" stroke="#2f6bff" strokeWidth="5.5" strokeLinecap="round" />
     </svg>
   );
@@ -81,7 +81,7 @@ export function BrandD({ className }: { className?: string }) {
     <span className={cx("inline-flex items-center gap-3", className)} aria-label="DALFON Digital Technologies">
       <LogoD />
       <span className="grid leading-none" aria-hidden="true">
-        <b className="font-display text-[22px] font-extrabold tracking-[0.02em] text-white">DALFON</b>
+        <b className="font-display text-[22px] font-extrabold tracking-[0.02em] text-text">DALFON</b>
         <i className="mt-1.5 whitespace-nowrap text-[9.5px] font-semibold not-italic uppercase tracking-[0.28em] text-muted">
           Digital Technologies
         </i>

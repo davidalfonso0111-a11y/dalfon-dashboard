@@ -568,3 +568,21 @@ html[data-theme="light"] select {
   outline-offset: 3px;
 }
 .landing h1, .landing h2, .landing h3 { text-wrap: balance; }
+
+/* Lichte variant van de landingspage: dezelfde huisstijl, wit vlak met inktzwarte tekst. */
+.landing[data-landing="light"] {
+  --color-ink: #f6f8fc;
+  --color-shell: #ecf0f8;
+  --color-panel: #ffffff;
+  --color-raised: #e6ebf6;
+  --color-line: rgb(11 13 18 / 0.1);
+  --color-line-strong: rgb(11 13 18 / 0.22);
+  --color-text: #0b0d12;
+  --color-muted: #475268;
+  --color-faint: #596580;
+  --color-accent-soft: #1f58ec;
+  --color-bad-text: #b42318;
+  color-scheme: light;
+}
+.landing[data-landing="light"] .logo-tile { fill: #0b0d12; }
+.landing[data-landing="light"] .logo-d { stroke: #ffffff; }
