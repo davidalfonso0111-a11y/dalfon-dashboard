@@ -28,7 +28,7 @@ export function Navbar() {
         </nav>
         <div className="flex items-center gap-2">
           <SettingsMenu />
-          <a href="#contact" className="dd-btn dd-btn-primary hidden !h-10 !px-4 !text-[13px] sm:inline-flex">
+          <a href="#contact" className="dd-btn dd-btn-primary hidden !h-10 whitespace-nowrap !px-4 !text-[13px] sm:inline-flex">
             Start een project
           </a>
         </div>
