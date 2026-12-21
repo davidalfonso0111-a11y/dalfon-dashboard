@@ -1,6 +1,6 @@
 "use client";
 
-/* eslint-disable react-hooks/immutability, react-hooks/purity --
+/* eslint-disable react-hooks/immutability --
    three.js-objecten (materialen, uniforms) worden bewust per frame aangepast in useFrame, en de
    willekeurige deeltjesposities worden één keer gemaakt in useMemo. Dat is hoe R3F werkt. */
 

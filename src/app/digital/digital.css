@@ -210,3 +210,13 @@
 @keyframes dd-blink { 50% { opacity: 0; } }
 .dd-intro-frame::before,
 .dd-intro-frame::after { --c: rgb(0 229 255 / 0.55); --l: 28px; }
+
+/* Werkwijze: een node licht op zodra het lichtpad haar bereikt. */
+.dd [data-process-node] > span:first-child { transition: background-color 0.3s, color 0.3s, box-shadow 0.3s; }
+.dd [data-process-node][data-active] > span:first-child {
+  background: var(--dd-cyan);
+  color: var(--dd-bg);
+  box-shadow: 0 0 22px rgb(0 229 255 / 0.9);
+}
+/* Met WebGL staat de echte kern achter de baan; de CSS-kern is alleen voor toestellen zonder WebGL. */
+.dd[data-webgl="on"] [data-css-core] { display: none; }

@@ -10,6 +10,7 @@ import { Stack } from "@/components/digital/sections/Stack";
 import { Contact } from "@/components/digital/sections/Contact";
 import { Footer } from "@/components/digital/sections/Footer";
 import { SceneMount } from "@/components/digital/scene/SceneMount";
+import { ScrollDirector } from "@/components/digital/scene/ScrollDirector";
 import { Intro } from "@/components/digital/intro/Intro";
 import { INTRO_BOOT_SCRIPT } from "@/lib/digital/introBoot";
 
@@ -57,6 +58,7 @@ export default function DigitalHome() {
       </a>
       <SceneMount />
       <Intro />
+      <ScrollDirector />
       <Navbar />
       <main className="dd-hexgrid relative">
         <Hero />

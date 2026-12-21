@@ -17,6 +17,7 @@ export function DigitalRoot({ children }: { children: ReactNode }) {
   const voice = useDD((s) => s.settings.voice);
   const reduce = useDD((s) => s.settings.reduceMotion);
   const interacted = useDD((s) => s.interacted);
+  const webgl = useDD((s) => s.webgl);
 
   useEffect(() => {
     hydrate(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -36,7 +37,7 @@ export function DigitalRoot({ children }: { children: ReactNode }) {
   }, [voice]);
 
   return (
-    <div className="dd" data-reduce={reduce ? "on" : "off"}>
+    <div className="dd" data-reduce={reduce ? "on" : "off"} data-webgl={webgl ? "on" : "off"}>
       <Cursor />
       <div aria-hidden="true" className="dd-scanlines" />
       {children}

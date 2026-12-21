@@ -1,6 +1,6 @@
 "use client";
 
-/* eslint-disable react-hooks/immutability, react-hooks/purity --
+/* eslint-disable react-hooks/immutability --
    three.js-objecten (materialen, uniforms) worden bewust per frame aangepast in useFrame, en de
    willekeurige deeltjesposities worden één keer gemaakt in useMemo. Dat is hoe R3F werkt. */
 
@@ -70,6 +70,8 @@ export function EnergyCore({ still = false }: { still?: boolean }) {
       const s = Math.max(0.0001, on) * (1 + Math.sin(t * 2.1) * 0.015);
       group.current.scale.setScalar(s);
       group.current.visible = on > 0.002;
+      // Draait langzaam mee met het scrollen door de pagina.
+      group.current.rotation.y = scene.scroll * Math.PI * 1.2;
     }
     const speeds = [0.55, -0.4, 0.3];
     rings.current.forEach((r, i) => {

@@ -10,7 +10,7 @@ import { Wordmark } from "./Wordmark";
  */
 export function Navbar() {
   return (
-    <header data-navbar className="fixed inset-x-0 top-0 z-40">
+    <header data-navbar className="fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-[rgb(4_7_13/0.92)] via-[rgb(4_7_13/0.6)] to-transparent">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
         <a href="#top" data-nav-logo className="rounded-md" aria-label="DALFON Digital Technologies, naar boven">
           <Wordmark />

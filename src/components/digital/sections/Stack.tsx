@@ -18,7 +18,7 @@ export function Stack() {
           <div aria-hidden="true" className="relative mx-auto hidden aspect-square w-full max-w-[520px] lg:block">
             <div className="absolute inset-[18%] rounded-full border border-[rgb(0_229_255/0.2)]" />
             <div className="absolute inset-0 rounded-full border border-dashed border-[rgb(0_229_255/0.14)]" />
-            <div className="absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,#bff8ff_0%,#00E5FF_35%,rgba(0,229,255,0)_70%)] shadow-[0_0_60px_10px_rgb(0_229_255/0.35)]" />
+            <div data-css-core className="absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,#bff8ff_0%,#00E5FF_35%,rgba(0,229,255,0)_70%)] shadow-[0_0_60px_10px_rgb(0_229_255/0.35)]" />
             <div className="dd-orbit absolute inset-0">
               {STACK.map((s, i) => {
                 const a = (i / STACK.length) * Math.PI * 2;
