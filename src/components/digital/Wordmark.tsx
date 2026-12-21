@@ -6,7 +6,7 @@ import { MARK_SUB_GAP_RATIO, MARK_SUB_RATIO, MARK_SUB_TRACKING_EM, MARK_TRACKING
  */
 export function Wordmark({ px = NAV_MARK_PX, className = "", glow = true }: { px?: number; className?: string; glow?: boolean }) {
   return (
-    <span className={`inline-grid justify-items-center leading-none ${className}`} aria-label="DALFON Digital Technologies">
+    <span className={`inline-grid justify-items-center whitespace-nowrap leading-none ${className}`} aria-label="DALFON Digital Technologies">
       <span
         aria-hidden="true"
         data-mark-main

@@ -61,7 +61,7 @@ export function SettingsMenu() {
           id="dd-settings"
           role="dialog"
           aria-label="Instellingen"
-          className="absolute right-0 top-12 z-50 w-[min(340px,calc(100vw-2rem))] space-y-2 rounded-2xl border border-[rgb(0_229_255/0.3)] bg-[rgb(4_7_13/0.92)] p-3 shadow-[0_20px_60px_-20px_rgb(0_229_255/0.45)] backdrop-blur-xl"
+          className="fixed inset-x-3 top-[68px] z-50 max-h-[calc(100svh-84px)] space-y-2 overflow-y-auto overscroll-contain sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[340px] rounded-2xl border border-[rgb(0_229_255/0.3)] bg-[rgb(4_7_13/0.92)] p-3 shadow-[0_20px_60px_-20px_rgb(0_229_255/0.45)] backdrop-blur-xl"
         >
           <p className="dd-label px-1 pb-1 pt-0.5">Instellingen</p>
           <Toggle
