@@ -12,6 +12,7 @@ import { Footer } from "@/components/digital/sections/Footer";
 import { SceneMount } from "@/components/digital/scene/SceneMount";
 import { ScrollDirector } from "@/components/digital/scene/ScrollDirector";
 import { Intro } from "@/components/digital/intro/Intro";
+import { Assistant } from "@/components/digital/assistant/Assistant";
 import { INTRO_BOOT_SCRIPT } from "@/lib/digital/introBoot";
 
 const TITLE = "DALFON Digital Technologies · Software op maat in Antwerpen";
@@ -69,6 +70,7 @@ export default function DigitalHome() {
         <Contact />
       </main>
       <Footer />
+      <Assistant />
     </DigitalRoot>
   );
 }

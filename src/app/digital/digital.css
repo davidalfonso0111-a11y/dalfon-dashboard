@@ -45,7 +45,10 @@
 }
 
 /* Hoekmarkeringen: vier korte L-lijnen in de hoeken van een paneel. */
-.dd-corners { position: relative; }
+/* In "components", zodat klassen als fixed/absolute er gewoon boven komen. */
+@layer components {
+  .dd-corners { position: relative; }
+}
 .dd-corners::before,
 .dd-corners::after {
   content: "";
@@ -220,3 +223,58 @@
 }
 /* Met WebGL staat de echte kern achter de baan; de CSS-kern is alleen voor toestellen zonder WebGL. */
 .dd[data-webgl="on"] [data-css-core] { display: none; }
+
+/* ---------- DALFON AI ---------- */
+.dd-orb {
+  background: radial-gradient(circle, rgb(10 30 50 / 0.9) 0%, rgb(4 7 13 / 0.85) 70%);
+  border: 1px solid var(--dd-edge);
+  box-shadow: 0 0 28px -4px rgb(0 229 255 / 0.6);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.dd-orb:hover { transform: scale(1.06); box-shadow: 0 0 40px -2px rgb(0 229 255 / 0.8); }
+.dd-orb-ring { fill: none; stroke: var(--dd-cyan); stroke-width: 1; opacity: 0.5; transform-origin: 32px 32px; }
+.dd-orb-core { transform-origin: 32px 32px; animation: dd-orb-pulse 2.8s ease-in-out infinite; }
+.dd-orb-dots { fill: var(--dd-gold); opacity: 0; transform-origin: 32px 32px; }
+.dd-orb-wave { fill: none; stroke: #e6fdff; stroke-width: 2; stroke-linecap: round; opacity: 0; }
+.dd-orb-ring-1 { animation: dd-orb-ring 3.2s ease-out infinite; }
+.dd-orb-ring-2 { animation: dd-orb-ring 3.2s ease-out 1.6s infinite; }
+.dd-orb[data-state="listening"] .dd-orb-ring { animation-duration: 1.3s; stroke: var(--dd-gold); }
+.dd-orb[data-state="listening"] .dd-orb-ring-2 { animation-delay: 0.65s; }
+.dd-orb[data-state="thinking"] .dd-orb-dots { opacity: 1; animation: dd-orbit 1.1s linear infinite; }
+.dd-orb[data-state="thinking"] .dd-orb-core { animation-duration: 1s; }
+.dd-orb[data-state="speaking"] .dd-orb-wave { opacity: 1; animation: dd-orb-wave 0.5s ease-in-out infinite alternate; transform-origin: 32px 32px; }
+.dd-orb[data-state="speaking"] .dd-orb-core { opacity: 0.55; }
+@keyframes dd-orb-pulse { 50% { transform: scale(0.88); opacity: 0.8; } }
+@keyframes dd-orb-ring { from { transform: scale(0.7); opacity: 0.7; } to { transform: scale(1.18); opacity: 0; } }
+@keyframes dd-orb-wave { from { transform: scaleY(0.35); } to { transform: scaleY(1.4); } }
+.dd[data-reduce="on"] .dd-orb *, .dd[data-reduce="on"] .dd-orb { animation: none !important; }
+
+/* Grote keuzeknoppen in het paneel van de assistent. */
+.dd-option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgb(0 229 255 / 0.28);
+  background: rgb(10 30 50 / 0.5);
+  color: var(--dd-text);
+  text-align: left;
+  font-size: 15px;
+  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+.dd-option:hover { border-color: var(--dd-cyan); background: rgb(0 229 255 / 0.1); box-shadow: var(--dd-glow); }
+.dd-option kbd {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  border: 1px solid rgb(0 229 255 / 0.45);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--dd-cyan);
+}

@@ -40,6 +40,8 @@ type State = {
   sceneReady: boolean;
   section: SectionId;
   assistantOpen: boolean;
+  /** Met welke keuze uit het startmenu de assistent opent (index), of null voor het begin. */
+  assistantEntry: number | null;
   setSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
   hydrate: (systemReducedMotion: boolean) => void;
   markInteracted: () => void;
@@ -50,6 +52,7 @@ type State = {
   setSceneReady: () => void;
   setSection: (s: SectionId) => void;
   setAssistantOpen: (open: boolean) => void;
+  openAssistant: (entry?: number) => void;
 };
 
 export const DEFAULT_SETTINGS: Settings = { sound: false, voice: false, reduceMotion: false, highQuality: true };
@@ -74,6 +77,7 @@ export const useDD = create<State>((set, get) => ({
   sceneReady: false,
   section: "hero",
   assistantOpen: false,
+  assistantEntry: null,
   setSetting: (key, value) => {
     const settings = { ...get().settings, [key]: value };
     set({ settings });
@@ -100,4 +104,10 @@ export const useDD = create<State>((set, get) => ({
   setSceneReady: () => set({ sceneReady: true, loadProgress: 100 }),
   setSection: (section) => set({ section }),
   setAssistantOpen: (assistantOpen) => set({ assistantOpen }),
+  openAssistant: (entry) => set({ assistantOpen: true, assistantEntry: entry ?? null }),
 }));
+
+// Testhulp buiten productie: de store bekijken vanuit de browser.
+if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") {
+  (window as unknown as { __ddStore: typeof useDD }).__ddStore = useDD;
+}

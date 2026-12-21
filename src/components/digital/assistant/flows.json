@@ -1,0 +1,135 @@
+{
+  "start": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "say": "Ik ben DALFON AI. Heb je hulp nodig? Wat wil je doen?",
+      "options": [
+        { "label": "Een website of webshop", "next": "website_type", "set": { "kind": "website" } },
+        { "label": "Een app", "next": "app_platform", "set": { "kind": "app" } },
+        { "label": "Een AI-chatbot", "next": "bot_kanaal", "set": { "kind": "chatbot" } },
+        { "label": "Iets automatiseren", "next": "auto_wat", "set": { "kind": "automation" } },
+        { "label": "Een gesprek inplannen", "next": "gesprek_wanneer", "set": { "kind": "meeting" } },
+        { "label": "Gewoon rondkijken", "next": "rondkijken" }
+      ]
+    },
+    {
+      "id": "website_type",
+      "say": "Wat voor website heb je nodig?",
+      "options": [
+        { "label": "Bedrijfssite", "next": "website_huisstijl", "set": { "type": "Bedrijfssite" } },
+        { "label": "Webshop", "next": "website_huisstijl", "set": { "kind": "webshop", "type": "Webshop" } },
+        { "label": "Landingspagina", "next": "website_huisstijl", "set": { "type": "Landingspagina" } },
+        { "label": "Redesign van mijn site", "next": "website_huisstijl", "set": { "type": "Redesign" } }
+      ]
+    },
+    {
+      "id": "website_huisstijl",
+      "say": "Heb je al een huisstijl, met logo en kleuren?",
+      "options": [
+        { "label": "Ja", "next": "budget", "set": { "huisstijl": "Ja" } },
+        { "label": "Nee", "next": "budget", "set": { "huisstijl": "Nee" } },
+        { "label": "Deels", "next": "budget", "set": { "huisstijl": "Deels" } }
+      ]
+    },
+    {
+      "id": "app_platform",
+      "say": "Op welk platform moet de app werken?",
+      "options": [
+        { "label": "iOS", "next": "app_doelgroep", "set": { "platform": "iOS" } },
+        { "label": "Android", "next": "app_doelgroep", "set": { "platform": "Android" } },
+        { "label": "Beide", "next": "app_doelgroep", "set": { "platform": "iOS en Android" } },
+        { "label": "Web-app", "next": "app_doelgroep", "set": { "platform": "Web-app" } }
+      ]
+    },
+    {
+      "id": "app_doelgroep",
+      "say": "Voor wie is de app bedoeld?",
+      "options": [
+        { "label": "Ons interne team", "next": "budget", "set": { "doelgroep": "Intern team" } },
+        { "label": "Onze klanten", "next": "budget", "set": { "doelgroep": "Klanten" } },
+        { "label": "Een marketplace", "next": "budget", "set": { "doelgroep": "Marketplace" } },
+        { "label": "Weet ik nog niet", "next": "budget", "set": { "doelgroep": "Weet ik nog niet" } }
+      ]
+    },
+    {
+      "id": "bot_kanaal",
+      "say": "Waar moet de chatbot werken?",
+      "options": [
+        { "label": "Op mijn website", "next": "bot_taak", "set": { "kanaal": "Website" } },
+        { "label": "WhatsApp", "next": "bot_taak", "set": { "kanaal": "WhatsApp" } },
+        { "label": "Telegram", "next": "bot_taak", "set": { "kanaal": "Telegram" } },
+        { "label": "Intern, voor ons team", "next": "bot_taak", "set": { "kanaal": "Intern" } }
+      ]
+    },
+    {
+      "id": "bot_taak",
+      "say": "Wat moet de chatbot vooral doen?",
+      "options": [
+        { "label": "Klantvragen beantwoorden", "next": "budget", "set": { "taak": "Klantvragen" } },
+        { "label": "Afspraken maken", "next": "budget", "set": { "taak": "Afspraken" } },
+        { "label": "Leads verzamelen", "next": "budget", "set": { "taak": "Leads verzamelen" } },
+        { "label": "Iets anders", "next": "budget", "set": { "taak": "Iets anders" } }
+      ]
+    },
+    {
+      "id": "auto_wat",
+      "say": "Wat kost jou nu het meeste tijd?",
+      "options": [
+        { "label": "Administratie", "next": "timing", "set": { "tijdrovend": "Administratie" } },
+        { "label": "E-mails", "next": "timing", "set": { "tijdrovend": "E-mails" } },
+        { "label": "Facturatie", "next": "timing", "set": { "tijdrovend": "Facturatie" } },
+        { "label": "Rapportage", "next": "timing", "set": { "tijdrovend": "Rapportage" } }
+      ]
+    },
+    {
+      "id": "gesprek_wanneer",
+      "say": "Wanneer past een kennismakingsgesprek?",
+      "options": [
+        { "label": "Deze week", "next": "gegevens", "set": { "gesprek": "Deze week", "timing": "asap" } },
+        { "label": "Volgende week", "next": "gegevens", "set": { "gesprek": "Volgende week", "timing": "asap" } },
+        { "label": "Later", "next": "gegevens", "set": { "gesprek": "Later", "timing": "later" } }
+      ]
+    },
+    {
+      "id": "budget",
+      "say": "Welk budget heb je ongeveer in gedachten?",
+      "options": [
+        { "label": "Minder dan € 2.500", "next": "timing", "set": { "budget": "lt2500" } },
+        { "label": "€ 2.500 – 7.500", "next": "timing", "set": { "budget": "2500-7500" } },
+        { "label": "€ 7.500 – 15.000", "next": "timing", "set": { "budget": "7500-15000" } },
+        { "label": "Meer dan € 15.000", "next": "timing", "set": { "budget": "gt15000" } },
+        { "label": "Weet ik nog niet", "next": "timing", "set": { "budget": "unknown" } }
+      ]
+    },
+    {
+      "id": "timing",
+      "say": "Wanneer wil je starten?",
+      "options": [
+        { "label": "Zo snel mogelijk", "next": "gegevens", "set": { "timing": "asap" } },
+        { "label": "Binnen 1 à 3 maanden", "next": "gegevens", "set": { "timing": "1-3m" } },
+        { "label": "Later", "next": "gegevens", "set": { "timing": "later" } }
+      ]
+    },
+    {
+      "id": "gegevens",
+      "say": "Top. Laat je gegevens achter, dan nemen we snel contact met je op.",
+      "input": "contact",
+      "options": []
+    },
+    {
+      "id": "samenvatting",
+      "say": "Klopt dit? Dan verstuur ik je aanvraag.",
+      "input": "summary",
+      "options": []
+    },
+    {
+      "id": "rondkijken",
+      "say": "Zal ik je een korte rondleiding geven?",
+      "options": [
+        { "label": "Ja, graag", "action": "tour" },
+        { "label": "Nee, ik roep je wel", "action": "close" }
+      ]
+    }
+  ]
+}

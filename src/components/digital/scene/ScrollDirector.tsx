@@ -128,20 +128,6 @@ export function ScrollDirector() {
   const reduce = useDD((s) => s.settings.reduceMotion);
   const setSection = useDD((s) => s.setSection);
 
-  // Welke sectie is in beeld? (ook bij minder beweging: de assistent gebruikt dit)
-  useEffect(() => {
-    if (intro !== "done") return;
-    const triggers = ORDER.map((id) =>
-      ScrollTrigger.create({
-        trigger: `[data-section="${id}"]`,
-        start: "top 55%",
-        end: "bottom 55%",
-        onToggle: (self) => self.isActive && setSection(id),
-      }),
-    );
-    return () => triggers.forEach((t) => t.kill());
-  }, [intro, setSection]);
-
   useEffect(() => {
     if (intro !== "done" || reduce) return;
 
@@ -215,7 +201,7 @@ export function ScrollDirector() {
 
     ScrollTrigger.sort();
     ScrollTrigger.refresh();
-    if (process.env.NODE_ENV !== "production") (window as unknown as { __ddScene: typeof scene }).__ddScene = scene;
+    if (process.env.NODE_ENV !== "production") Object.assign(window, { __ddScene: scene, __ddST: ScrollTrigger });
 
     return () => {
       ctx.revert();
@@ -228,6 +214,24 @@ export function ScrollDirector() {
       Object.assign(scene, poses().hero);
     };
   }, [intro, reduce]);
+
+  // Welke sectie is in beeld? (ook bij minder beweging: de assistent gebruikt dit)
+  // Na het effect hierboven, zodat de vastgepinde dienstencirkel al meetelt.
+  useEffect(() => {
+    if (intro !== "done") return;
+    const triggers = ORDER.map((id) => {
+      const el = document.querySelector<HTMLElement>(`[data-section="${id}"]`);
+      // Een vastgepinde sectie zit in een "pin-spacer": die is zo hoog als de hele pin.
+      const spacer = el?.parentElement?.classList.contains("pin-spacer") ? el.parentElement : el;
+      return ScrollTrigger.create({
+        trigger: spacer,
+        start: "top 55%",
+        end: "bottom 55%",
+        onToggle: (self) => self.isActive && setSection(id),
+      });
+    });
+    return () => triggers.forEach((t) => t.kill());
+  }, [intro, reduce, setSection]);
 
   return null;
 }
