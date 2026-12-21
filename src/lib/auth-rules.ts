@@ -94,6 +94,8 @@ export const PUBLIC_PATHS = [
   "/geen-toegang",
   // Publieke landingspage van Dalfon Digital met aanvraagformulier (alleen toevoegen, nooit lezen).
   "/digital",
+  // Leads van de homepage (formulier en assistent): alleen toevoegen, nooit lezen.
+  "/api/lead",
   // De bot-adressen controleren zelf een geheime sleutel (zie lib/bot/auth.ts); zonder die
   // sleutel geven ze niets terug. Alleen-lezen.
   "/api/bot",

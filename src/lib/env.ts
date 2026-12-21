@@ -183,3 +183,17 @@ export function openAiAdminKey(): string | undefined {
   const value = read("OPENAI_ADMIN_KEY");
   return value && value.length >= 20 ? value : undefined;
 }
+
+/**
+ * Optioneel: n8n-webhook die elke nieuwe lead van de homepage krijgt (bv. om je te mailen).
+ * Alleen https. N8N_WEBHOOK_KEY (optioneel, minstens 16 tekens) gaat mee als header x-dalfon-key.
+ */
+export function leadWebhookUrl(): string | undefined {
+  const value = read("N8N_WEBHOOK_URL");
+  return value && /^https:\/\/[^\s]+$/.test(value) ? value : undefined;
+}
+
+export function leadWebhookKey(): string | undefined {
+  const value = read("N8N_WEBHOOK_KEY");
+  return value && value.length >= 16 ? value : undefined;
+}

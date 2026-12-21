@@ -1,0 +1,184 @@
+/*
+  DALFON-homepage (/digital): futuristisch hightech-lab.
+  Achtergrond #04070D, vlakken #0A1220, cyaan #00E5FF, elektrisch blauw #3B82F6, warm goud #FFB547.
+  Orbitron (koppen en HUD), Rajdhani (labels), Inter (body), JetBrains Mono (codetickers).
+  Alles hier hangt onder .dd, zodat het dashboard er niets van merkt.
+*/
+
+.dd {
+  --dd-bg: #04070d;
+  --dd-surface: #0a1220;
+  --dd-cyan: #00e5ff;
+  --dd-blue: #3b82f6;
+  --dd-gold: #ffb547;
+  --dd-text: #e6f7ff;
+  --dd-muted: #7a93a8;
+  --dd-glass: rgb(10 30 50 / 0.35);
+  --dd-edge: rgb(0 229 255 / 0.35);
+  --dd-glow: 0 0 0 1px rgb(0 229 255 / 0.06), 0 0 28px -6px rgb(0 229 255 / 0.35);
+  background: var(--dd-bg);
+  color: var(--dd-text);
+  font-family: var(--font-sans);
+  color-scheme: dark;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+.dd ::selection { background: rgb(0 229 255 / 0.35); color: #fff; }
+
+.dd h1, .dd h2, .dd h3, .dd .font-orbitron {
+  font-family: var(--font-orbitron);
+  letter-spacing: 0.02em;
+}
+.dd .font-rajdhani { font-family: var(--font-rajdhani); }
+.dd .font-mono { font-family: var(--font-mono); }
+
+/* Glas: half doorzichtig vlak met blur, cyaanrand en zachte gloed. */
+.dd-glass {
+  background: var(--dd-glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--dd-edge);
+  box-shadow: var(--dd-glow);
+}
+
+/* Hoekmarkeringen: vier korte L-lijnen in de hoeken van een paneel. */
+.dd-corners { position: relative; }
+.dd-corners::before,
+.dd-corners::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  --c: var(--dd-cyan);
+  --l: 14px;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 2px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--l) 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 2px var(--l) no-repeat;
+}
+.dd-corners::after { transform: scaleY(-1); }
+
+/* Hex-raster als achtergrond, heel licht. */
+.dd-hexgrid {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16.2v32.4L28 64.8 0 48.6V16.2zM28 64.8v32.4' fill='none' stroke='%2300E5FF' stroke-opacity='.07' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 56px 97px;
+}
+
+/* Scanlines over het hele scherm: subtiel, nooit storend. */
+.dd-scanlines {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px);
+  mix-blend-mode: overlay;
+}
+
+/* Kleine HUD-labels (Rajdhani) en meetwaarden (JetBrains Mono). */
+.dd-label {
+  font-family: var(--font-rajdhani);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dd-muted);
+}
+.dd-readout {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: rgb(0 229 255 / 0.75);
+}
+
+/* Knoppen */
+.dd-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  height: 3rem;
+  padding: 0 1.5rem;
+  border-radius: 0.6rem;
+  font-family: var(--font-rajdhani);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s, color 0.2s;
+}
+.dd-btn-primary {
+  background: var(--dd-cyan);
+  color: #021018;
+  box-shadow: 0 0 24px -4px rgb(0 229 255 / 0.6);
+}
+.dd-btn-primary:hover { background: #5cf0ff; box-shadow: 0 0 36px -2px rgb(0 229 255 / 0.75); }
+.dd-btn-ghost {
+  border: 1px solid var(--dd-edge);
+  background: rgb(10 30 50 / 0.35);
+  color: var(--dd-text);
+}
+.dd-btn-ghost:hover { border-color: var(--dd-cyan); box-shadow: var(--dd-glow); }
+
+/* Velden */
+.dd-field {
+  width: 100%;
+  border-radius: 0.55rem;
+  border: 1px solid rgb(0 229 255 / 0.22);
+  background: rgb(4 7 13 / 0.6);
+  padding: 0 0.9rem;
+  color: var(--dd-text);
+  font-size: 15px;
+}
+.dd-field::placeholder { color: rgb(122 147 168 / 0.8); }
+.dd-field:hover { border-color: rgb(0 229 255 / 0.4); }
+.dd-field:focus { outline: none; border-color: var(--dd-cyan); box-shadow: 0 0 0 3px rgb(0 229 255 / 0.18); }
+
+/* Toetsenbordfocus altijd duidelijk zichtbaar. */
+.dd :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--dd-gold);
+  outline-offset: 3px;
+}
+
+/* Eigen richtkruis-cursor: alleen met een fijne muis en zonder "minder beweging". */
+.dd[data-cursor="on"], .dd[data-cursor="on"] * { cursor: none !important; }
+
+/* Lichtgevende tekst voor het woordmerk. */
+.dd-glow-text { text-shadow: 0 0 18px rgb(0 229 255 / 0.55), 0 0 2px rgb(0 229 255 / 0.9); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dd *, .dd *::before, .dd *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+.dd[data-reduce="on"] *, .dd[data-reduce="on"] *::before, .dd[data-reduce="on"] *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+
+/* Ticker met diensten */
+@keyframes dd-ticker { to { transform: translateX(-50%); } }
+.dd-ticker { animation: dd-ticker 38s linear infinite; }
+
+/* Zwevende projectschermen */
+@keyframes dd-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.dd-float { animation: dd-float 7s ease-in-out infinite; }
+
+/* Baan van de tech stack: de ring draait, de labels draaien terug zodat ze leesbaar blijven. */
+@keyframes dd-orbit { to { transform: rotate(360deg); } }
+@keyframes dd-orbit-back { to { transform: translate(-50%, -50%) rotate(-360deg); } }
+.dd-orbit { animation: dd-orbit 70s linear infinite; }
+.dd-orbit-label { animation: dd-orbit-back 70s linear infinite; }
+
+/* Mini-animaties van de dienstkaarten bij hover of focus */
+.dd-svc:hover, .dd-svc:focus-within { box-shadow: 0 0 0 1px rgb(0 229 255 / 0.5), 0 0 40px -6px rgb(0 229 255 / 0.55); }
+.dd-svc .dd-svc-draw { stroke-dasharray: 30; stroke-dashoffset: 0; }
+.dd-svc:hover .dd-svc-draw { animation: dd-draw 1.2s ease-out; }
+@keyframes dd-draw { from { stroke-dashoffset: 30; } }
+.dd-svc:hover .dd-svc-pop { animation: dd-pop 0.9s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes dd-pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } }
+.dd-svc:hover .dd-svc-dot { animation: dd-dot 1s ease-in-out infinite; }
+.dd-svc:hover .dd-svc-dot:nth-of-type(2) { animation-delay: 0.15s; }
+.dd-svc:hover .dd-svc-dot:nth-of-type(3) { animation-delay: 0.3s; }
+@keyframes dd-dot { 50% { opacity: 0.2; } }
+.dd-svc:hover .dd-svc-flow { animation: dd-flow 1.6s ease-in-out infinite; }
+@keyframes dd-flow { 25% { transform: translate(18px, -16px); } 50% { transform: translate(36px, 0); } 75% { transform: translate(18px, 16px); } }

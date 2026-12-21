@@ -11,6 +11,16 @@
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  /* DALFON-homepage (/digital) */
+  --font-orbitron: "Orbitron", "Rajdhani", ui-sans-serif, system-ui, sans-serif;
+  --font-rajdhani: "Rajdhani", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-dd-bg: #04070d;
+  --color-dd-surface: #0a1220;
+  --color-dd-cyan: #00e5ff;
+  --color-dd-blue: #3b82f6;
+  --color-dd-gold: #ffb547;
+  --color-dd-text: #e6f7ff;
+  --color-dd-muted: #7a93a8;
 
   --color-ink: #07090f;
   --color-shell: #0e121b;
@@ -535,60 +545,3 @@ html[data-theme="light"] select {
 }
 .shell-side { position: sticky; overflow: visible; }
 .shell-nav { overflow-y: auto; overflow-x: hidden; scrollbar-width: none; margin-left: -14px; padding-left: 14px; }
-
-
-/* ---------- Landingspage (/digital): vaste huisstijl Dalfon Digital Technologies ----------
-   Inktzwart #0b0d12, wit, elektrisch blauw #2f6bff, Montserrat (titels) + Inter (tekst).
-   Eigen kleuren, los van het thema van het dashboard (donker/licht en accentkeuze). */
-.landing {
-  --font-display: "Montserrat Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --color-ink: #0b0d12;
-  --color-shell: #0f1218;
-  --color-panel: #141821;
-  --color-raised: #1b2030;
-  --color-line: rgb(255 255 255 / 0.08);
-  --color-line-strong: rgb(255 255 255 / 0.16);
-  --color-text: #ffffff;
-  --color-muted: #a3adc2;
-  --color-faint: #8d98ae;
-  --color-accent: #2f6bff;
-  --color-accent-soft: #7fa3ff;
-  --color-accent-ink: #ffffff;
-  --color-accent-hover: #1f58ec;
-  --color-ok: #22c55e;
-  --color-bad: #f05252;
-  --color-bad-text: #fca5a5;
-  background: var(--color-ink);
-  color: var(--color-text);
-  color-scheme: dark;
-}
-.landing .font-display { font-weight: 800; letter-spacing: -0.02em; }
-.landing :is(a, button, input, select, textarea):focus-visible {
-  outline: 2px solid var(--color-accent-soft);
-  outline-offset: 3px;
-}
-.landing h1, .landing h2, .landing h3 { text-wrap: balance; }
-
-/* Lichte variant van de landingspage: dezelfde huisstijl, wit vlak met inktzwarte tekst. */
-.landing[data-landing="light"] {
-  --color-ink: #f6f8fc;
-  --color-shell: #ecf0f8;
-  --color-panel: #ffffff;
-  --color-raised: #e6ebf6;
-  --color-line: rgb(11 13 18 / 0.1);
-  --color-line-strong: rgb(11 13 18 / 0.22);
-  --color-text: #0b0d12;
-  --color-muted: #475268;
-  --color-faint: #596580;
-  --color-accent-soft: #1f58ec;
-  --color-bad-text: #b42318;
-  color-scheme: light;
-}
-.landing[data-landing="light"] .logo-tile { fill: #0b0d12; }
-.landing[data-landing="light"] .logo-d { stroke: #ffffff; }
-
-/* Beginstand van de animaties: pas verborgen als het script ze overneemt (zie /digital). */
-.landing[data-motion="on"] :is([data-hero], [data-hero-title], [data-reveal-title], [data-row], [data-step]) {
-  visibility: hidden;
-}
-.landing[data-motion="on"] [data-flat-d] { visibility: hidden; }

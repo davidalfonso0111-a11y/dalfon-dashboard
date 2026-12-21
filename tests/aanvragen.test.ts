@@ -1,35 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { aanvraagSchema, looksLikeSpam, MIN_FILL_MS } from "../src/lib/aanvragen/schema";
-import { groupAanvragen, landingRewrite, SERVICES, type Aanvraag } from "../src/lib/aanvragen/logic";
+import { leadSchema, looksLikeSpam, MIN_FILL_MS } from "../src/lib/aanvragen/schema";
+import { detailLines, groupLeads, landingRewrite, type Lead } from "../src/lib/aanvragen/logic";
 import { isPublicPath, routeNeed } from "../src/lib/auth-rules";
 
 const valid = {
+  source: "assistant",
   name: " Jan ",
   email: "jan@voorbeeld.be",
-  company: "",
-  phone: "",
-  kind: "website",
-  budget: "lt1000",
+  kind: "webshop",
+  budget: "2500-7500",
   timing: "asap",
-  description: "Ik wil een site voor mijn bakkerij met bestelformulier.",
+  details: { type: "Webshop", brand: "Deels" },
 };
 
-describe("aanvraagSchema", () => {
-  it("accepteert een geldige aanvraag en maakt lege velden null", () => {
-    const r = aanvraagSchema.parse(valid);
+describe("leadSchema", () => {
+  it("accepteert een lead uit de assistent en maakt lege velden null", () => {
+    const r = leadSchema.parse(valid);
     expect(r.name).toBe("Jan");
     expect(r.company).toBeNull();
-    expect(r.phone).toBeNull();
+    expect(r.message).toBeNull();
+    expect(r.details).toEqual({ type: "Webshop", brand: "Deels" });
   });
-  it("weigert ongeldig e-mailadres, te korte omschrijving en onbekende soort", () => {
-    expect(aanvraagSchema.safeParse({ ...valid, email: "geen" }).success).toBe(false);
-    expect(aanvraagSchema.safeParse({ ...valid, description: "kort" }).success).toBe(false);
-    expect(aanvraagSchema.safeParse({ ...valid, kind: "hack" }).success).toBe(false);
+  it("weigert ongeldig e-mailadres, onbekende soort en rare detailsleutels", () => {
+    expect(leadSchema.safeParse({ ...valid, email: "geen" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...valid, kind: "hack" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...valid, details: { "Bad Key": "x" } }).success).toBe(false);
+    const many = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`k${i}`, "x"]));
+    expect(leadSchema.safeParse({ ...valid, details: many }).success).toBe(false);
   });
-  it("valt bij onbekend budget of timing terug op de standaard", () => {
-    const r = aanvraagSchema.parse({ ...valid, budget: "x", timing: "y" });
+  it("valt bij onbekende bron, budget of timing terug op de standaard", () => {
+    const r = leadSchema.parse({ ...valid, source: "x", budget: "x", timing: "y" });
+    expect(r.source).toBe("form");
     expect(r.budget).toBe("unknown");
-    expect(r.timing).toBe("flexible");
+    expect(r.timing).toBe("unknown");
   });
 });
 
@@ -45,7 +48,7 @@ describe("looksLikeSpam", () => {
   });
 });
 
-describe("landingspage", () => {
+describe("homepage en leads", () => {
   it("rewrite alleen de voorpagina van het landingsdomein", () => {
     expect(landingRewrite("dalfonwork.shop", "/")).toBe("/digital");
     expect(landingRewrite("WWW.dalfonwork.shop:443", "/")).toBe("/digital");
@@ -53,23 +56,25 @@ describe("landingspage", () => {
     expect(landingRewrite("dashboard.vercel.app", "/")).toBeNull();
     expect(landingRewrite(null, "/")).toBeNull();
   });
-  it("/digital is publiek, /aanvragen alleen voor de admin", () => {
+  it("/digital en /api/lead zijn publiek, /aanvragen alleen voor de admin", () => {
     expect(isPublicPath("/digital")).toBe(true);
+    expect(isPublicPath("/api/lead")).toBe(true);
+    expect(isPublicPath("/api/leads-export")).toBe(false);
     expect(isPublicPath("/aanvragen")).toBe(false);
     expect(routeNeed("/aanvragen")).toBe("admin");
   });
-  it("heeft diensten met inhoud", () => {
-    expect(SERVICES.length).toBeGreaterThanOrEqual(4);
-    for (const s of SERVICES) expect(s.points.length).toBeGreaterThan(0);
-  });
-  it("groepeert open en afgehandelde aanvragen", () => {
-    const base = { id: "1", name: "a", email: "a@b.c", company: null, phone: null, kind: "app", budget: "unknown", timing: "asap", description: "x".repeat(20), note: null, created_at: "" } as const;
-    const g = groupAanvragen([
+  it("groepeert open en afgehandelde leads", () => {
+    const base = { id: "1", source: "form", name: "a", email: "a@b.c", company: null, phone: null, kind: "app", budget: "unknown", timing: "asap", message: null, details: {}, note: null, created_at: "" } as const;
+    const g = groupLeads([
       { ...base, status: "new" },
       { ...base, status: "won" },
       { ...base, status: "quoted" },
-    ] as Aanvraag[]);
+    ] as Lead[]);
     expect(g.open).toHaveLength(2);
     expect(g.closed).toHaveLength(1);
+  });
+  it("toont alleen tekstdetails", () => {
+    expect(detailLines({ a: "Webshop", b: "", c: 3 })).toEqual([{ key: "a", value: "Webshop" }]);
+    expect(detailLines(null)).toEqual([]);
   });
 });

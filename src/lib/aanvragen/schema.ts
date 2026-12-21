@@ -1,37 +1,42 @@
 import { z } from "zod";
-import { BUDGETS, KINDS, STATUSES, TIMINGS } from "./logic";
+import { BUDGETS, KINDS, SOURCES, STATUSES, TIMINGS } from "./logic";
 
 const optional = (max: number, message: string) =>
   z
     .string()
     .max(max, message)
+    .optional()
     .transform((v) => {
-      const t = v.trim();
+      const t = (v ?? "").trim();
       return t === "" ? null : t;
     });
 
-/** Wat een bezoeker invult op de landingspage. */
-export const aanvraagSchema = z.object({
+/** Keuzes uit de assistent: korte tekst per sleutel, hooguit 16 sleutels. */
+const details = z
+  .record(z.string().regex(/^[a-z][a-z0-9_]{0,31}$/), z.string().trim().max(120))
+  .refine((d) => Object.keys(d).length <= 16, "Te veel details.")
+  .default({});
+
+/** Wat de homepage naar /api/lead stuurt (formulier of assistent). */
+export const leadSchema = z.object({
+  source: z.enum(SOURCES).catch("form"),
   name: z.string().trim().min(1, "Vul je naam in.").max(120, "Je naam mag maximaal 120 tekens zijn."),
   email: z.string().trim().max(200, "Dit e-mailadres is te lang.").pipe(z.email("Vul een geldig e-mailadres in.")),
   company: optional(120, "De bedrijfsnaam mag maximaal 120 tekens zijn."),
   phone: optional(40, "Dit telefoonnummer is te lang."),
   kind: z.enum(KINDS, { error: "Kies wat je nodig hebt." }),
   budget: z.enum(BUDGETS).catch("unknown"),
-  timing: z.enum(TIMINGS).catch("flexible"),
-  description: z
-    .string()
-    .trim()
-    .min(20, "Vertel in minstens 20 tekens wat je nodig hebt.")
-    .max(4000, "Je omschrijving mag maximaal 4000 tekens zijn."),
+  timing: z.enum(TIMINGS).catch("unknown"),
+  message: optional(4000, "Je bericht mag maximaal 4000 tekens zijn."),
+  details,
 });
 
-export type AanvraagInput = z.infer<typeof aanvraagSchema>;
+export type LeadInput = z.infer<typeof leadSchema>;
 
-export const aanvraagId = z.uuid();
-export const setStatusSchema = z.object({ id: aanvraagId, status: z.enum(STATUSES) });
+export const leadId = z.uuid();
+export const setStatusSchema = z.object({ id: leadId, status: z.enum(STATUSES) });
 export const setNoteSchema = z.object({
-  id: aanvraagId,
+  id: leadId,
   note: optional(4000, "Je notitie mag maximaal 4000 tekens zijn."),
 });
 

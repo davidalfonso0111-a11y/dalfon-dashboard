@@ -9,13 +9,15 @@ import { formatDateTime } from "@/lib/dates";
 import {
   BUDGET_LABEL,
   KIND_LABEL,
+  SOURCE_LABEL,
   STATUSES,
   STATUS_LABEL,
   TIMING_LABEL,
-  type Aanvraag,
+  detailLines,
+  type Lead,
 } from "@/lib/aanvragen/logic";
 
-const STATUS_TONE: Record<Aanvraag["status"], string> = {
+const STATUS_TONE: Record<Lead["status"], string> = {
   new: "border-accent/40 bg-accent/12 text-accent-soft",
   contacted: "border-info/40 bg-info/10 text-info",
   quoted: "border-warn/40 bg-warn/10 text-warn",
@@ -23,7 +25,7 @@ const STATUS_TONE: Record<Aanvraag["status"], string> = {
   lost: "border-line-strong bg-raised text-muted",
 };
 
-export function AanvraagCard({ item }: { item: Aanvraag }) {
+export function AanvraagCard({ item }: { item: Lead }) {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState(item.note ?? "");
   const [pending, startTransition] = useTransition();
@@ -36,13 +38,15 @@ export function AanvraagCard({ item }: { item: Aanvraag }) {
     });
   }
 
-  const subject = encodeURIComponent(`Je aanvraag bij Dalfon Digital: ${KIND_LABEL[item.kind]}`);
+  const subject = encodeURIComponent(`Je aanvraag bij DALFON: ${KIND_LABEL[item.kind]}`);
 
   return (
     <li className="card rounded-2xl border border-line bg-panel p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">{KIND_LABEL[item.kind]}</p>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">
+            {KIND_LABEL[item.kind] ?? item.kind} · {SOURCE_LABEL[item.source] ?? item.source}
+          </p>
           <h3 className="mt-1 font-display text-[18px] font-bold leading-tight">
             {item.name}
             {item.company ? <span className="font-normal text-muted"> · {item.company}</span> : null}
@@ -63,16 +67,27 @@ export function AanvraagCard({ item }: { item: Aanvraag }) {
         </span>
       </div>
 
-      <p className="mt-3 whitespace-pre-line text-[14.5px] leading-relaxed text-text">{item.description}</p>
+      {item.message ? (
+        <p className="mt-3 whitespace-pre-line text-[14.5px] leading-relaxed text-text">{item.message}</p>
+      ) : null}
+      {detailLines(item.details).length > 0 ? (
+        <ul className="mt-3 flex flex-wrap gap-1.5">
+          {detailLines(item.details).map((d) => (
+            <li key={d.key} className="rounded-full border border-line bg-raised px-2.5 py-1 text-xs text-muted">
+              {d.value}
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
         <div>
           <dt className="inline">Budget: </dt>
-          <dd className="inline text-text">{BUDGET_LABEL[item.budget]}</dd>
+          <dd className="inline text-text">{BUDGET_LABEL[item.budget] ?? item.budget}</dd>
         </div>
         <div>
           <dt className="inline">Timing: </dt>
-          <dd className="inline text-text">{TIMING_LABEL[item.timing]}</dd>
+          <dd className="inline text-text">{TIMING_LABEL[item.timing] ?? item.timing}</dd>
         </div>
         <div>
           <dt className="inline">Binnen: </dt>

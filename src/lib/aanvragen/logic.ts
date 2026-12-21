@@ -1,41 +1,52 @@
-/** Regels voor aanvragen via de landingspage van Dalfon Digital: pure functies, zonder netwerk of database. */
+/** Regels voor leads van de DALFON-homepage (formulier en assistent): pure functies, zonder netwerk of database. */
 
-export const KINDS = ["website", "app", "software", "automation", "other"] as const;
-export type AanvraagKind = (typeof KINDS)[number];
+export const KINDS = ["website", "webshop", "app", "chatbot", "automation", "meeting", "other"] as const;
+export type LeadKind = (typeof KINDS)[number];
 
-export const KIND_LABEL: Record<AanvraagKind, string> = {
-  website: "Website of landingspage",
-  app: "Web- of mobiele app",
-  software: "Software op maat of dashboard",
-  automation: "Automatisering of AI",
+export const KIND_LABEL: Record<LeadKind, string> = {
+  website: "Website",
+  webshop: "Webshop",
+  app: "App",
+  chatbot: "AI-chatbot",
+  automation: "Automatisering",
+  meeting: "Gesprek of offerte",
   other: "Iets anders",
 };
 
-export const BUDGETS = ["lt1000", "1000-3000", "3000-7500", "gt7500", "unknown"] as const;
-export type AanvraagBudget = (typeof BUDGETS)[number];
+/** Placeholders, pas aan naar je eigen prijzen. */
+export const BUDGETS = ["lt2500", "2500-7500", "7500-15000", "gt15000", "unknown"] as const;
+export type LeadBudget = (typeof BUDGETS)[number];
 
-export const BUDGET_LABEL: Record<AanvraagBudget, string> = {
-  lt1000: "Minder dan € 1.000",
-  "1000-3000": "€ 1.000 tot € 3.000",
-  "3000-7500": "€ 3.000 tot € 7.500",
-  gt7500: "Meer dan € 7.500",
+export const BUDGET_LABEL: Record<LeadBudget, string> = {
+  lt2500: "< € 2.500",
+  "2500-7500": "€ 2.500 – 7.500",
+  "7500-15000": "€ 7.500 – 15.000",
+  gt15000: "> € 15.000",
   unknown: "Weet ik nog niet",
 };
 
-export const TIMINGS = ["asap", "month", "quarter", "flexible"] as const;
-export type AanvraagTiming = (typeof TIMINGS)[number];
+export const TIMINGS = ["asap", "1-3m", "later", "unknown"] as const;
+export type LeadTiming = (typeof TIMINGS)[number];
 
-export const TIMING_LABEL: Record<AanvraagTiming, string> = {
+export const TIMING_LABEL: Record<LeadTiming, string> = {
   asap: "Zo snel mogelijk",
-  month: "Binnen een maand",
-  quarter: "Binnen 1 à 3 maanden",
-  flexible: "Geen haast",
+  "1-3m": "1–3 maanden",
+  later: "Later",
+  unknown: "Niet opgegeven",
+};
+
+export const SOURCES = ["form", "assistant"] as const;
+export type LeadSource = (typeof SOURCES)[number];
+
+export const SOURCE_LABEL: Record<LeadSource, string> = {
+  form: "Contactformulier",
+  assistant: "DALFON AI",
 };
 
 export const STATUSES = ["new", "contacted", "quoted", "won", "lost"] as const;
-export type AanvraagStatus = (typeof STATUSES)[number];
+export type LeadStatus = (typeof STATUSES)[number];
 
-export const STATUS_LABEL: Record<AanvraagStatus, string> = {
+export const STATUS_LABEL: Record<LeadStatus, string> = {
   new: "Nieuw",
   contacted: "Contact gehad",
   quoted: "Offerte verstuurd",
@@ -44,28 +55,30 @@ export const STATUS_LABEL: Record<AanvraagStatus, string> = {
 };
 
 /** Statussen die nog werk vragen (bovenaan in het dashboard). */
-export const OPEN_STATUSES: readonly AanvraagStatus[] = ["new", "contacted", "quoted"];
+export const OPEN_STATUSES: readonly LeadStatus[] = ["new", "contacted", "quoted"];
 
-export type Aanvraag = {
+export type Lead = {
   id: string;
+  source: LeadSource;
   name: string;
   email: string;
   company: string | null;
   phone: string | null;
-  kind: AanvraagKind;
-  budget: AanvraagBudget;
-  timing: AanvraagTiming;
-  description: string;
-  status: AanvraagStatus;
+  kind: LeadKind;
+  budget: LeadBudget;
+  timing: LeadTiming;
+  message: string | null;
+  details: Record<string, string>;
+  status: LeadStatus;
   note: string | null;
   created_at: string;
 };
 
-export type AanvraagGroups = { open: Aanvraag[]; closed: Aanvraag[] };
+export type LeadGroups = { open: Lead[]; closed: Lead[] };
 
-/** Open aanvragen (nieuw, contact, offerte) en afgehandelde (aangenomen, afgewezen). Onbekend = nieuw. */
-export function groupAanvragen(items: Aanvraag[]): AanvraagGroups {
-  const groups: AanvraagGroups = { open: [], closed: [] };
+/** Open leads (nieuw, contact, offerte) en afgehandelde (aangenomen, afgewezen). Onbekend = nieuw. */
+export function groupLeads(items: Lead[]): LeadGroups {
+  const groups: LeadGroups = { open: [], closed: [] };
   for (const item of items) {
     const status = (STATUSES as readonly string[]).includes(item.status) ? item.status : "new";
     (OPEN_STATUSES.includes(status) ? groups.open : groups.closed).push(item);
@@ -73,48 +86,19 @@ export function groupAanvragen(items: Aanvraag[]): AanvraagGroups {
   return groups;
 }
 
-/**
- * De diensten op de landingspage: wat je vandaag al zelf bouwt.
- * Pas deze lijst aan om diensten toe te voegen of te schrappen; de pagina volgt vanzelf.
- */
-export const SERVICES: readonly { title: string; text: string; points: readonly string[] }[] = [
-  {
-    title: "Websites en landingspages",
-    text: "Een snelle, moderne site die er op gsm en computer goed uitziet, met je eigen domein.",
-    points: ["Bedrijfssite of one-pager", "Aanvraag- en contactformulieren", "Op je eigen domein"],
-  },
-  {
-    title: "Web-apps en dashboards",
-    text: "Een eigen app in de browser met login en database, zodat je al je gegevens op één plek ziet.",
-    points: ["Klant- en ledenportalen", "Overzichten met grafieken", "Gebruikers en rechten"],
-  },
-  {
-    title: "Automatiseringen",
-    text: "Werk dat je elke dag met de hand doet, laten we vanzelf lopen met slimme workflows.",
-    points: ["Workflows met n8n", "Koppelingen tussen je tools", "Meldingen en rapporten"],
-  },
-  {
-    title: "AI-assistenten en chatbots",
-    text: "Een assistent die vragen beantwoordt, taken klaarzet of berichten voor je opstelt.",
-    points: ["Telegram- en webchatbots", "AI die mails en documenten verwerkt", "Op maat van je bedrijf"],
-  },
-  {
-    title: "Koppelingen en API's",
-    text: "Je systemen laten praten met elkaar: bank, betalingen, mail of andere software.",
-    points: ["Betaal- en bankkoppelingen", "Data uit externe diensten", "Veilig en alleen-lezen waar het kan"],
-  },
-  {
-    title: "Software op maat",
-    text: "Iets specifieks nodig dat nog niet bestaat? Dan bouwen we het, stap voor stap.",
-    points: ["Interne tools", "Prototypes en MVP's", "Uitbreidingen op bestaande apps"],
-  },
-];
+/** De keuzes uit de assistent als leesbare regels, in vaste volgorde, zonder lege waarden. */
+export function detailLines(details: unknown): { key: string; value: string }[] {
+  if (!details || typeof details !== "object" || Array.isArray(details)) return [];
+  return Object.entries(details as Record<string, unknown>)
+    .filter((e): e is [string, string] => typeof e[1] === "string" && e[1].trim() !== "")
+    .map(([key, value]) => ({ key, value }));
+}
 
-/** Domeinen die rechtstreeks de landingspage tonen (zodra ze in Vercel gekoppeld zijn). */
+/** Domeinen die rechtstreeks de homepage tonen (zodra ze in Vercel gekoppeld zijn). */
 export const LANDING_HOSTS = ["dalfonwork.shop", "www.dalfonwork.shop"] as const;
 export const LANDING_PATH = "/digital";
 
-/** Op een landingsdomein toont de voorpagina de landingspage. Anders: niets herschrijven (null). */
+/** Op een landingsdomein toont de voorpagina de homepage. Anders: niets herschrijven (null). */
 export function landingRewrite(host: string | null | undefined, pathname: string): string | null {
   if (!host) return null;
   const bare = host.toLowerCase().split(":")[0];

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { loadAanvragen } from "@/lib/aanvragen/data";
-import { groupAanvragen, LANDING_PATH } from "@/lib/aanvragen/logic";
+import { groupLeads, LANDING_PATH } from "@/lib/aanvragen/logic";
 import { PageHeader } from "@/components/ui";
 import { LoadError } from "@/components/load-error";
 import { AanvraagCard } from "@/components/aanvragen/aanvraag-card";
@@ -25,19 +25,19 @@ export default async function AanvragenPage() {
             target="_blank"
             className="press inline-flex h-10 items-center gap-2 rounded-lg border border-line-strong px-4 text-sm font-medium hover:border-accent hover:bg-raised"
           >
-            Landingspage bekijken <IconExternal width={15} height={15} />
+            Homepage bekijken <IconExternal width={15} height={15} />
           </Link>
         }
       >
-        Wat klanten via de landingspage van Dalfon Digital aanvragen. Mail ze rechtstreeks en houd de status bij.
+        Wat bezoekers via je DALFON-homepage aanvragen, via het formulier of via DALFON AI. Mail ze rechtstreeks en houd de status bij.
       </PageHeader>
       {result.ok ? <AanvraagLists items={result.data} /> : <LoadError what="Je aanvragen" />}
     </>
   );
 }
 
-function AanvraagLists({ items }: { items: Parameters<typeof groupAanvragen>[0] }) {
-  const { open, closed } = groupAanvragen(items);
+function AanvraagLists({ items }: { items: Parameters<typeof groupLeads>[0] }) {
+  const { open, closed } = groupLeads(items);
   return (
     <div className="space-y-8">
       <section aria-labelledby="aanvragen-open">
@@ -45,7 +45,7 @@ function AanvraagLists({ items }: { items: Parameters<typeof groupAanvragen>[0] 
           Open <span className="text-faint">{open.length}</span>
         </h2>
         {open.length === 0 ? (
-          <p className="text-sm text-muted">Nog geen open aanvragen. Deel je landingspage om de eerste binnen te halen.</p>
+          <p className="text-sm text-muted">Nog geen open aanvragen. Deel je homepage om de eerste binnen te halen.</p>
         ) : (
           <ul className="space-y-3">
             {open.map((i) => (
