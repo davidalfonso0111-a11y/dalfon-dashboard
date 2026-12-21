@@ -37,7 +37,7 @@ export function DigitalRoot({ children }: { children: ReactNode }) {
   }, [voice]);
 
   return (
-    <div className="dd" data-reduce={reduce ? "on" : "off"} data-webgl={webgl ? "on" : "off"}>
+    <div className="dd" data-reduce={reduce ? "on" : "off"} data-webgl={webgl === null ? "pending" : webgl ? "on" : "off"}>
       <Cursor />
       <div aria-hidden="true" className="dd-scanlines" />
       {children}

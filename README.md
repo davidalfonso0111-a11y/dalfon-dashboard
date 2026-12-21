@@ -471,3 +471,58 @@ supabase/migrations/        SQL om de database op te zetten (volgorde: tasks, pr
 supabase/seed/              optioneel startvoorbeeld met je projecten
 tests/                      Vitest-tests
 ```
+
+## Publieke homepage: DALFON Digital Technologies (`/digital`)
+
+De homepage voor klanten staat in dezelfde app onder `/digital` (publiek, zonder login). Op het
+domein dalfonwork.shop wordt `/` later automatisch `/digital` (zie `landingRewrite` in
+`src/lib/aanvragen/logic.ts`); het domein is nog niet gekoppeld in Vercel.
+
+**Lokaal bekijken**
+
+```bash
+npm install
+npm run dev
+# open http://localhost:3000/digital
+```
+
+Handig tijdens het testen:
+
+- `/digital?intro=volledig` speelt de lange intro (11 s), `?intro=kort` de korte (2 s), `?intro=uit` geen.
+- Buiten productie bevriest `&introT=4.2` de intro op 4,2 seconden (voor screenshots).
+- "Minder beweging" in je systeem of in het tandwiel rechtsboven zet intro, 3D-camera en zacht scrollen uit.
+
+**Aanvragen (leads)**
+
+Het formulier en de assistent sturen naar `POST /api/lead`. Die bewaart in de tabel `leads`
+(migratie `supabase/migrations/20261221010000_leads.sql`, zelf draaien in de Supabase SQL Editor)
+en/of stuurt door naar n8n. Je ziet ze in het dashboard onder **Aanvragen**.
+
+| Variabele | Nodig | Uitleg |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `ALLOWED_USER_ID` | ja | Zelfde als voor het dashboard; leads worden aan `ALLOWED_USER_ID` gekoppeld. |
+| `N8N_WEBHOOK_URL` | nee | https-webhook van n8n die elke lead als JSON krijgt. |
+| `N8N_WEBHOOK_KEY` | nee | Minstens 16 tekens; meegestuurd als header `x-dalfon-key`, zodat n8n kan controleren dat het van jou komt. |
+
+Als Supabase én n8n allebei mislukken, krijgt de bezoeker een melding met het e-mailadres.
+
+**Deployen op Vercel**: gewoon pushen naar `main`; Vercel bouwt automatisch. Zet de variabelen
+hierboven bij Project → Settings → Environment Variables en klik daarna op Redeploy.
+
+**Waar staat wat**
+
+- `src/app/digital/` – pagina, metadata, JSON-LD en stijlen (`digital.css`, alles onder `.dd`).
+- `src/components/digital/intro/` – energiekern, deeltjeslogo, schokgolf en de tijdlijnen van de intro.
+- `src/components/digital/scene/` – de 3D-scène (eigen chunk), camera, nabewerking en de scrollregie.
+- `src/components/digital/assistant/` – DALFON AI. De vragen en antwoorden staan in `flows.json`
+  (`{ id, say, options: [{ label, next, set }] }`); aanpassen kan zonder code. Vrije tekst gaat naar
+  `answerFreeText` in `src/lib/digital/assistant.ts`, de plek voor een taalmodel later.
+- `src/lib/digital/content.ts` – alle teksten, diensten, werkwijze en de placeholder-projecten.
+
+**Prestaties en terugval**
+
+- De 3D laadt pas na de eerste weergave, als aparte chunk, met een laadbalk als dat langer dan 0,3 s duurt.
+- Kwaliteit per toestel: 40.000 deeltjes op desktop, 24.000 op middenklasse, 12.000 op gsm (zonder
+  nabewerking). Zakt de framerate, dan gaat de kwaliteit vanzelf een stap omlaag; "3D in hoge
+  kwaliteit" uitzetten doet hetzelfde. Een verborgen tabblad rendert niets.
+- Zonder WebGL: geen 3D, wel een CSS-kern, de korte intro en een volledig werkende assistent.

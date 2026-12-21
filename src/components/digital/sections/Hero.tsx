@@ -7,6 +7,12 @@ import { AssistantButton } from "./AssistantButton";
 export function Hero() {
   return (
     <section id="top" data-section="hero" className="relative flex min-h-[100svh] flex-col justify-center pb-24 pt-28">
+      {/* Kern in CSS voor toestellen zonder WebGL (met WebGL staat de echte 3D-kern hier). */}
+      <div aria-hidden="true" data-css-core-hero className="dd-css-core pointer-events-none absolute left-1/2 top-[44%] -translate-x-1/2 -translate-y-1/2">
+        <span className="dd-css-core-ring" />
+        <span className="dd-css-core-ring" />
+        <span className="dd-css-core-ring" />
+      </div>
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8">
         <div className="mx-auto max-w-3xl text-center">
           <p data-hero-item className="dd-label mb-5">
