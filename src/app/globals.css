@@ -11,6 +11,16 @@
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  /* DALFON-homepage (/digital) */
+  --font-orbitron: "Orbitron", "Rajdhani", ui-sans-serif, system-ui, sans-serif;
+  --font-rajdhani: "Rajdhani", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-dd-bg: #04070d;
+  --color-dd-surface: #0a1220;
+  --color-dd-cyan: #00e5ff;
+  --color-dd-blue: #3b82f6;
+  --color-dd-gold: #ffb547;
+  --color-dd-text: #e6f7ff;
+  --color-dd-muted: #7a93a8;
 
   --color-ink: #07090f;
   --color-shell: #0e121b;
@@ -535,4 +545,3 @@ html[data-theme="light"] select {
 }
 .shell-side { position: sticky; overflow: visible; }
 .shell-nav { overflow-y: auto; overflow-x: hidden; scrollbar-width: none; margin-left: -14px; padding-left: 14px; }
-

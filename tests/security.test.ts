@@ -161,12 +161,29 @@ describe("uitgaande netwerkcalls", () => {
   const WISE_FILE = "lib/wise/client.ts";
   const WALLET_FILE = "lib/btcwallet/client.ts";
   const USAGE_FILES = ["lib/usage/tavily.ts", "lib/usage/openai.ts"];
+  const LEAD_WEBHOOK_FILE = "lib/digital/lead-webhook.ts";
+  const LEAD_SEND_FILE = "lib/digital/send-lead.ts";
 
   it("alleen de online-check, de GitHub-, n8n-, kalender-lezer en de mailverzender mogen naar buiten bellen", () => {
     for (const f of files) {
-      if ([CHECK_FILE, GITHUB_FILE, N8N_FILE, FOREX_FILE, EXPORT_FILE, MAIL_FILE, BTC_FILE, VERCEL_FILE, AICLIPPER_FILE, WISE_FILE, WALLET_FILE, ...USAGE_FILES].includes(rel(f))) continue;
+      if ([CHECK_FILE, GITHUB_FILE, N8N_FILE, FOREX_FILE, EXPORT_FILE, MAIL_FILE, BTC_FILE, VERCEL_FILE, AICLIPPER_FILE, WISE_FILE, WALLET_FILE, LEAD_WEBHOOK_FILE, LEAD_SEND_FILE, ...USAGE_FILES].includes(rel(f))) continue;
       expect(read(f), rel(f)).not.toMatch(/\bfetch\(|XMLHttpRequest|axios|undici/);
     }
+  });
+
+  it("de lead-doorsturing post alleen naar N8N_WEBHOOK_URL, op de server, zonder redirects", () => {
+    const src = read(join(SRC, LEAD_WEBHOOK_FILE));
+    expect(src).toMatch(/^import "server-only";/);
+    expect(src).toMatch(/fetch\(url,/);
+    expect(src).toMatch(/const url = leadWebhookUrl\(\);/);
+    expect(src).toMatch(/redirect: "manual"/);
+    expect(src.match(/\bfetch\(/g)).toHaveLength(1);
+  });
+
+  it("de homepage stuurt leads alleen naar de eigen /api/lead", () => {
+    const src = read(join(SRC, LEAD_SEND_FILE));
+    expect(src.match(/\bfetch\(/g)).toHaveLength(1);
+    expect(src).toMatch(/fetch\("\/api\/lead",/);
   });
 
   it("de AI Clipper-lezer doet alleen GET naar het adres uit de omgeving, alleen voor de beheerder", () => {

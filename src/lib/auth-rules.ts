@@ -60,6 +60,7 @@ const ROUTE_NEEDS: readonly { prefix: string; need: Need }[] = [
   { prefix: "/financien", need: "accounting" },
   { prefix: "/clipping", need: "clipping" },
   { prefix: "/boekhouding", need: "accounting" },
+  { prefix: "/aanvragen", need: "admin" },
   { prefix: "/postvak", need: "admin" },
   { prefix: "/n8n", need: "admin" },
   { prefix: "/tokens", need: "admin" },
@@ -68,7 +69,7 @@ const ROUTE_NEEDS: readonly { prefix: string; need: Need }[] = [
 
 /** Alle menu-pagina's, in menuvolgorde (de navigatie moet hier exact mee overeenkomen; een test bewaakt dat). */
 export const MENU_PATHS = [
-  "/", "/taken", "/ideeen", "/projecten", "/projecten/portfolio", "/clipping", "/trading", "/financien", "/boekhouding", "/betalingen",
+  "/", "/taken", "/ideeen", "/projecten", "/projecten/portfolio", "/clipping", "/trading", "/financien", "/boekhouding", "/betalingen", "/aanvragen",
   "/postvak", "/n8n", "/tokens", "/gebruikers", "/instellingen",
 ] as const;
 
@@ -91,6 +92,10 @@ export const PUBLIC_PATHS = [
   "/auth/callback",
   // Ingelogd zonder toegang (bv. account ingetrokken): uitleg en uitloggen.
   "/geen-toegang",
+  // Publieke landingspage van Dalfon Digital met aanvraagformulier (alleen toevoegen, nooit lezen).
+  "/digital",
+  // Leads van de homepage (formulier en assistent): alleen toevoegen, nooit lezen.
+  "/api/lead",
   // De bot-adressen controleren zelf een geheime sleutel (zie lib/bot/auth.ts); zonder die
   // sleutel geven ze niets terug. Alleen-lezen.
   "/api/bot",
