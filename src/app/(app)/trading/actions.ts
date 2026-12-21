@@ -14,7 +14,14 @@ import {
   remainingSlots,
 } from "@/lib/trading/image";
 import { storedBreakeven } from "@/lib/trading/logic";
-import { createTradeSchema, tradeId, tradeOutcomeSchema, updateTradeSchema } from "@/lib/trading/schema";
+import {
+  createTradeSchema,
+  tradeId,
+  tradeNote,
+  tradeOutcomeSchema,
+  updateTradeSchema,
+} from "@/lib/trading/schema";
+import { z } from "zod";
 
 /**
  * Alle wijzigingen aan je trading-journal. Enkel jouw eigen database en jouw eigen
@@ -96,6 +103,32 @@ export async function updateTrade(formData: FormData): Promise<ActionResult> {
     })
     .eq("id", parsed.data.id)
     .eq("user_id", user.id)
+    .select("id");
+  if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
+
+  refresh();
+  return { ok: true };
+}
+
+/**
+ * Bewaart alleen de notitie van een automatisch gelogde trade. Het resultaat van zo'n trade
+ * staat vast; de database weigert elke andere wijziging.
+ */
+export async function updateAutoTradeNote(formData: FormData): Promise<ActionResult> {
+  const user = await requireFeature("trading");
+  const parsed = z.object({ id: tradeId, note: tradeNote }).safeParse({
+    id: formData.get("id") ?? "",
+    note: formData.get("note") ?? "",
+  });
+  if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("trades")
+    .update({ note: parsed.data.note })
+    .eq("id", parsed.data.id)
+    .eq("user_id", user.id)
+    .eq("source", "auto")
     .select("id");
   if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
 

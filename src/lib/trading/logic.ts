@@ -5,6 +5,26 @@
 
 export type TradeImage = { id: string };
 
+/** Gegevens van een trade die automatisch uit NinjaTrader kwam (via de trading-coach). */
+export type AutoDetails = {
+  account: string | null;
+  instrument: string | null;
+  direction: "long" | "short" | null;
+  contracts: number | null;
+  entry_time: string | null;
+  exit_time: string | null;
+  duration_seconds: number | null;
+  entry_price: number | null;
+  exit_price: number | null;
+  be_threshold_usd: number | null;
+  /** Instap binnen 15:00 - 17:30 (Brussel). */
+  in_window: boolean | null;
+  /** Gesloten door de add-on, niet door jou. */
+  forced_close: boolean | null;
+  /** Vooraf gemeld bij de coach ("Ik wil een trade nemen"). */
+  announced: boolean | null;
+};
+
 export type Trade = {
   id: string;
   trade_date: string;
@@ -15,6 +35,9 @@ export type Trade = {
   /** Afbeeldingen van deze trade, in volgorde van toevoegen. */
   images: TradeImage[];
   created_at: string;
+  /** "auto" = automatisch gelogd: resultaat staat vast, alleen notitie en afbeeldingen mogen erbij. */
+  source?: "manual" | "auto";
+  auto?: AutoDetails | null;
 };
 
 export type DayTotal = { sum: number; count: number };
