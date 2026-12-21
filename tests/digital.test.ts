@@ -28,3 +28,27 @@ describe("instellingen", () => {
     expect(parseSettings(null, DEFAULT_SETTINGS)).toEqual(DEFAULT_SETTINGS);
   });
 });
+
+import { INK_SHIFT_EM, MARK_INK_EM, introLogoPx, introMarkFontPx, pxPerUnit } from "@/lib/digital/introLayout";
+import { INTRO_BOOT_SCRIPT, INTRO_HIDE_CSS } from "@/lib/digital/introBoot";
+
+describe("intro-layout", () => {
+  it("laat naast het logo plaats voor de HUD-panelen op brede schermen", () => {
+    expect(introLogoPx(1440, 900)).toBe(760);
+    expect(introLogoPx(390, 844)).toBeCloseTo(327.6, 1);
+  });
+  it("rekent de lettergrootte uit de logobreedte", () => {
+    expect(introMarkFontPx(1440, 900) * MARK_INK_EM).toBeCloseTo(760, 5);
+    expect(INK_SHIFT_EM).toBeGreaterThan(0.07);
+    expect(INK_SHIFT_EM).toBeLessThan(0.09);
+  });
+  it("pixels per wereldeenheid op afstand 6", () => {
+    expect(pxPerUnit(900)).toBeCloseTo(900 / (12 * Math.tan(Math.PI / 8)), 5);
+  });
+  it("inline script respecteert minder beweging en ?intro=uit", () => {
+    expect(INTRO_BOOT_SCRIPT).toContain("prefers-reduced-motion");
+    expect(INTRO_BOOT_SCRIPT).toContain("'uit'");
+    expect(INTRO_BOOT_SCRIPT).toContain("9000");
+    expect(INTRO_HIDE_CSS).toContain("[data-hero-title]");
+  });
+});

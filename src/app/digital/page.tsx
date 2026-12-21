@@ -9,6 +9,9 @@ import { Projects } from "@/components/digital/sections/Projects";
 import { Stack } from "@/components/digital/sections/Stack";
 import { Contact } from "@/components/digital/sections/Contact";
 import { Footer } from "@/components/digital/sections/Footer";
+import { SceneMount } from "@/components/digital/scene/SceneMount";
+import { Intro } from "@/components/digital/intro/Intro";
+import { INTRO_BOOT_SCRIPT } from "@/lib/digital/introBoot";
 
 const TITLE = "DALFON Digital Technologies · Software op maat in Antwerpen";
 const DESCRIPTION =
@@ -46,10 +49,14 @@ const JSON_LD = {
 export default function DigitalHome() {
   return (
     <DigitalRoot>
+      {/* Moet vóór de navbalk en de hero staan: verbergt die tot de intro ze toont. */}
+      <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
       <a href="#diensten" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-md focus:bg-dd-cyan focus:px-4 focus:py-2 focus:text-dd-bg">
         Naar de inhoud
       </a>
+      <SceneMount />
+      <Intro />
       <Navbar />
       <main className="dd-hexgrid relative">
         <Hero />

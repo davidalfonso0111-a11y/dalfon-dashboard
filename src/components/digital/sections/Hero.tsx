@@ -12,10 +12,10 @@ export function Hero() {
           <p data-hero-item className="dd-label mb-5">
             <span className="text-dd-gold">●</span> Software op maat · {COMPANY.city}
           </p>
-          <h1 data-hero-title className="text-[clamp(34px,6vw,72px)] font-bold leading-[1.05] text-dd-text">
+          <h1 data-hero-title className="text-[clamp(34px,6vw,72px)] font-bold leading-[1.05] text-dd-text [text-shadow:0_2px_28px_rgb(4_7_13/0.95),0_0_2px_rgb(4_7_13/0.8)]">
             {COMPANY.tagline}
           </h1>
-          <p data-hero-item className="mx-auto mt-6 max-w-[56ch] text-[17px] leading-relaxed text-dd-muted sm:text-[18.5px]">
+          <p data-hero-item className="mx-auto mt-6 max-w-[56ch] text-[17px] leading-relaxed text-dd-muted [text-shadow:0_1px_14px_rgb(4_7_13/1)] sm:text-[18.5px]">
             {COMPANY.intro}
           </p>
           <div data-hero-item className="mt-9 flex flex-wrap justify-center gap-3">

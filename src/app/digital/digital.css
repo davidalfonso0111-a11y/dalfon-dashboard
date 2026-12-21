@@ -25,12 +25,15 @@
 }
 .dd ::selection { background: rgb(0 229 255 / 0.35); color: #fff; }
 
-.dd h1, .dd h2, .dd h3, .dd .font-orbitron {
+/* Koppen in Orbitron. Geen letter-spacing op .font-orbitron zelf: dan blijven tracking-klassen werken. */
+.dd h1, .dd h2, .dd h3 {
   font-family: var(--font-orbitron);
   letter-spacing: 0.02em;
 }
+.dd .font-orbitron { font-family: var(--font-orbitron); }
 .dd .font-rajdhani { font-family: var(--font-rajdhani); }
 .dd .font-mono { font-family: var(--font-mono); }
+
 
 /* Glas: half doorzichtig vlak met blur, cyaanrand en zachte gloed. */
 .dd-glass {
@@ -73,6 +76,14 @@
   z-index: 60;
   background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px);
   mix-blend-mode: overlay;
+}
+/* Filmkorrel: statische ruis (SVG), heel licht. */
+.dd-scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Kleine HUD-labels (Rajdhani) en meetwaarden (JetBrains Mono). */
@@ -182,3 +193,20 @@
 @keyframes dd-dot { 50% { opacity: 0.2; } }
 .dd-svc:hover .dd-svc-flow { animation: dd-flow 1.6s ease-in-out infinite; }
 @keyframes dd-flow { 25% { transform: translate(18px, -16px); } 50% { transform: translate(36px, 0); } 75% { transform: translate(18px, 16px); } }
+
+/* ---------- Intro ---------- */
+/* Het intro-scherm staat standaard uit; het inline script (introBoot) zet het aan. */
+[data-intro-root] { display: none; }
+.dd-intro-cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--dd-cyan);
+  box-shadow: 0 0 10px rgb(0 229 255 / 0.8);
+  animation: dd-blink 1s steps(1) infinite;
+}
+@keyframes dd-blink { 50% { opacity: 0; } }
+.dd-intro-frame::before,
+.dd-intro-frame::after { --c: rgb(0 229 255 / 0.55); --l: 28px; }

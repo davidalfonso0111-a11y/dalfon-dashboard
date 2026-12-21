@@ -36,6 +36,8 @@ type State = {
   tier: Tier;
   /** Laadvoortgang van de 3D-onderdelen, 0–100. */
   loadProgress: number;
+  /** De 3D-scène heeft haar eerste beelden gerenderd. */
+  sceneReady: boolean;
   section: SectionId;
   assistantOpen: boolean;
   setSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
@@ -45,6 +47,7 @@ type State = {
   setWebgl: (ok: boolean) => void;
   setTier: (tier: Tier) => void;
   setLoadProgress: (p: number) => void;
+  setSceneReady: () => void;
   setSection: (s: SectionId) => void;
   setAssistantOpen: (open: boolean) => void;
 };
@@ -68,6 +71,7 @@ export const useDD = create<State>((set, get) => ({
   webgl: null,
   tier: "medium",
   loadProgress: 0,
+  sceneReady: false,
   section: "hero",
   assistantOpen: false,
   setSetting: (key, value) => {
@@ -92,7 +96,8 @@ export const useDD = create<State>((set, get) => ({
   },
   setWebgl: (webgl) => set({ webgl }),
   setTier: (tier) => set({ tier }),
-  setLoadProgress: (loadProgress) => set({ loadProgress }),
+  setLoadProgress: (loadProgress) => set({ loadProgress: Math.max(get().loadProgress, loadProgress) }),
+  setSceneReady: () => set({ sceneReady: true, loadProgress: 100 }),
   setSection: (section) => set({ section }),
   setAssistantOpen: (assistantOpen) => set({ assistantOpen }),
 }));
