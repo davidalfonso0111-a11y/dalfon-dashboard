@@ -1,10 +1,12 @@
 "use client";
 
+import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   IconBulb,
   IconClip,
+  IconExternal,
   IconCoins,
   IconFlow,
   IconGrid,
@@ -20,6 +22,7 @@ import {
   IconUsers,
   IconWallet,
 } from "./icons";
+import { SYNCER_URL } from "@/lib/links";
 import { cx } from "./ui";
 
 export const NAV_GROUPS = ["Werk", "Verdienen", "Systeem"] as const;
@@ -78,8 +81,8 @@ export function SideNav({
             {items.map(({ href, label, Icon }) => {
               const active = isActiveRoute(pathname, href);
               return (
+                <Fragment key={href}>
                 <Link
-                  key={href}
                   href={href}
                   title={label}
                   aria-current={active ? "page" : undefined}
@@ -94,6 +97,17 @@ export function SideNav({
                   <span className="nav-label">{label}</span>
                   <Badge count={badges[href]} />
                 </Link>
+                {href === "/trading" ? (
+                  <a
+                    href={SYNCER_URL}
+                    title="Trade syncer"
+                    className="nav-link group relative flex h-10 items-center gap-3 rounded-lg px-3 text-[14px] font-medium whitespace-nowrap text-muted transition-colors duration-150 hover:bg-raised hover:text-text"
+                  >
+                    <IconExternal width={18} height={18} className="text-faint group-hover:text-text" />
+                    <span className="nav-label">Trade syncer</span>
+                  </a>
+                ) : null}
+                </Fragment>
               );
             })}
           </div>

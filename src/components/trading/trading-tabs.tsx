@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { IconExternal } from "@/components/icons";
+import { SYNCER_URL } from "@/lib/links";
 import { cx } from "@/components/ui";
 
 const TABS = [
@@ -23,6 +25,13 @@ export function TradingTabs({ active }: { active: "kalender" | "payouts" | "cert
           {t.label}
         </Link>
       ))}
+      <a
+        href={SYNCER_URL}
+        className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md text-sm font-medium text-muted hover:text-text"
+      >
+        Syncer
+        <IconExternal width={14} height={14} aria-hidden="true" />
+      </a>
     </nav>
   );
 }
