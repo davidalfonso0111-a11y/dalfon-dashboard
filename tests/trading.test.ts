@@ -287,3 +287,34 @@ describe("minteken op gsm", () => {
     expect(parsePnlToCents(flipSign("-1000,25"))).toBe(100025);
   });
 });
+
+import { autoFlags, formatContracts, formatDuration, formatPrice } from "@/lib/trading/auto";
+
+describe("automatische trades", () => {
+  it("formatteert de duur", () => {
+    expect(formatDuration(45)).toBe("45 sec");
+    expect(formatDuration(312)).toBe("5 min 12 sec");
+    expect(formatDuration(3900)).toBe("1 u 05 min");
+    expect(formatDuration(null)).toBe("");
+  });
+
+  it("formatteert contracten en koersen", () => {
+    expect(formatContracts(1)).toBe("1 contract");
+    expect(formatContracts(3)).toBe("3 contracten");
+    expect(formatPrice(21450.25)).toContain("21");
+    expect(formatPrice(null)).toBe("");
+  });
+
+  it("toont alleen waarschuwingen voor wat niet volgens de regels was", () => {
+    const base = {
+      account: "A", instrument: "MNQ", direction: "long" as const, contracts: 1, entry_time: null, exit_time: null,
+      duration_seconds: 10, entry_price: 1, exit_price: 2, be_threshold_usd: 75,
+    };
+    expect(autoFlags({ ...base, in_window: true, forced_close: false, announced: true })).toEqual([]);
+    expect(autoFlags({ ...base, in_window: false, forced_close: true, announced: false })).toEqual([
+      "Buiten je venster",
+      "Niet vooraf gemeld",
+      "Gedwongen gesloten",
+    ]);
+  });
+});

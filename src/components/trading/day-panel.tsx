@@ -2,6 +2,7 @@ import { cx } from "@/components/ui";
 import { formatLongDate } from "@/lib/dates";
 import { formatUsd, pnlTone, type Trade } from "@/lib/trading/logic";
 import { AddTradeForm } from "./trade-form";
+import { AutoTradeRow } from "./auto-trade-row";
 import { TradeRow } from "./trade-row";
 
 export function DayPanel({ date, trades }: { date: string; trades: Trade[] }) {
@@ -30,9 +31,9 @@ export function DayPanel({ date, trades }: { date: string; trades: Trade[] }) {
       </div>
       {trades.length > 0 ? (
         <ul className="mb-4 divide-y divide-line">
-          {trades.map((t) => (
-            <TradeRow key={t.id} trade={t} />
-          ))}
+          {trades.map((t) =>
+            t.source === "auto" ? <AutoTradeRow key={t.id} trade={t} /> : <TradeRow key={t.id} trade={t} />,
+          )}
         </ul>
       ) : (
         <p className="mb-4 rounded-xl border border-dashed border-line px-4 py-5 text-center text-muted">
