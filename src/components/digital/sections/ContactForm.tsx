@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BUDGETS, BUDGET_LABEL, TIMINGS, TIMING_LABEL } from "@/lib/aanvragen/logic";
 import { sfx } from "@/lib/digital/audio";
 import { sendLead } from "@/lib/digital/send-lead";
@@ -14,6 +14,9 @@ const KIND_OPTIONS = [
   ["other", "Iets anders"],
 ] as const;
 
+/** Kwam de bezoeker van een dienstpagina (?dienst=app)? Dan staat die keuze al klaar. */
+const KIND_BY_SERVICE: Record<string, string> = { web: "website", app: "app", chatbot: "chatbot", automation: "automation" };
+
 type Status = { state: "idle" } | { state: "sending" } | { state: "sent"; name: string } | { state: "error"; error: string; field?: string };
 
 const label = "mb-1.5 block font-rajdhani text-[14px] font-semibold tracking-[0.06em] text-dd-text";
@@ -22,6 +25,12 @@ const label = "mb-1.5 block font-rajdhani text-[14px] font-semibold tracking-[0.
 export function ContactForm() {
   const [status, setStatus] = useState<Status>({ state: "idle" });
   const [started] = useState(() => Date.now());
+  const kind = useRef<HTMLSelectElement>(null);
+
+  useEffect(() => {
+    const wanted = KIND_BY_SERVICE[new URLSearchParams(window.location.search).get("dienst") ?? ""];
+    if (wanted && kind.current && !kind.current.value) kind.current.value = wanted;
+  }, []);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -85,7 +94,7 @@ export function ContactForm() {
         </div>
         <div>
           <label htmlFor="c-kind" className={label}>Wat wil je laten maken?</label>
-          <select id="c-kind" name="kind" required defaultValue="" aria-invalid={bad("kind")} className="dd-field h-11">
+          <select ref={kind} id="c-kind" name="kind" required defaultValue="" aria-invalid={bad("kind")} className="dd-field h-11">
             <option value="" disabled>Kies een soort project</option>
             {KIND_OPTIONS.map(([v, l]) => (
               <option key={v} value={v}>{l}</option>

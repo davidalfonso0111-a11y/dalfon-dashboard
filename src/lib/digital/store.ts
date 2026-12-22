@@ -21,8 +21,6 @@ export const INTRO_SEEN_KEY = "dalfon:intro-seen";
 
 export type IntroPhase = "pending" | "loading" | "playing" | "done";
 
-export type SectionId = "hero" | "diensten" | "werkwijze" | "projecten" | "stack" | "contact";
-
 type State = {
   settings: Settings;
   /** true zodra de instellingen uit localStorage gelezen zijn (voorkomt een flits van standaardwaarden). */
@@ -38,19 +36,17 @@ type State = {
   loadProgress: number;
   /** De 3D-scène heeft haar eerste beelden gerenderd. */
   sceneReady: boolean;
-  section: SectionId;
   assistantOpen: boolean;
   /** Met welke keuze uit het startmenu de assistent opent (index), of null voor het begin. */
   assistantEntry: number | null;
   setSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
   hydrate: (systemReducedMotion: boolean) => void;
   markInteracted: () => void;
-  setIntro: (phase: IntroPhase) => void;
+  setIntro: (phase: IntroPhase, seen?: boolean) => void;
   setWebgl: (ok: boolean) => void;
   setTier: (tier: Tier) => void;
   setLoadProgress: (p: number) => void;
   setSceneReady: () => void;
-  setSection: (s: SectionId) => void;
   setAssistantOpen: (open: boolean) => void;
   openAssistant: (entry?: number) => void;
 };
@@ -75,7 +71,6 @@ export const useDD = create<State>((set, get) => ({
   tier: "medium",
   loadProgress: 0,
   sceneReady: false,
-  section: "hero",
   assistantOpen: false,
   assistantEntry: null,
   setSetting: (key, value) => {
@@ -94,15 +89,14 @@ export const useDD = create<State>((set, get) => ({
   markInteracted: () => {
     if (!get().interacted) set({ interacted: true });
   },
-  setIntro: (intro) => {
+  setIntro: (intro, seen = true) => {
     set({ intro });
-    if (intro === "done") writeJSON(INTRO_SEEN_KEY, true);
+    if (intro === "done" && seen) writeJSON(INTRO_SEEN_KEY, true);
   },
   setWebgl: (webgl) => set({ webgl }),
   setTier: (tier) => set({ tier }),
   setLoadProgress: (loadProgress) => set({ loadProgress: Math.max(get().loadProgress, loadProgress) }),
   setSceneReady: () => set({ sceneReady: true, loadProgress: 100 }),
-  setSection: (section) => set({ section }),
   setAssistantOpen: (assistantOpen) => set({ assistantOpen }),
   openAssistant: (entry) => set({ assistantOpen: true, assistantEntry: entry ?? null }),
 }));

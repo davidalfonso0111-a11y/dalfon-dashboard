@@ -2,9 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { PerformanceMonitor } from "@react-three/drei";
 import { useDD } from "@/lib/digital/store";
-import { PROFILES, stepTier } from "@/lib/digital/quality";
+import { PROFILES, RELIEF, relieve } from "@/lib/digital/quality";
 import { CAMERA_FOV } from "@/lib/digital/introLayout";
 import { scene } from "@/lib/digital/sceneState";
 import { CodeGlyphs, ParticleLogo } from "../intro/ParticleLogo";
@@ -30,14 +29,46 @@ function ReadySignal() {
 }
 
 /**
+ * Meet de beeldsnelheid na de intro. Haalt het toestel het niet, dan vraagt dit om een lichtere trap,
+ * maar pas als de bezoeker even niet scrolt: de wissel zelf kost één beeld.
+ */
+function FrameGuard({ onSlow }: { onSlow: (averageMs: number) => void }) {
+  const stats = useRef({ frames: -30, ms: 0, slow: 0 });
+  const scrolled = useRef(0);
+  useEffect(() => {
+    const on = () => (scrolled.current = performance.now());
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  useFrame((_, delta) => {
+    if (useDD.getState().intro !== "done") return;
+    const s = stats.current;
+    s.frames += 1;
+    if (s.frames <= 0) return;
+    // Uitschieters (tabblad wisselen, pagina laden) tellen maar beperkt mee.
+    s.ms += Math.min(delta * 1000, 100);
+    if (s.frames >= 60) {
+      s.slow = s.ms / s.frames;
+      s.frames = 0;
+      s.ms = 0;
+    }
+    if (s.slow > 0 && performance.now() - scrolled.current > 500) {
+      const average = s.slow;
+      s.slow = 0;
+      onSlow(average);
+    }
+  });
+  return null;
+}
+
+/**
  * De doorlopende 3D-scène achter de hele pagina: de kern in haar lab, deeltjes (datastorm en logo),
  * codeglyphs en schokgolf, met nabewerking. Wordt apart geladen (eigen chunk).
  */
 export default function Experience() {
   const tier = useDD((s) => s.tier);
-  const setTier = useDD((s) => s.setTier);
   const reduce = useDD((s) => s.settings.reduceMotion);
-  const highQuality = useDD((s) => s.settings.highQuality);
+  const introDone = useDD((s) => s.intro === "done");
   const setLoadProgress = useDD((s) => s.setLoadProgress);
   const profile = PROFILES[tier];
   const noise = useMemo(() => noiseTexture(), []);
@@ -50,34 +81,38 @@ export default function Experience() {
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
 
-  // Kwaliteit pas bijsturen buiten de intro: anders wordt het logo midden in de animatie opnieuw opgebouwd.
-  const adjust = (direction: "down" | "up") => {
-    if (useDD.getState().intro !== "done") return;
-    const next = stepTier(useDD.getState().tier, direction, highQuality);
-    if (next !== useDD.getState().tier) setTier(next);
-  };
+  const [level, setLevel] = useState(0);
+  const relief = RELIEF[level];
+  const locked = process.env.NODE_ENV !== "production" && typeof window !== "undefined" && window.location.search.includes("kwaliteit=vast");
 
   return (
     <Canvas
       aria-hidden="true"
       className="dd-canvas"
-      style={{ position: "fixed", inset: 0, zIndex: 0, pointerEvents: "none" }}
-      dpr={profile.dpr}
+      // Vaste hoogte (lvh): anders verandert het canvas van maat telkens als de adresbalk op gsm schuift.
+      style={{ position: "fixed", inset: "0 0 auto 0", height: "100lvh", zIndex: 0, pointerEvents: "none" }}
+      resize={{ scroll: false, debounce: { scroll: 0, resize: 150 } }}
+      dpr={profile.dpr.map((d) => d * relief.scale) as [number, number]}
       frameloop={visible ? "always" : "never"}
-      gl={{ antialias: false, alpha: false, powerPreference: "high-performance", stencil: false }}
+      gl={{ antialias: !profile.effects, alpha: false, powerPreference: "high-performance", stencil: false }}
       camera={{ fov: CAMERA_FOV, position: [0, 0, scene.camZ], near: 0.1, far: 80 }}
       onCreated={() => setLoadProgress(80)}
     >
       <color attach="background" args={["#04070D"]} />
-      <PerformanceMonitor flipflops={3} onDecline={() => adjust("down")} onIncline={() => adjust("up")} onFallback={() => adjust("down")} />
       <CameraRig reduce={reduce} />
       <StudioLight />
       <Lab still={reduce} profile={profile} noise={noise} />
       <Core still={reduce} profile={profile} noise={noise} />
-      <ParticleLogo count={profile.particles} />
-      <CodeGlyphs count={tier === "low" ? 48 : 90} />
-      <Shockwave />
-      {profile.effects && <Effects multisampling={4} />}
+      {/* Alleen nodig voor de intro; daarna weg uit het geheugen. */}
+      {!introDone && (
+        <>
+          <ParticleLogo count={profile.particles} />
+          <CodeGlyphs count={tier === "low" ? 48 : 90} />
+          <Shockwave />
+        </>
+      )}
+      {!locked && <FrameGuard onSlow={(ms) => setLevel((l) => relieve(l, ms))} />}
+      {profile.effects && relief.effects && <Effects multisampling={4} />}
       <ReadySignal />
     </Canvas>
   );

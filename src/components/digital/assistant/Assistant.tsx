@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useDD, type SectionId } from "@/lib/digital/store";
+import { usePathname, useRouter } from "next/navigation";
+import { useDD } from "@/lib/digital/store";
 import { SERVICES, TOUR } from "@/lib/digital/content";
+import { detailBySlug } from "@/lib/digital/services";
 import { sfx } from "@/lib/digital/audio";
 import { speak, stopSpeaking } from "@/lib/digital/speech";
-import { scrollToSection } from "@/lib/digital/scroll";
 import { readJSON, writeJSON } from "@/lib/digital/storage";
 import { sendLead } from "@/lib/digital/send-lead";
 import {
@@ -28,8 +29,8 @@ import { AssistantOrb, type OrbState } from "./AssistantOrb";
 import { AssistantPanel, type Message } from "./AssistantPanel";
 
 const FLOWS = flowsJson as Flows;
-/** Na hoeveel seconden in een sectie de assistent iets voorstelt, en hoe vaak per sessie. */
-const NUDGE_AFTER = 5000;
+/** Na hoeveel milliseconden op een pagina de assistent iets voorstelt, en hoe vaak per bezoek. */
+const NUDGE_AFTER = 9000;
 const MAX_NUDGES = 2;
 const IDLE_AFTER = 8000;
 const PROACTIVE_KEY = "dalfon:proactive";
@@ -40,23 +41,17 @@ type Bubble = {
   actions: { label: string; run: () => void }[];
 };
 
-const SECTION_NUDGE: Partial<Record<SectionId, { text: string; entry: number | null }>> = {
-  werkwijze: { text: "Benieuwd hoe zo'n traject voor jou zou lopen? Ik zoek het samen met je uit.", entry: null },
-  projecten: { text: "Wil je weten wat we voor jou kunnen bouwen? Ik stel je een paar korte vragen.", entry: null },
-  stack: { text: "Twijfel je welke technologie bij je project past? Ik help je op weg.", entry: null },
-  contact: { text: "Liever via mij? Ik vul je aanvraag in een paar klikken samen met je in.", entry: null },
-};
+type Nudge = { text: string; yes: string; entry?: number };
 
-/** Welke dienst staat nu het meest in beeld (de voorste kaart van de cirkel of de dichtste bij het midden)? */
-function serviceInView() {
-  let best: { id: string; d: number } | null = null;
-  document.querySelectorAll<HTMLElement>("[data-service]").forEach((el) => {
-    const r = el.getBoundingClientRect();
-    if (Number(getComputedStyle(el).opacity) < 0.6) return;
-    const d = Math.hypot(r.left + r.width / 2 - window.innerWidth / 2, r.top + r.height / 2 - window.innerHeight / 2);
-    if (!best || d < best.d) best = { id: el.dataset.service!, d };
-  });
-  return SERVICES.find((s) => s.id === (best as { id: string } | null)?.id) ?? SERVICES[0];
+/** Wat de assistent op deze pagina voorstelt, of niets (de homepage heeft de algemene begroeting). */
+function nudgeFor(path: string): Nudge | null {
+  const page = path.replace(/^\/digital\/?/, "");
+  if (page === "diensten") return { text: "Twijfel je welke dienst je nodig hebt? Ik zoek het samen met je uit.", yes: "Ja, graag" };
+  if (page === "over-ons") return { text: "Benieuwd hoe zo'n traject voor jou zou lopen? Ik stel je een paar korte vragen.", yes: "Ja, graag" };
+  if (page === "contact") return { text: "Liever via mij? Ik vul je aanvraag in een paar klikken samen met je in.", yes: "Ja, graag" };
+  const detail = detailBySlug(page.replace(/^diensten\//, ""));
+  const service = detail && SERVICES.find((s) => s.id === detail.id);
+  return service ? { text: service.nudge, yes: "Ja, vertel", entry: SERVICE_ENTRY[service.id] } : null;
 }
 
 let msgId = 0;
@@ -72,7 +67,8 @@ export function Assistant() {
   const open = useDD((s) => s.assistantOpen);
   const setOpen = useDD((s) => s.setAssistantOpen);
   const openAssistant = useDD((s) => s.openAssistant);
-  const section = useDD((s) => s.section);
+  const path = usePathname();
+  const router = useRouter();
   const reduce = useDD((s) => s.settings.reduceMotion);
   const voice = useDD((s) => s.settings.voice);
 
@@ -92,11 +88,12 @@ export function Assistant() {
   const startTour = useRef<((i: number | null) => void) | null>(null);
 
   const orbRef = useRef<HTMLButtonElement>(null);
-  const shownSections = useRef(new Set<SectionId>());
+  const shownPages = useRef(new Set<string>());
   const nudges = useRef(0);
   const voiceRef = useRef(voice);
   const greeted = useRef(false);
   const tourTimer = useRef(0);
+  const touring = useRef(false);
   useEffect(() => {
     voiceRef.current = voice;
   }, [voice]);
@@ -220,31 +217,30 @@ export function Assistant() {
     }
   }, [chat, contact, say, started]);
 
-  // Tips per sectie: na 5 s in een sectie, hooguit twee per sessie, niet als het paneel open is.
+  // Een tip per pagina: na een tijdje rondkijken, hooguit twee per bezoek, niet als het paneel open is.
   useEffect(() => {
-    if (intro !== "done" || open || tour !== null || section === "hero") return;
-    if (shownSections.current.has(section) || nudges.current >= MAX_NUDGES) return;
+    if (intro !== "done" || open || tour !== null) return;
+    const nudge = nudgeFor(path);
+    if (!nudge || shownPages.current.has(path) || nudges.current >= MAX_NUDGES) return;
     const t = window.setTimeout(() => {
       if (useDD.getState().assistantOpen) return;
-      shownSections.current.add(section);
+      shownPages.current.add(path);
       nudges.current += 1;
-      if (section === "diensten") {
-        const s = serviceInView();
-        setBubble({ text: s.nudge, actions: [{ label: "Ja, vertel", run: () => openAssistant(SERVICE_ENTRY[s.id]) }] });
-      } else {
-        const n = SECTION_NUDGE[section];
-        if (n) setBubble({ text: n.text, actions: [{ label: "Ja, graag", run: () => openAssistant(n.entry ?? undefined) }] });
-      }
+      setBubble({ text: nudge.text, actions: [{ label: nudge.yes, run: () => openAssistant(nudge.entry) }] });
     }, NUDGE_AFTER);
-    return () => window.clearTimeout(t);
-  }, [section, intro, open, tour, openAssistant]);
+    return () => {
+      window.clearTimeout(t);
+      // Een tip hoort bij de pagina waar ze verscheen.
+      setBubble(null);
+    };
+  }, [path, intro, open, tour, openAssistant]);
 
   // Eén keer per sessie proactief: na 8 s niets doen, of als de muis het venster bovenaan verlaat.
   useEffect(() => {
     if (intro !== "done" || readJSON<boolean>(PROACTIVE_KEY, "session") === true) return;
     let timer = 0;
     const fire = () => {
-      if (useDD.getState().assistantOpen || readJSON<boolean>(PROACTIVE_KEY, "session") === true) return;
+      if (touring.current || useDD.getState().assistantOpen || readJSON<boolean>(PROACTIVE_KEY, "session") === true) return;
       writeJSON(PROACTIVE_KEY, true, "session");
       setBubble({
         text: `${greeting(new Date().getHours())} Heb je hulp nodig bij je project?`,
@@ -271,11 +267,12 @@ export function Assistant() {
     return cleanup;
   }, [intro, openAssistant]);
 
-  // Rondleiding: sectie per sectie, met uitleg in de ballon.
+  // Rondleiding: pagina per pagina, met uitleg in de ballon.
   const tourStep = useCallback(
     (i: number | null) => {
       window.clearTimeout(tourTimer.current);
       setTour(i);
+      touring.current = i !== null && i < TOUR.length;
       if (i === null) return;
       if (i >= TOUR.length) {
         setTour(null);
@@ -286,7 +283,7 @@ export function Assistant() {
         return;
       }
       const step = TOUR[i];
-      scrollToSection(step.id, reduce);
+      router.push(step.href);
       setBubble({
         text: step.say,
         actions: [
@@ -295,9 +292,9 @@ export function Assistant() {
         ],
       });
       if (voiceRef.current) speak(step.say, () => setTalking(true), () => setTalking(false));
-      tourTimer.current = window.setTimeout(() => startTour.current?.(i + 1), 5200);
+      tourTimer.current = window.setTimeout(() => startTour.current?.(i + 1), 7000);
     },
-    [reduce, openAssistant],
+    [router, openAssistant],
   );
   useEffect(() => {
     startTour.current = tourStep;

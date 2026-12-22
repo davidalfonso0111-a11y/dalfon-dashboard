@@ -9,6 +9,10 @@ export const COMPANY = {
   city: "Antwerpen",
   country: "België",
   email: "dalfondigital@gmail.com",
+  /** Telefoon en WhatsApp zijn hetzelfde nummer. */
+  phone: "+32 456 89 39 59",
+  phoneHref: "tel:+32456893959",
+  whatsapp: "https://wa.me/32456893959",
   /** Antwerpen, voor de HUD en de wereldbol. */
   lat: 51.2194,
   lon: 4.4025,
@@ -17,13 +21,21 @@ export const COMPANY = {
     "Websites, webshops, mobiele apps, AI-chatbots en automatisering met n8n. Op maat gebouwd in Antwerpen, voor bedrijven die vooruit willen.",
 };
 
+export const HOME = "/digital";
+export const CONTACT = "/digital/contact";
+
 export const NAV = [
-  { id: "diensten", label: "Diensten" },
-  { id: "werkwijze", label: "Werkwijze" },
-  { id: "projecten", label: "Projecten" },
-  { id: "stack", label: "Tech stack" },
-  { id: "contact", label: "Contact" },
+  { href: HOME, label: "Home" },
+  { href: "/digital/diensten", label: "Diensten" },
+  { href: "/digital/over-ons", label: "Over ons" },
+  { href: CONTACT, label: "Contact" },
 ] as const;
+
+/** Is dit menu-item de pagina waar je bent? Op het eigen domein is "/" de homepage. */
+export const isActive = (href: string, path: string) => (href === HOME ? path === HOME || path === "/" : path === href || path.startsWith(`${href}/`));
+
+/** WhatsApp-link met een eerste zin die al klaarstaat. */
+export const whatsappLink = (text = "Hallo DALFON, ik heb een vraag over een project.") => `${COMPANY.whatsapp}?text=${encodeURIComponent(text)}`;
 
 export type Service = {
   id: "web" | "app" | "chatbot" | "automation";
@@ -111,12 +123,18 @@ export const BOOT_LINES = [
   "Beveiliging… OK",
 ];
 
-/** Korte uitleg per sectie voor de rondleiding van de assistent. */
-export const TOUR: { id: "hero" | "diensten" | "werkwijze" | "projecten" | "stack" | "contact"; say: string }[] = [
-  { id: "hero", say: "Welkom in het lab. Hier bouwen we software op maat." },
-  { id: "diensten", say: "Dit zijn onze vier diensten: websites, apps, AI-chatbots en automatisering." },
-  { id: "werkwijze", say: "Zo werken we: van kennismaking tot lancering, in vijf stappen." },
-  { id: "projecten", say: "Drie concepten van wat we voor je kunnen bouwen. Echte cases volgen." },
-  { id: "stack", say: "Met deze technologie bouwen we, rond dezelfde kern." },
-  { id: "contact", say: "En hier start je een project. Ik help je graag verder." },
+/** Over ons: hoe we werken. Alleen dingen die we zelf waarmaken, geen cijfers of namen. */
+export const VALUES = [
+  { title: "Rechtstreeks contact", text: "Je praat met wie je project bouwt. Er zit niemand tussen die je vraag moet doorgeven." },
+  { title: "Gewone taal", text: "We leggen uit wat we doen en waarom, zonder vakwoorden. Snap je iets niet, dan ligt dat aan ons." },
+  { title: "Op maat", text: "We beginnen bij jouw bedrijf en jouw probleem, niet bij een sjabloon dat we toevallig hebben liggen." },
+  { title: "Eerlijk advies", text: "Is iets niet nodig of kan het eenvoudiger, dan zeggen we dat ook." },
+];
+
+/** Korte uitleg per pagina voor de rondleiding van de assistent. */
+export const TOUR: { href: string; say: string }[] = [
+  { href: HOME, say: "Welkom in het lab. Hier bouwen we software op maat." },
+  { href: "/digital/diensten", say: "Dit zijn onze vier diensten: websites, apps, AI-chatbots en automatisering. Elke dienst heeft een eigen pagina met uitleg." },
+  { href: "/digital/over-ons", say: "Hier lees je wie we zijn en hoe een project verloopt, van kennismaking tot lancering." },
+  { href: CONTACT, say: "En hier bereik je ons: met het formulier, telefonisch, via WhatsApp of per mail." },
 ];

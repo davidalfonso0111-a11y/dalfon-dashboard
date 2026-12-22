@@ -48,7 +48,7 @@ export function useCoreTelemetry() {
     const id = window.setInterval(() => {
       if (document.hidden || telemetry.xw === 0) return;
       setV({ xw: deg(telemetry.xw), zw: deg(telemetry.zw), aperture: `${Math.round(telemetry.aperture * 100)}%` });
-    }, 120);
+    }, 250);
     return () => window.clearInterval(id);
   }, []);
   return v;

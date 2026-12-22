@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import Link from "next/link";
 import { useDD } from "@/lib/digital/store";
 import { sfx } from "@/lib/digital/audio";
 
@@ -69,9 +70,9 @@ export function MagneticButton({
 
   if (href) {
     return (
-      <a ref={(n) => { ref.current = n; }} href={href} onClick={handle} className={cls} aria-label={ariaLabel}>
+      <Link prefetch ref={(n) => { ref.current = n; }} href={href} onClick={handle} className={cls} aria-label={ariaLabel}>
         {children}
-      </a>
+      </Link>
     );
   }
   return (

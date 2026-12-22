@@ -11,7 +11,11 @@ export const INTRO_HIDE_CSS =
   "[data-navbar],[data-nav-logo],[data-hero-item],[data-hero-title],[data-hud],[data-assistant-orb]{visibility:hidden}" +
   "[data-intro-root]{display:block}html{overflow:hidden}";
 
+/** De intro hoort alleen bij de homepage (/digital, of / op het eigen domein). */
+export const isIntroPath = (path: string) => /^\/(digital\/?)?$/.test(path);
+
 export const INTRO_BOOT_SCRIPT = `(function(){try{
+if(!/^\\/(digital\\/?)?$/.test(location.pathname))return;
 if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 var q=new URLSearchParams(location.search).get('intro');if(q==='uit')return;
 var s=null;try{s=JSON.parse(localStorage.getItem('dalfon:settings')||'null')}catch(e){}
