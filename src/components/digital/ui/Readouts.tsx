@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { telemetry } from "@/lib/digital/sceneState";
 
 /** Echte meetwaarden voor de HUD: de tijd in Antwerpen en de beeldsnelheid van dit toestel. */
 export function useAntwerpTime() {
@@ -37,4 +38,18 @@ export function useFps() {
     return () => cancelAnimationFrame(raf);
   }, []);
   return fps;
+}
+
+/** Live waarden van de 3D-kern: de hoeken waaronder de 24-cel in vier dimensies draait en de stand van het pantser. */
+export function useCoreTelemetry() {
+  const [v, setV] = useState({ xw: "—", zw: "—", aperture: "—" });
+  useEffect(() => {
+    const deg = (r: number) => `${(((r * 180) / Math.PI) % 360).toFixed(1).padStart(5, "0")}°`;
+    const id = window.setInterval(() => {
+      if (document.hidden || telemetry.xw === 0) return;
+      setV({ xw: deg(telemetry.xw), zw: deg(telemetry.zw), aperture: `${Math.round(telemetry.aperture * 100)}%` });
+    }, 120);
+    return () => window.clearInterval(id);
+  }, []);
+  return v;
 }

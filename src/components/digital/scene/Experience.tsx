@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import { useDD } from "@/lib/digital/store";
 import { PROFILES, stepTier } from "@/lib/digital/quality";
 import { CAMERA_FOV } from "@/lib/digital/introLayout";
 import { scene } from "@/lib/digital/sceneState";
-import { EnergyCore } from "../intro/EnergyCore";
 import { CodeGlyphs, ParticleLogo } from "../intro/ParticleLogo";
 import { Shockwave } from "../intro/Shockwave";
 import { CameraRig } from "./CameraRig";
+import { Core } from "./core/Core";
+import { noiseTexture } from "./core/geometry";
+import { Lab, StudioLight } from "./core/Lab";
 import { Effects } from "./Effects";
 
 /** Meldt "klaar" na een paar gerenderde beelden: dan zijn shaders gecompileerd en het logo gesampled. */
@@ -28,7 +30,7 @@ function ReadySignal() {
 }
 
 /**
- * De doorlopende 3D-scène achter de hele pagina: energiekern, deeltjes (datastorm en logo),
+ * De doorlopende 3D-scène achter de hele pagina: de kern in haar lab, deeltjes (datastorm en logo),
  * codeglyphs en schokgolf, met nabewerking. Wordt apart geladen (eigen chunk).
  */
 export default function Experience() {
@@ -38,6 +40,7 @@ export default function Experience() {
   const highQuality = useDD((s) => s.settings.highQuality);
   const setLoadProgress = useDD((s) => s.setLoadProgress);
   const profile = PROFILES[tier];
+  const noise = useMemo(() => noiseTexture(), []);
   const [visible, setVisible] = useState(true);
 
   // Niet renderen als het tabblad verborgen is.
@@ -60,7 +63,6 @@ export default function Experience() {
       className="dd-canvas"
       style={{ position: "fixed", inset: 0, zIndex: 0, pointerEvents: "none" }}
       dpr={profile.dpr}
-      flat
       frameloop={visible ? "always" : "never"}
       gl={{ antialias: false, alpha: false, powerPreference: "high-performance", stencil: false }}
       camera={{ fov: CAMERA_FOV, position: [0, 0, scene.camZ], near: 0.1, far: 80 }}
@@ -69,11 +71,13 @@ export default function Experience() {
       <color attach="background" args={["#04070D"]} />
       <PerformanceMonitor flipflops={3} onDecline={() => adjust("down")} onIncline={() => adjust("up")} onFallback={() => adjust("down")} />
       <CameraRig reduce={reduce} />
-      <EnergyCore still={reduce} />
+      <StudioLight />
+      <Lab still={reduce} profile={profile} noise={noise} />
+      <Core still={reduce} profile={profile} noise={noise} />
       <ParticleLogo count={profile.particles} />
       <CodeGlyphs count={tier === "low" ? 48 : 90} />
       <Shockwave />
-      {profile.effects && <Effects multisampling={tier === "high" ? 4 : 0} />}
+      {profile.effects && <Effects multisampling={4} />}
       <ReadySignal />
     </Canvas>
   );

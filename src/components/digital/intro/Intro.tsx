@@ -114,6 +114,8 @@ export function Intro() {
   useEffect(() => {
     if (mode !== "full" && mode !== "short") return;
     const loader = window.setTimeout(() => setShowLoader(true), LOADER_DELAY);
+    // Testhulp (?introT): op een machine zonder GPU mag het laden langer duren.
+    if (process.env.NODE_ENV !== "production" && window.location.search.includes("introT")) return () => window.clearTimeout(loader);
     const max = window.setTimeout(() => setTimedOut(true), mode === "full" ? MAX_WAIT_FULL : MAX_WAIT_SHORT);
     return () => {
       window.clearTimeout(loader);
@@ -212,10 +214,10 @@ export function Intro() {
         <div data-intro-frame className="dd-corners dd-intro-frame invisible inset-4 sm:inset-6" style={{ position: "absolute" }}>
           <span className="dd-readout absolute left-4 top-3">DALFON OS · v1.0</span>
           <span className="dd-readout absolute right-4 top-3 hidden sm:block">SYS.READY</span>
-          <span className="dd-readout absolute bottom-3 left-4">
+          <span className="dd-readout absolute bottom-16 left-4">
             {COMPANY.lat.toFixed(4)}° N · {COMPANY.lon.toFixed(4)}° O
           </span>
-          <span className="dd-readout absolute bottom-3 right-4 hidden sm:block">{COMPANY.city.toUpperCase()} · BE</span>
+          <span className="dd-readout absolute bottom-28 right-4 hidden sm:block">{COMPANY.city.toUpperCase()} · BE</span>
         </div>
 
         {/* Woordmerk in HTML: neemt het over van het deeltjeslogo en vliegt naar de navbalk */}
@@ -240,7 +242,7 @@ export function Intro() {
         )}
       </div>
       {/* Altijd bereikbaar tijdens de intro; verborgen tot het inline script de intro aanzet. */}
-      <div data-intro-root className="fixed bottom-5 right-5 z-[70] sm:bottom-8 sm:right-8">
+      <div data-intro-root className="fixed bottom-5 right-5 z-[70] sm:bottom-20 sm:right-8">
         <button type="button" onClick={skip} className="dd-btn dd-btn-ghost !h-10 !px-4 !text-[13px]">
           Intro overslaan
         </button>

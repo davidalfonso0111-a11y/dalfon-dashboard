@@ -17,7 +17,8 @@ export function Services() {
           <ul data-services-ring className="grid gap-5 [transform-style:preserve-3d] sm:grid-cols-2 lg:grid-cols-4">
             {SERVICES.map((s) => (
               <li key={s.id} data-service={s.id} className="[transform-style:preserve-3d]">
-                <div data-tilt className="dd-svc dd-glass dd-corners group h-full rounded-2xl p-6 transition-shadow duration-300">
+                <div data-tilt className="dd-svc dd-card dd-glass dd-corners group h-full rounded-2xl p-6 transition-shadow duration-300">
+                  <span aria-hidden="true" className="dd-card-fx" />
                   <div className="flex items-start justify-between">
                     <span className="text-dd-cyan">
                       <ServiceIcon id={s.id} />
@@ -25,7 +26,7 @@ export function Services() {
                     <span className="font-mono text-[11px] text-dd-muted">{s.short}</span>
                   </div>
                   <h3 className="mt-6 text-[19px] font-bold leading-snug">{s.title}</h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-dd-muted">{s.text}</p>
+                  <p className="mt-3 text-[15px] leading-relaxed text-dd-soft">{s.text}</p>
                   <ul className="mt-5 space-y-1.5 border-t border-[rgb(0_229_255/0.15)] pt-4 text-[14px]">
                     {s.points.map((p) => (
                       <li key={p} className="flex gap-2.5">

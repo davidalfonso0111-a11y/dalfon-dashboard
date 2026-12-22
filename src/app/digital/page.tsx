@@ -61,7 +61,7 @@ export default function DigitalHome() {
       <Intro />
       <ScrollDirector />
       <Navbar />
-      <main className="dd-hexgrid relative">
+      <main className="relative">
         <Hero />
         <Services />
         <Process />

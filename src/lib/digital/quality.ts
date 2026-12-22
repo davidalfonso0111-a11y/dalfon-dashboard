@@ -9,6 +9,11 @@ export type QualityProfile = {
   tier: Tier;
   /** Aantal deeltjes in de datastorm en het logo. */
   particles: number;
+  /** Stappen door het plasma per pixel: meer is fijner en zwaarder. */
+  plasmaSteps: number;
+  /** Aantal datastromen en stofdeeltjes in de ruimte. */
+  streams: number;
+  dust: number;
   /** Bereik van de pixelverhouding van de canvas. */
   dpr: [number, number];
   /** Postprocessing: bloom, chromatische aberratie, korrel, vignet. */
@@ -16,9 +21,9 @@ export type QualityProfile = {
 };
 
 export const PROFILES: Record<Tier, QualityProfile> = {
-  high: { tier: "high", particles: 40_000, dpr: [1, 1.75], effects: true },
-  medium: { tier: "medium", particles: 24_000, dpr: [1, 1.4], effects: true },
-  low: { tier: "low", particles: 12_000, dpr: [0.75, 1], effects: false },
+  high: { tier: "high", particles: 40_000, plasmaSteps: 40, streams: 64, dust: 900, dpr: [1, 1.75], effects: true },
+  medium: { tier: "medium", particles: 24_000, plasmaSteps: 26, streams: 44, dust: 550, dpr: [1, 1.4], effects: true },
+  low: { tier: "low", particles: 12_000, plasmaSteps: 16, streams: 24, dust: 260, dpr: [0.75, 1], effects: false },
 };
 
 export type DeviceHints = {
