@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** Splitst bv. "€ 4.820,50" in voorvoegsel, getal (nl-BE) en achtervoegsel. */
 export function parseDisplayNumber(text: string): { pre: string; value: number; decimals: number; post: string } | null {
@@ -12,13 +12,19 @@ export function parseDisplayNumber(text: string): { pre: string; value: number; 
   return Number.isFinite(value) ? { pre, value, decimals, post } : null;
 }
 
-/** Getal dat bij het laden optelt tot zijn waarde (count-up). Respecteert prefers-reduced-motion. */
+/** Getal dat bij het laden optelt en bij een live wijziging doorrolt vanaf zijn vorige waarde. Respecteert prefers-reduced-motion. */
 export function CountUp({ text, duration = 900 }: { text: string; duration?: number }) {
   const parsed = parseDisplayNumber(text);
   const [shown, setShown] = useState(text);
+  const vorige = useRef(0);
 
   useEffect(() => {
-    if (!parsed || parsed.value === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const van = vorige.current;
+    if (parsed) vorige.current = parsed.value;
+    if (!parsed || parsed.value === van || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(text);
+      return;
+    }
     const fmt = new Intl.NumberFormat("nl-BE", {
       minimumFractionDigits: parsed.decimals,
       maximumFractionDigits: parsed.decimals,
@@ -28,7 +34,7 @@ export function CountUp({ text, duration = 900 }: { text: string; duration?: num
     const step = (now: number) => {
       const p = Math.min(1, (now - t0) / duration);
       const eased = 1 - Math.pow(1 - p, 3);
-      setShown(p < 1 ? `${parsed.pre}${fmt.format(parsed.value * eased)}${parsed.post}` : text);
+      setShown(p < 1 ? `${parsed.pre}${fmt.format(van + (parsed.value - van) * eased)}${parsed.post}` : text);
       if (p < 1) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
@@ -37,5 +43,5 @@ export function CountUp({ text, duration = 900 }: { text: string; duration?: num
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text]);
 
-  return <span aria-label={text}>{shown}</span>;
+  return <span aria-label={text} data-geen-rol>{shown}</span>;
 }
