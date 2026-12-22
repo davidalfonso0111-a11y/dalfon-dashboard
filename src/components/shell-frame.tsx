@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { IconSidebar } from "./icons";
+import { VloeibaarGlas } from "./vloeibaar-glas";
 
 const KEY = "dalfon-sidebar-collapsed";
 
@@ -32,6 +33,7 @@ export function ShellFrame({ sidebar, children }: { sidebar: ReactNode; children
 
   return (
     <div className="shell min-h-dvh" data-collapsed={collapsed ? "true" : "false"}>
+      <VloeibaarGlas />
       <aside className="shell-side sticky top-0 hidden h-dvh flex-col border-r border-line bg-shell px-3.5 pb-3.5 pt-5 md:flex">
         {sidebar}
         <button

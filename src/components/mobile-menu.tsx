@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { IconClose, IconMenu } from "./icons";
+import { IconClose, IconExternal, IconMenu } from "./icons";
 import { Badge, groupedItems, isActiveRoute } from "./nav";
+import { SYNCER_URL } from "@/lib/links";
 import { cx } from "./ui";
 
 /**
@@ -123,6 +124,15 @@ export function MobileMenu({
                             {label}
                             <Badge count={badges[href]} />
                           </Link>
+                          {href === "/trading" ? (
+                            <a
+                              href={SYNCER_URL}
+                              className="flex h-12 items-center gap-3 rounded-lg px-3 text-[16px] font-medium text-muted hover:bg-raised/60 hover:text-text"
+                            >
+                              <IconExternal />
+                              Trade syncer
+                            </a>
+                          ) : null}
                         </li>
                       );
                     })}

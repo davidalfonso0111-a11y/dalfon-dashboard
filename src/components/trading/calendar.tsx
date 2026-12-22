@@ -141,8 +141,8 @@ export function Calendar({
                   </span>
                   {total ? (
                     <span className="mt-auto">
-                      <span className="block text-[11px] font-semibold leading-tight tabular-nums md:text-[14px]">
-                        {formatUsd(total.sum, true)}
+                      <span className="-mx-1 block whitespace-nowrap text-[8.5px] font-extrabold leading-tight tracking-tight tabular-nums sm:mx-0 sm:text-[11px] lg:text-[13px]">
+                        {formatUsd(total.sum).replace("$", "")}
                       </span>
                       {outcome ? (
                         <span className="block text-[10px] font-semibold leading-tight text-text/70 md:text-xs">

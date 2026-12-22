@@ -3,7 +3,7 @@
 export type ValueKind = "eur" | "usd" | "count";
 
 const eur = new Intl.NumberFormat("nl-BE", { style: "currency", currency: "EUR" });
-const usd = new Intl.NumberFormat("nl-BE", { style: "currency", currency: "USD" });
+const usd = new Intl.NumberFormat("nl-BE", { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol" });
 const num = new Intl.NumberFormat("nl-BE");
 
 /** Waarde voluit: bedragen komen in cent binnen, aantallen als gewoon getal. */
@@ -47,3 +47,8 @@ export function niceMax(max: number): number {
   return 10 * base;
 }
 
+
+/** Ruimte links voor de aslabels, zodat bedragen voluit (met centen) passen. */
+export function asBreedte(ticks: number[], kind: ValueKind): number {
+  return Math.max(44, 14 + 6.3 * Math.max(...ticks.map((t) => formatValue(t, kind).length)));
+}
