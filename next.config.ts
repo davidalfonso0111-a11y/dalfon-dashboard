@@ -63,6 +63,16 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  /** Oude Nederlandse adressen van de publieke site, en /digital/en (Engels staat op /digital zelf). */
+  async redirects() {
+    return [
+      { source: "/digital/diensten", destination: "/digital/nl/services", permanent: false },
+      { source: "/digital/diensten/automatisering", destination: "/digital/nl/services/automation", permanent: false },
+      { source: "/digital/diensten/:slug", destination: "/digital/nl/services/:slug", permanent: false },
+      { source: "/digital/over-ons", destination: "/digital/nl/about", permanent: false },
+      { source: "/digital/en/:path*", destination: "/digital/:path*", permanent: false },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

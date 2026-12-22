@@ -57,9 +57,13 @@ describe("intro-layout", () => {
 });
 
 describe("intro alleen op de homepage", () => {
-  it("herkent de homepage, ook op het eigen domein", () => {
-    expect(["/", "/digital", "/digital/"].every(isIntroPath)).toBe(true);
-    expect(["/digital/contact", "/digital/diensten/apps", "/trading"].some(isIntroPath)).toBe(false);
+  it("gebruikt dezelfde regel in het inline script", () => {
+    const source = INTRO_BOOT_SCRIPT.match(/if\(!\/(.+)\/\.test\(location\.pathname\)\)/)![1];
+    for (const p of ["/", "/digital", "/digital/es", "/digital/es/contact", "/login"]) expect(new RegExp(source).test(p)).toBe(isIntroPath(p));
+  });
+  it("herkent de homepage in elke taal, ook op het eigen domein", () => {
+    expect(["/", "/digital", "/digital/", "/digital/fr", "/digital/nl/"].every(isIntroPath)).toBe(true);
+    expect(["/digital/contact", "/digital/fr/contact", "/digital/en", "/digitalfr", "/trading"].some(isIntroPath)).toBe(false);
   });
 });
 
@@ -98,25 +102,13 @@ describe("cameraregie", () => {
   });
 });
 
-import { COMPANY, SERVICES, TOUR, whatsappLink } from "@/lib/digital/content";
-import { SERVICE_DETAILS, detailBySlug } from "@/lib/digital/services";
+import { COMPANY, whatsappLink } from "@/lib/digital/content";
 
-describe("pagina's en contact", () => {
-  it("heeft voor elke dienst een uitgebreide pagina", () => {
-    expect(SERVICE_DETAILS.map((d) => d.id).sort()).toEqual(SERVICES.map((s) => s.id).sort());
-    for (const d of SERVICE_DETAILS) {
-      expect(detailBySlug(d.slug)).toBe(d);
-      expect(d.gets).toHaveLength(6);
-      expect(d.metaDescription.length).toBeLessThan(165);
-    }
-  });
+describe("contact", () => {
   it("gebruikt overal hetzelfde nummer", () => {
     const digits = COMPANY.phone.replace(/\D/g, "");
     expect(digits).toBe("32456893959");
     expect(COMPANY.phoneHref).toBe(`tel:+${digits}`);
     expect(whatsappLink("Hallo & dag")).toBe(`https://wa.me/${digits}?text=Hallo%20%26%20dag`);
-  });
-  it("leidt rond langs bestaande pagina's", () => {
-    expect(TOUR.map((t) => t.href)).toEqual(["/digital", "/digital/diensten", "/digital/over-ons", "/digital/contact"]);
   });
 });

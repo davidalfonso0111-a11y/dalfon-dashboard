@@ -1,14 +1,17 @@
 import { STACK } from "@/lib/digital/content";
+import { PAGE_TEXT } from "@/lib/digital/i18n/pages";
+import type { Lang } from "@/lib/digital/i18n/routes";
 import { SectionHeading } from "./SectionHeading";
 
 /** Tech stack: tekstlabels in een baan rond de kern. Op gsm een gewone lijst. */
-export function Stack() {
+export function Stack({ lang }: { lang: Lang }) {
+  const t = PAGE_TEXT[lang];
   return (
     <section id="stack" data-pose="stack" className="relative py-24 sm:py-32">
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_1.1fr]">
-        <SectionHeading title="Waarmee we bouwen" text="Voor wie het wil weten: dit zijn onze gereedschappen. We kiezen per project wat past, zodat je software snel en veilig blijft en later kan meegroeien." />
+        <SectionHeading title={t.stack[0]} text={t.stack[1]} />
         <div className="relative">
-          <ul aria-label="Technologieën" className="flex flex-wrap gap-2 lg:hidden">
+          <ul aria-label={t.stackLabel} className="flex flex-wrap gap-2 lg:hidden">
             {STACK.map((s) => (
               <li key={s} className="dd-glass rounded-md px-3 py-1.5 font-mono text-[12.5px] text-dd-text">
                 {s}

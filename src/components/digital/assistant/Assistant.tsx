@@ -1,20 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useDD } from "@/lib/digital/store";
-import { SERVICES, TOUR } from "@/lib/digital/content";
-import { detailBySlug } from "@/lib/digital/services";
+import { href, isService, NAV, SERVICE_IDS, type Page } from "@/lib/digital/i18n/routes";
+import type { Ui } from "@/lib/digital/i18n/types";
+import { useSite } from "@/lib/digital/i18n/useSite";
 import { sfx } from "@/lib/digital/audio";
 import { speak, stopSpeaking } from "@/lib/digital/speech";
 import { readJSON, writeJSON } from "@/lib/digital/storage";
-import { sendLead } from "@/lib/digital/send-lead";
+import { sendLead, type LeadError } from "@/lib/digital/send-lead";
 import {
   answerFreeText,
   back,
   choose,
   goTo,
   greeting,
+  localizeFlows,
   nodeById,
   startChat,
   summaryLines,
@@ -28,13 +30,11 @@ import flowsJson from "./flows.json";
 import { AssistantOrb, type OrbState } from "./AssistantOrb";
 import { AssistantPanel, type Message } from "./AssistantPanel";
 
-const FLOWS = flowsJson as Flows;
 /** Na hoeveel milliseconden op een pagina de assistent iets voorstelt, en hoe vaak per bezoek. */
 const NUDGE_AFTER = 9000;
 const MAX_NUDGES = 2;
 const IDLE_AFTER = 8000;
 const PROACTIVE_KEY = "dalfon:proactive";
-const SERVICE_ENTRY: Record<string, number> = { web: 0, app: 1, chatbot: 2, automation: 3 };
 
 type Bubble = {
   text: string;
@@ -44,14 +44,11 @@ type Bubble = {
 type Nudge = { text: string; yes: string; entry?: number };
 
 /** Wat de assistent op deze pagina voorstelt, of niets (de homepage heeft de algemene begroeting). */
-function nudgeFor(path: string): Nudge | null {
-  const page = path.replace(/^\/digital\/?/, "");
-  if (page === "diensten") return { text: "Twijfel je welke dienst je nodig hebt? Ik zoek het samen met je uit.", yes: "Ja, graag" };
-  if (page === "over-ons") return { text: "Benieuwd hoe zo'n traject voor jou zou lopen? Ik stel je een paar korte vragen.", yes: "Ja, graag" };
-  if (page === "contact") return { text: "Liever via mij? Ik vul je aanvraag in een paar klikken samen met je in.", yes: "Ja, graag" };
-  const detail = detailBySlug(page.replace(/^diensten\//, ""));
-  const service = detail && SERVICES.find((s) => s.id === detail.id);
-  return service ? { text: service.nudge, yes: "Ja, vertel", entry: SERVICE_ENTRY[service.id] } : null;
+function nudgeFor(page: Page | null, ui: Ui): Nudge | null {
+  if (!page || page === "home") return null;
+  // De eerste vier keuzes in flows.json zijn de diensten, in dezelfde volgorde.
+  if (isService(page)) return { text: ui.ai.nudges[page], yes: ui.ai.buttons.tell, entry: SERVICE_IDS.indexOf(page) };
+  return { text: ui.ai.nudges[page], yes: ui.ai.buttons.yes };
 }
 
 let msgId = 0;
@@ -62,24 +59,26 @@ const user = (text: string): Message => ({ id: ++msgId, from: "user", text });
  * DALFON AI: de bol rechtsonder, het paneel met keuzes, en de kleine tekstballon voor tips en de
  * rondleiding. Werkt volledig zonder taalmodel (beslisboom in flows.json); vrije tekst is voorbereid.
  */
-export function Assistant() {
+function Assistant() {
+  const { lang, page, ui } = useSite();
+  const t = ui.ai;
+  const flows = useMemo(() => localizeFlows(flowsJson as Flows, ui.ai.flow), [ui]);
   const intro = useDD((s) => s.intro);
   const open = useDD((s) => s.assistantOpen);
   const setOpen = useDD((s) => s.setAssistantOpen);
   const openAssistant = useDD((s) => s.openAssistant);
-  const path = usePathname();
   const router = useRouter();
   const reduce = useDD((s) => s.settings.reduceMotion);
   const voice = useDD((s) => s.settings.voice);
 
-  const [chat, setChat] = useState<Chat>(() => startChat(FLOWS));
+  const [chat, setChat] = useState<Chat>(() => startChat(flows));
   const [messages, setMessages] = useState<Message[]>([]);
   const [thinking, setThinking] = useState(false);
   const [typing, setTyping] = useState(false);
   const [talking, setTalking] = useState(false);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
-  const [sendError, setSendError] = useState<string | null>(null);
+  const [sendError, setSendError] = useState<LeadError | null>(null);
   const [contact, setContact] = useState<Contact>({ name: "", email: "", company: "", message: "" });
   const [bubble, setBubble] = useState<Bubble | null>(null);
   const [tour, setTour] = useState<number | null>(null);
@@ -88,7 +87,7 @@ export function Assistant() {
   const startTour = useRef<((i: number | null) => void) | null>(null);
 
   const orbRef = useRef<HTMLButtonElement>(null);
-  const shownPages = useRef(new Set<string>());
+  const shownPages = useRef(new Set<Page>());
   const nudges = useRef(0);
   const voiceRef = useRef(voice);
   const greeted = useRef(false);
@@ -98,11 +97,31 @@ export function Assistant() {
     voiceRef.current = voice;
   }, [voice]);
 
+  // Wisselt de bezoeker van taal, dan begint de assistent opnieuw: paneel dicht en stil.
+  useEffect(
+    () => () => {
+      stopSpeaking();
+      useDD.getState().setAssistantOpen(false);
+    },
+    [],
+  );
+
+  const aloud = useCallback(
+    (text: string) => {
+      if (voiceRef.current) speak(text, ui.locale, () => setTalking(true), () => setTalking(false));
+    },
+    [ui],
+  );
+
   /** Een bericht van de assistent: tonen (typend) en, als spraak aan staat, uitspreken. */
-  const say = useCallback((text: string) => {
-    setMessages((m) => [...m, ai(text)]);
-    if (voiceRef.current) speak(text, () => setTalking(true), () => setTalking(false));
-  }, []);
+  const say = useCallback(
+    (text: string) => {
+      setMessages((m) => [...m, ai(text)]);
+      aloud(text);
+    },
+    [aloud],
+  );
+  const welcome = useCallback(() => say(`${greeting(new Date().getHours(), t.greetings)} ${nodeById(flows, flows.start).say}`), [say, flows, t]);
 
   const pick = useCallback(
     (option: FlowOption, current: Chat) => {
@@ -123,12 +142,12 @@ export function Assistant() {
         () => {
           setThinking(false);
           setChat(next);
-          say(nodeById(FLOWS, next.node).say);
+          say(nodeById(flows, next.node).say);
         },
         reduce ? 0 : 450,
       );
     },
-    [reduce, say, setOpen],
+    [reduce, say, setOpen, flows],
   );
 
   // Openen: begroeten bij de eerste keer, eventueel meteen een keuze uit het startmenu maken.
@@ -138,18 +157,18 @@ export function Assistant() {
       setBubble(null);
       if (!greeted.current) {
         greeted.current = true;
-        say(`${greeting(new Date().getHours())} ${nodeById(FLOWS, FLOWS.start).say}`);
+        welcome();
       }
       if (startWith !== null) {
-        const option = nodeById(FLOWS, FLOWS.start).options[startWith];
-        const fresh = startChat(FLOWS);
+        const option = nodeById(flows, flows.start).options[startWith];
+        const fresh = startChat(flows);
         setChat(fresh);
         setSent(false);
         if (option) pick(option, fresh);
         useDD.setState({ assistantEntry: null });
       }
     },
-    [pick, say],
+    [pick, welcome, flows],
   );
   useEffect(
     () =>
@@ -168,27 +187,27 @@ export function Assistant() {
   }, [setOpen]);
 
   const restart = useCallback(() => {
-    const fresh = startChat(FLOWS);
+    const fresh = startChat(flows);
     setChat(fresh);
     setSent(false);
     setMessages([]);
-    say(`${greeting(new Date().getHours())} ${nodeById(FLOWS, FLOWS.start).say}`);
-  }, [say]);
+    welcome();
+  }, [welcome, flows]);
 
   const goBack = useCallback(() => {
     const prev = back(chat);
     if (prev === chat) return;
     sfx.click();
     setChat(prev);
-    say(nodeById(FLOWS, prev.node).say);
-  }, [chat, say]);
+    say(nodeById(flows, prev.node).say);
+  }, [chat, say, flows]);
 
   const freeText = useCallback(
     (text: string) => {
       setMessages((m) => [...m, user(text)]);
-      say(answerFreeText(text));
+      say(answerFreeText(text, ui));
     },
-    [say],
+    [say, ui],
   );
 
   const submitContact = useCallback(
@@ -196,35 +215,35 @@ export function Assistant() {
       setContact(c);
       const next = goTo(chat, "samenvatting");
       setChat(next);
-      say(nodeById(FLOWS, "samenvatting").say);
+      say(nodeById(flows, "samenvatting").say);
     },
-    [chat, say],
+    [chat, say, flows],
   );
 
   const submitLead = useCallback(async () => {
     setSending(true);
     setThinking(true);
     setSendError(null);
-    const res = await sendLead({ ...toLead(chat, contact), website: "", started });
+    const res = await sendLead({ ...toLead(chat, contact, lang), website: "", started });
     setSending(false);
     setThinking(false);
     if (res.ok) {
       setSent(true);
       sfx.ok();
-      say(`Bedankt, ${contact.name.trim()}. We nemen snel contact met je op.`);
+      say(ui.form.thanks(contact.name.trim()));
     } else {
       setSendError(res.error);
     }
-  }, [chat, contact, say, started]);
+  }, [chat, contact, say, started, lang, ui]);
 
   // Een tip per pagina: na een tijdje rondkijken, hooguit twee per bezoek, niet als het paneel open is.
   useEffect(() => {
     if (intro !== "done" || open || tour !== null) return;
-    const nudge = nudgeFor(path);
-    if (!nudge || shownPages.current.has(path) || nudges.current >= MAX_NUDGES) return;
+    const nudge = nudgeFor(page, ui);
+    if (!nudge || !page || shownPages.current.has(page) || nudges.current >= MAX_NUDGES) return;
     const t = window.setTimeout(() => {
       if (useDD.getState().assistantOpen) return;
-      shownPages.current.add(path);
+      shownPages.current.add(page);
       nudges.current += 1;
       setBubble({ text: nudge.text, actions: [{ label: nudge.yes, run: () => openAssistant(nudge.entry) }] });
     }, NUDGE_AFTER);
@@ -233,7 +252,7 @@ export function Assistant() {
       // Een tip hoort bij de pagina waar ze verscheen.
       setBubble(null);
     };
-  }, [path, intro, open, tour, openAssistant]);
+  }, [page, ui, intro, open, tour, openAssistant]);
 
   // Eén keer per sessie proactief: na 8 s niets doen, of als de muis het venster bovenaan verlaat.
   useEffect(() => {
@@ -243,8 +262,8 @@ export function Assistant() {
       if (touring.current || useDD.getState().assistantOpen || readJSON<boolean>(PROACTIVE_KEY, "session") === true) return;
       writeJSON(PROACTIVE_KEY, true, "session");
       setBubble({
-        text: `${greeting(new Date().getHours())} Heb je hulp nodig bij je project?`,
-        actions: [{ label: "Ja, help me", run: () => openAssistant() }],
+        text: `${greeting(new Date().getHours(), t.greetings)} ${t.offer}`,
+        actions: [{ label: t.buttons.help, run: () => openAssistant() }],
       });
       cleanup();
     };
@@ -265,36 +284,36 @@ export function Assistant() {
     document.addEventListener("mouseout", exit);
     reset();
     return cleanup;
-  }, [intro, openAssistant]);
+  }, [intro, openAssistant, t]);
 
   // Rondleiding: pagina per pagina, met uitleg in de ballon.
   const tourStep = useCallback(
     (i: number | null) => {
       window.clearTimeout(tourTimer.current);
       setTour(i);
-      touring.current = i !== null && i < TOUR.length;
+      touring.current = i !== null && i < NAV.length;
       if (i === null) return;
-      if (i >= TOUR.length) {
+      if (i >= NAV.length) {
         setTour(null);
         setBubble({
-          text: "Dat was de rondleiding. Zal ik je helpen een project te starten?",
-          actions: [{ label: "Ja, start", run: () => openAssistant() }],
+          text: t.tourEnd,
+          actions: [{ label: t.buttons.start, run: () => openAssistant() }],
         });
         return;
       }
-      const step = TOUR[i];
-      router.push(step.href);
+      const text = t.tour[i];
+      router.push(href(lang, NAV[i]));
       setBubble({
-        text: step.say,
+        text,
         actions: [
-          { label: i === TOUR.length - 1 ? "Klaar" : "Volgende", run: () => startTour.current?.(i + 1) },
-          { label: "Stop", run: () => startTour.current?.(null) },
+          { label: i === NAV.length - 1 ? t.buttons.done : t.buttons.next, run: () => startTour.current?.(i + 1) },
+          { label: t.buttons.stop, run: () => startTour.current?.(null) },
         ],
       });
-      if (voiceRef.current) speak(step.say, () => setTalking(true), () => setTalking(false));
+      aloud(text);
       tourTimer.current = window.setTimeout(() => startTour.current?.(i + 1), 7000);
     },
-    [router, openAssistant],
+    [router, openAssistant, aloud, lang, t],
   );
   useEffect(() => {
     startTour.current = tourStep;
@@ -302,14 +321,14 @@ export function Assistant() {
   }, [tourStep]);
 
   const state: OrbState = thinking ? "thinking" : typing || talking ? "speaking" : open ? "listening" : "idle";
-  const node = nodeById(FLOWS, chat.node);
+  const node = nodeById(flows, chat.node);
 
   return (
     <>
       {bubble && !open && (
         <div
           role="status"
-          className="dd-glass dd-corners fixed bottom-24 right-5 z-[45] w-[min(330px,calc(100vw-2.5rem))] rounded-xl p-4 sm:bottom-28 sm:right-7"
+          className="dd-glass dd-corners ![background:rgb(4_10_19/0.97)] fixed bottom-24 right-5 z-[45] w-[min(330px,calc(100vw-2.5rem))] rounded-xl p-4 sm:bottom-28 sm:right-7"
         >
           <p className="dd-label mb-1.5 text-dd-cyan">DALFON AI</p>
           <p className="text-[14.5px] leading-relaxed text-dd-text">{bubble.text}</p>
@@ -331,17 +350,18 @@ export function Assistant() {
                 setBubble(null);
                 tourStep(null);
               }}>
-              {tour !== null ? "Sluiten" : "Nee, bedankt"}
+              {tour !== null ? t.buttons.closeBubble : t.buttons.no}
             </button>
           </div>
         </div>
       )}
       {open && (
         <AssistantPanel
+          ui={ui}
           node={node}
           chat={chat}
           messages={messages}
-          summary={summaryLines(chat)}
+          summary={summaryLines(chat, t.summary)}
           contact={contact}
           busy={thinking || sending}
           sent={sent}
@@ -357,7 +377,12 @@ export function Assistant() {
           onTyping={setTyping}
         />
       )}
-      <AssistantOrb ref={orbRef} state={state} open={open} onClick={() => (open ? close() : openAssistant())} />
+      <AssistantOrb ref={orbRef} t={t} state={state} open={open} onClick={() => (open ? close() : openAssistant())} />
     </>
   );
+}
+
+/** De assistent in de taal van de pagina. Bij een andere taal begint hij met een nieuw gesprek. */
+export function LocalAssistant() {
+  return <Assistant key={useSite().lang} />;
 }

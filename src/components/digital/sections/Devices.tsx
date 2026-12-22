@@ -1,3 +1,6 @@
+import type { Pages } from "@/lib/digital/i18n/types";
+
+type Screens = Pages["screens"];
 
 /* Voorbeeldschermen: kleine, bewegende interfaces in SVG en CSS (digital.css: .dd-ui-…). Puur illustratie. */
 
@@ -72,7 +75,7 @@ function AppScreen() {
   );
 }
 
-function ChatScreen() {
+function ChatScreen({ screens }: { screens: Screens }) {
   const bubble = "dd-ui-msg fill-[#0f2a42]";
   return (
     <svg viewBox="0 0 260 195" className="h-full w-full" aria-hidden="true" fontFamily="var(--font-sans)" fontSize="10.5">
@@ -83,7 +86,7 @@ function ChatScreen() {
       <path d="M0 36h260" stroke={line} />
       <g className="dd-ui-msg" style={{ "--n": 0 } as React.CSSProperties}>
         <rect x="104" y="46" width="144" height="24" rx="9" fill="#00b8d4" />
-        <text x="115" y="62" fill="#02141c">Kan ik donderdag komen?</text>
+        <text x="115" y="62" fill="#02141c">{screens.question}</text>
       </g>
       <g className="dd-ui-dots" fill="#7df4ff">
         <circle cx="20" cy="88" r="2.5" />
@@ -91,8 +94,8 @@ function ChatScreen() {
         <circle cx="38" cy="88" r="2.5" />
       </g>
       <g className={bubble} style={{ "--n": 1 } as React.CSSProperties}>
-        <rect x="12" y="77" width="152" height="24" rx="9" />
-        <text x="22" y="93" fill="#e6f7ff">Ja, er is nog plaats. Kies een uur:</text>
+        <rect x="12" y="77" width="178" height="24" rx="9" />
+        <text x="22" y="93" fill="#e6f7ff">{screens.answer}</text>
       </g>
       <g className="dd-ui-msg" style={{ "--n": 2 } as React.CSSProperties}>
         {["10:00", "14:30", "16:00"].map((h, i) => (
@@ -106,31 +109,26 @@ function ChatScreen() {
       </g>
       <g className={bubble} style={{ "--n": 3 } as React.CSSProperties}>
         <rect x="12" y="142" width="172" height="36" rx="9" stroke="#ffb547" strokeOpacity=".7" />
-        <text x="22" y="157" fill="#ffc983">Afspraak ingepland</text>
-        <text x="22" y="170" fill="#e6f7ff">Donderdag, 14:30</text>
+        <text x="22" y="157" fill="#ffc983">{screens.booked}</text>
+        <text x="22" y="170" fill="#e6f7ff">{screens.when}</text>
       </g>
     </svg>
   );
 }
 
 /** Automatisering: een pakketje loopt door de stappen van een workflow. */
-function FlowScreen() {
-  const nodes: [number, number, string][] = [
-    [14, 80, "Formulier"],
-    [120, 80, "Klantenlijst"],
-    [226, 30, "Bevestiging"],
-    [226, 130, "Bericht op gsm"],
-  ];
+function FlowScreen({ screens }: { screens: Screens }) {
+  const places = [[14, 80], [120, 80], [226, 30], [226, 130]];
   return (
     <svg viewBox="0 0 320 200" width="100%" height="100%" fontFamily="var(--font-sans)" fontSize="9.5">
       <rect width="320" height="200" fill="#060d18" />
       <path d="M94 97h26M200 97c16 0 10-50 26-50M200 97c16 0 10 50 26 50" fill="none" stroke="#1d5a78" strokeWidth="1.6" />
-      {nodes.map(([x, y, name], i) => (
-        <g key={name} className="dd-ui-node" style={{ "--n": i < 2 ? i : 2 } as React.CSSProperties}>
+      {places.map(([x, y], i) => (
+        <g key={i} className="dd-ui-node" style={{ "--n": i < 2 ? i : 2 } as React.CSSProperties}>
           <rect x={x} y={y} width="80" height="34" rx="8" fill="#0b1b2e" stroke="#00e5ff" strokeOpacity=".55" />
           <circle cx={x + 13} cy={y + 17} r="4" fill={i === 0 ? "#ffb547" : "#00e5ff"} />
-          <text x={x + 22} y={y + 20.5} fill="#e6f7ff" fontSize={name.length > 12 ? 7.6 : 9}>
-            {name}
+          <text x={x + 22} y={y + 20.5} fill="#e6f7ff" fontSize={screens.flow[i].length > 11 ? 7.4 : 9}>
+            {screens.flow[i]}
           </text>
         </g>
       ))}
@@ -140,22 +138,24 @@ function FlowScreen() {
   );
 }
 
-const FRAME = {
-  laptop: { box: "aspect-[16/10] w-full max-w-[320px] rounded-[12px]", screen: <ShopScreen /> },
-  phone: { box: "aspect-[1/2] h-full rounded-[22px]", screen: <AppScreen /> },
-  tablet: { box: "aspect-[4/3] w-full max-w-[290px] rounded-[16px]", screen: <ChatScreen /> },
-  flow: { box: "aspect-[16/10] w-full max-w-[320px] rounded-[12px]", screen: <FlowScreen /> },
-} as const;
+const FRAME: Record<"laptop" | "phone" | "tablet" | "flow", { box: string; Screen: (p: { screens: Screens }) => React.ReactNode }> = {
+  laptop: { box: "aspect-[16/10] w-full max-w-[320px] rounded-[12px]", Screen: ShopScreen },
+  phone: { box: "aspect-[1/2] h-full rounded-[22px]", Screen: AppScreen },
+  tablet: { box: "aspect-[4/3] w-full max-w-[290px] rounded-[16px]", Screen: ChatScreen },
+  flow: { box: "aspect-[16/10] w-full max-w-[320px] rounded-[12px]", Screen: FlowScreen },
+};
 
 /** Welk voorbeeldscherm bij welke dienst hoort. */
 export const DEVICE_FOR = { web: "laptop", app: "phone", chatbot: "tablet", automation: "flow" } as const;
 
 /** Een toestel met een bewegend voorbeeldscherm. Staat stil zolang het buiten beeld is (data-live). */
-export function Device({ kind, large = false }: { kind: keyof typeof FRAME; large?: boolean }) {
-  const { box, screen } = FRAME[kind];
+export function Device({ kind, screens, large = false }: { kind: keyof typeof FRAME; screens: Screens; large?: boolean }) {
+  const { box, Screen } = FRAME[kind];
   return (
     <div data-live aria-hidden="true" className={`flex items-center justify-center ${large ? "h-[clamp(260px,62vw,400px)]" : "h-[230px]"}`}>
-      <div className={`dd-device relative overflow-hidden ${large ? box.replace(/max-w-\[\d+px\]/, "max-w-[520px]") : box}`}>{screen}</div>
+      <div className={`dd-device relative overflow-hidden ${large ? box.replace(/max-w-\[\d+px\]/, "max-w-[520px]") : box}`}>
+        <Screen screens={screens} />
+      </div>
     </div>
   );
 }

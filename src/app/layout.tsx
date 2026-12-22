@@ -4,6 +4,8 @@ import "@fontsource-variable/red-hat-display/index.css";
 import "@fontsource-variable/space-grotesk/index.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
 import "./globals.css";
+import { headers } from "next/headers";
+import { isLang, LANG_HEADER } from "@/lib/digital/i18n/routes";
 import { appearanceStyle, themeColorFor } from "@/lib/appearance";
 import { readAppearance } from "@/lib/appearance-server";
 
@@ -28,9 +30,11 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const appearance = await readAppearance();
   const { theme, accent } = appearance;
+  // Alleen op de publieke site gezet (zie proxy.ts); het dashboard is altijd Nederlands.
+  const siteLang = (await headers()).get(LANG_HEADER);
   return (
     <html
-      lang="nl-BE"
+      lang={isLang(siteLang) ? siteLang : "nl-BE"}
       data-theme={theme}
       data-accent={accent}
       style={appearanceStyle(appearance) as React.CSSProperties}

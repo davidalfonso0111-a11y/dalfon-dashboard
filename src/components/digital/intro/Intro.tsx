@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import type { SplitText } from "gsap/SplitText";
-import { BOOT_LINES, COMPANY } from "@/lib/digital/content";
+import { COMPANY } from "@/lib/digital/content";
+import { useSite } from "@/lib/digital/i18n/useSite";
 import { useDD } from "@/lib/digital/store";
 import { scene, settleScene } from "@/lib/digital/sceneState";
 import { director, sample } from "@/lib/digital/director";
@@ -23,12 +24,10 @@ const MAX_WAIT_SHORT = 1500;
 /** De laadbalk verschijnt pas als het laden langer duurt dan dit (anders flitst ze kort). */
 const LOADER_DELAY = 300;
 
-const BOOT = BOOT_LINES.map((line) => {
+const parseBoot = (line: string) => {
   const ok = line.endsWith(" OK");
   return { value: ok ? line.slice(0, -3) : line, ok };
-});
-
-const LOADER_LINES = ["Shaders compileren", "Deeltjes klaarzetten", "Lettertypes laden"];
+};
 
 declare global {
   interface Window {
@@ -52,6 +51,8 @@ function chooseMode(reduce: boolean, webgl: boolean, seen: boolean): Mode {
  * springen meteen naar het einde.
  */
 export function Intro() {
+  const { ui } = useSite();
+  const boot = ui.intro.boot.map(parseBoot);
   const hydrated = useDD((s) => s.hydrated);
   const webgl = useDD((s) => s.webgl);
   const sceneReady = useDD((s) => s.sceneReady);
@@ -149,7 +150,7 @@ export function Intro() {
       bootLines: Array.from(r.querySelectorAll<HTMLElement>("[data-boot-line]")).map((li, i) => ({
         text: li.querySelector<HTMLElement>("[data-boot-text]")!,
         ok: li.querySelector<HTMLElement>("[data-boot-ok]"),
-        value: BOOT[i].value,
+        value: parseBoot(ui.intro.boot[i]).value,
       })),
       frame: q("[data-intro-frame]"),
       mark: q("[data-intro-mark]"),
@@ -157,6 +158,7 @@ export function Intro() {
       markSub: q("[data-intro-mark] [data-mark-sub]"),
       tagline: q("[data-intro-tagline]"),
       taglineText: q("[data-intro-tagline-text]"),
+      taglineValue: ui.intro.tagline,
     };
     setShowLoader(false);
     const { tl, split } = mode === "full" ? fullTimeline(els, markPx) : shortTimeline(els, markPx);
@@ -170,7 +172,7 @@ export function Intro() {
     if (process.env.NODE_ENV !== "production") window.__ddIntroTl = tl;
     if (t !== null) tl.seek(parseFloat(t), true);
     else tl.play(0);
-  }, [mode, sceneReady, webgl, timedOut, fontsReady, markPx, finish]);
+  }, [mode, sceneReady, webgl, timedOut, fontsReady, markPx, finish, ui]);
 
   // Toch naar een andere pagina (bijvoorbeeld met "vorige")? Dan stopt de intro.
   const path = usePathname();
@@ -208,7 +210,7 @@ export function Intro() {
         {/* BOOT: terminalregels linksboven */}
         <div data-intro-boot className="absolute left-5 top-6 font-mono text-[12.5px] leading-6 text-dd-cyan sm:left-10 sm:top-10 sm:text-[13.5px]">
           <ul>
-            {BOOT.map((line, i) => (
+            {boot.map((line, i) => (
               <li key={i} data-boot-line>
                 <span className="text-dd-muted">{">"} </span>
                 <span data-boot-text />
@@ -229,9 +231,9 @@ export function Intro() {
           <span className="dd-readout absolute left-4 top-3">DALFON OS · v1.0</span>
           <span className="dd-readout absolute right-4 top-3 hidden sm:block">SYS.READY</span>
           <span className="dd-readout absolute bottom-16 left-4">
-            {COMPANY.lat.toFixed(4)}° N · {COMPANY.lon.toFixed(4)}° O
+            {COMPANY.lat.toFixed(4)}° N · {COMPANY.lon.toFixed(4)}° E
           </span>
-          <span className="dd-readout absolute bottom-28 right-4 hidden sm:block">{COMPANY.city.toUpperCase()} · BE</span>
+          <span className="dd-readout absolute bottom-28 right-4 hidden sm:block">{ui.hud.city.toUpperCase()} · BE</span>
         </div>
 
         {/* Woordmerk in HTML: neemt het over van het deeltjeslogo en vliegt naar de navbalk */}
@@ -251,14 +253,14 @@ export function Intro() {
 
         {showLoader && intro === "loading" && (
           <div className="absolute inset-0 grid place-items-center">
-            <Loader progress={progress} lines={LOADER_LINES} />
+            <Loader progress={progress} label={ui.intro.loadingScene} title={ui.intro.loading} lines={ui.intro.lines} />
           </div>
         )}
       </div>
       {/* Altijd bereikbaar tijdens de intro; verborgen tot het inline script de intro aanzet. */}
       <div data-intro-root className="fixed bottom-5 right-5 z-[70] sm:bottom-20 sm:right-8">
         <button type="button" onClick={skip} className="dd-btn dd-btn-ghost !h-10 !px-4 !text-[13px]">
-          Intro overslaan
+          {ui.intro.skip}
         </button>
       </div>
     </>

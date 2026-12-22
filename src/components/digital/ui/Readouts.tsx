@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import { telemetry } from "@/lib/digital/sceneState";
 
 /** Echte meetwaarden voor de HUD: de tijd in Antwerpen en de beeldsnelheid van dit toestel. */
-export function useAntwerpTime() {
+export function useAntwerpTime(locale: string) {
   const [now, setNow] = useState<string>("--:--:--");
   useEffect(() => {
-    const fmt = new Intl.DateTimeFormat("nl-BE", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Europe/Brussels" });
+    const fmt = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Europe/Brussels" });
     const tick = () => setNow(fmt.format(new Date()));
     const id = window.setInterval(tick, 1000);
     const first = window.setTimeout(tick, 0);
@@ -15,7 +15,7 @@ export function useAntwerpTime() {
       window.clearInterval(id);
       window.clearTimeout(first);
     };
-  }, []);
+  }, [locale]);
   return now;
 }
 
