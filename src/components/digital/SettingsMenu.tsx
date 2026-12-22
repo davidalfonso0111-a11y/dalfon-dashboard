@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useDD } from "@/lib/digital/store";
 import { sfx } from "@/lib/digital/audio";
 import { speechAvailable } from "@/lib/digital/speech";
+import { useSite } from "@/lib/digital/i18n/useSite";
 import { Toggle } from "./ui/Toggle";
+import { useDismiss } from "./ui/useDismiss";
 
 /** Tandwiel in de navbar met de instellingen: geluid, spraak, minder animaties, 3D in hoge kwaliteit. */
 export function SettingsMenu() {
@@ -12,38 +14,19 @@ export function SettingsMenu() {
   const settings = useDD((s) => s.settings);
   const setSetting = useDD((s) => s.setSetting);
   const markInteracted = useDD((s) => s.markInteracted);
-  const ref = useRef<HTMLDivElement>(null);
-  const btnRef = useRef<HTMLButtonElement>(null);
+  const t = useSite().ui.settings;
+  const { root, button } = useDismiss(open, () => setOpen(false));
   const [canSpeak] = useState(() => typeof window !== "undefined" && speechAvailable());
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        btnRef.current?.focus();
-      }
-    };
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
   return (
-    <div ref={ref} className="relative">
+    <div ref={root} className="relative">
       <button
-        ref={btnRef}
+        ref={button}
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="dd-settings"
-        aria-label="Instellingen"
+        aria-label={t.title}
         onClick={() => {
           markInteracted();
           setOpen((o) => !o);
@@ -60,13 +43,13 @@ export function SettingsMenu() {
         <div
           id="dd-settings"
           role="dialog"
-          aria-label="Instellingen"
+          aria-label={t.title}
           className="fixed inset-x-3 top-[68px] z-50 max-h-[calc(100svh-84px)] space-y-2 overflow-y-auto overscroll-contain sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[340px] rounded-2xl border border-[rgb(0_229_255/0.3)] bg-[rgb(4_9_17/0.98)] p-3 shadow-[0_20px_60px_-20px_rgb(0_229_255/0.45)]"
         >
-          <p className="dd-label px-1 pb-1 pt-0.5">Instellingen</p>
+          <p className="dd-label px-1 pb-1 pt-0.5">{t.title}</p>
           <Toggle
-            label="Geluid"
-            description="Zachte interfacegeluiden, live gegenereerd."
+            label={t.sound[0]}
+            description={t.sound[1]}
             checked={settings.sound}
             onChange={(v) => {
               setSetting("sound", v);
@@ -74,21 +57,21 @@ export function SettingsMenu() {
             }}
           />
           <Toggle
-            label="Spraak van DALFON AI"
-            description={canSpeak ? "De assistent leest zijn berichten voor." : "Je browser ondersteunt geen spraak."}
+            label={t.voice[0]}
+            description={canSpeak ? t.voice[1] : t.noVoice}
             checked={settings.voice && canSpeak}
             disabled={!canSpeak}
             onChange={(v) => setSetting("voice", v)}
           />
           <Toggle
-            label="Animaties verminderen"
-            description="Geen intro en een stilstaande scène."
+            label={t.motion[0]}
+            description={t.motion[1]}
             checked={settings.reduceMotion}
             onChange={(v) => setSetting("reduceMotion", v)}
           />
           <Toggle
-            label="3D in hoge kwaliteit"
-            description="Meer deeltjes en effecten. Zet uit op een trager toestel."
+            label={t.quality[0]}
+            description={t.quality[1]}
             checked={settings.highQuality}
             onChange={(v) => setSetting("highQuality", v)}
           />

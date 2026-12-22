@@ -483,10 +483,20 @@ domein dalfonwork.shop wordt `/` later automatisch `/digital` (zie `landingRewri
 | Adres | Inhoud |
 | --- | --- |
 | `/digital` | Home: intro, de vier diensten, concepten |
-| `/digital/diensten` | Overzicht van de diensten |
-| `/digital/diensten/websites`, `/apps`, `/chatbots`, `/automatisering` | Eén dienst, breed uitgelegd (teksten in `src/lib/digital/services.ts`) |
-| `/digital/over-ons` | Wie we zijn, werkwijze, technologie |
-| `/digital/contact` | WhatsApp, telefoon, e-mail en het formulier (`?dienst=app` zet de keuze klaar) |
+| `/digital/services` | Overzicht van de diensten |
+| `/digital/services/websites`, `/apps`, `/chatbots`, `/automation` | Eén dienst, breed uitgelegd |
+| `/digital/about` | Wie we zijn, werkwijze, technologie |
+| `/digital/contact` | WhatsApp, telefoon, e-mail en het formulier (`?service=app` zet de keuze klaar) |
+
+**Talen**
+
+Engels is de standaard en staat op `/digital`. De andere talen hebben dezelfde pagina's onder
+`/digital/nl`, `/digital/fr`, `/digital/de` en `/digital/es`. De bezoeker wisselt met de knop in de bovenbalk.
+
+- Teksten: één bestand per taal in `src/lib/digital/i18n/` (`ui` = menu, formulier, assistent en intro; `pages` = de pagina's).
+  Verander je iets in één taal, pas dan ook de andere aan. `tests/talen.test.ts` ziet het als er een tekst ontbreekt.
+- Adressen: `src/lib/digital/i18n/routes.ts`. De oude Nederlandse adressen (`/digital/diensten`, …) sturen door.
+- Aanvragen komen altijd in het Nederlands binnen in het dashboard, met de taal van de bezoeker erbij.
 
 De 3D, het menu en de assistent staan in `src/app/digital/layout.tsx`. Ze blijven staan als je van
 pagina wisselt; de camera vliegt gewoon door.
@@ -541,9 +551,10 @@ hierboven bij Project → Settings → Environment Variables en klik daarna op R
 - `src/components/digital/intro/` – energiekern, deeltjeslogo, schokgolf en de tijdlijnen van de intro.
 - `src/components/digital/scene/` – de 3D-scène (eigen chunk), camera, nabewerking en `PageDirector` (meet secties, laat blokken verschijnen).
 - `src/components/digital/assistant/` – DALFON AI. De vragen en antwoorden staan in `flows.json`
-  (`{ id, say, options: [{ label, next, set }] }`); aanpassen kan zonder code. Vrije tekst gaat naar
+  (`{ id, say, options: [{ label, next, set }] }`), in het Nederlands. De vertalingen staan per taal bij `ai.flow`,
+  met de knoppen in dezelfde volgorde. Vrije tekst gaat naar
   `answerFreeText` in `src/lib/digital/assistant.ts`, de plek voor een taalmodel later.
-- `src/lib/digital/content.ts` – alle teksten, diensten, werkwijze en de concepten bij Projecten.
+- `src/lib/digital/i18n/` – alle teksten, per taal. `src/lib/digital/content.ts` – contactgegevens en technologieën.
 
 **Prestaties en terugval**
 

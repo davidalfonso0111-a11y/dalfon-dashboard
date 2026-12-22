@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import flowsJson from "../src/components/digital/assistant/flows.json";
-import { back, choose, goTo, greeting, nodeById, startChat, summaryLines, toLead, validateFlows, type Flows } from "../src/lib/digital/assistant";
+import { UI } from "../src/lib/digital/i18n/ui";
+import { back, choose, goTo, greeting, localizeFlows, nodeById, startChat, summaryLines, toLead, validateFlows, type Flows } from "../src/lib/digital/assistant";
 import { leadSchema } from "../src/lib/aanvragen/schema";
 
 const FLOWS = flowsJson as Flows;
@@ -17,10 +18,10 @@ describe("DALFON AI", () => {
   });
 
   it("begroet volgens het uur", () => {
-    expect(greeting(8)).toBe("Goedemorgen.");
-    expect(greeting(14)).toBe("Goedemiddag.");
-    expect(greeting(21)).toBe("Goedenavond.");
-    expect(greeting(2)).toBe("Goedenavond.");
+    expect(greeting(8, UI.nl.ai.greetings)).toBe("Goedemorgen.");
+    expect(greeting(14, UI.nl.ai.greetings)).toBe("Goedemiddag.");
+    expect(greeting(21, UI.nl.ai.greetings)).toBe("Goedenavond.");
+    expect(greeting(2, UI.nl.ai.greetings)).toBe("Goedenavond.");
   });
 
   it("webshop-traject tot een geldige lead", () => {
@@ -32,10 +33,26 @@ describe("DALFON AI", () => {
     c = choose(c, opt("timing", "Zo snel mogelijk"));
     expect(c.node).toBe("gegevens");
     c = goTo(c, "samenvatting");
-    expect(summaryLines(c)).toContainEqual(["Huisstijl", "Deels"]);
-    const lead = toLead(c, { name: "Test", email: "test@voorbeeld.be", company: "", message: "" });
+    expect(summaryLines(c, UI.nl.ai.summary)).toContainEqual(["Huisstijl", "Deels"]);
+    const lead = toLead(c, { name: "Test", email: "test@voorbeeld.be", company: "", message: "" }, "nl");
     expect(lead).toMatchObject({ source: "assistant", kind: "webshop", budget: "2500-7500", timing: "asap" });
-    expect(lead.details).toEqual({ type: "Webshop", huisstijl: "Deels" });
+    expect(lead.details).toEqual({ taal: "Nederlands", type: "Webshop", huisstijl: "Deels" });
+    expect(leadSchema.safeParse(lead).success).toBe(true);
+  });
+
+  it("toont het gesprek in de taal van de bezoeker, maar bewaart de aanvraag in het Nederlands", () => {
+    const fr = localizeFlows(FLOWS, UI.fr.ai.flow);
+    const at = (node: string, i: number) => nodeById(fr, node).options[i];
+    let c = choose(startChat(fr), at("start", 0));
+    c = choose(c, at("website_type", 0));
+    c = choose(c, at("website_huisstijl", 2));
+    expect(summaryLines(c, UI.fr.ai.summary)).toEqual([
+      ["Quoi", "Un site web ou une boutique en ligne"],
+      ["Type de site", "Site d'entreprise"],
+      ["Identité visuelle", "En partie"],
+    ]);
+    const lead = toLead(c, { name: "A", email: "a@b.be", company: "", message: "" }, "fr");
+    expect(lead.details).toEqual({ taal: "Frans", type: "Bedrijfssite", huisstijl: "Deels" });
     expect(leadSchema.safeParse(lead).success).toBe(true);
   });
 
@@ -52,7 +69,7 @@ describe("DALFON AI", () => {
   });
 
   it("zonder keuzes wordt het 'other' met onbekend budget", () => {
-    const lead = toLead(startChat(FLOWS), { name: "A", email: "a@b.be", company: "", message: "" });
+    const lead = toLead(startChat(FLOWS), { name: "A", email: "a@b.be", company: "", message: "" }, "en");
     expect(lead).toMatchObject({ kind: "other", budget: "unknown", timing: "unknown" });
   });
 });

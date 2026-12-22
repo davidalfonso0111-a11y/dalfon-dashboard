@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { useSite } from "@/lib/digital/i18n/useSite";
 import { useDD } from "@/lib/digital/store";
 import { setSoundEnabled } from "@/lib/digital/audio";
 import { stopSpeaking } from "@/lib/digital/speech";
@@ -24,6 +25,13 @@ export function DigitalRoot({ children }: { children: ReactNode }) {
   const [first] = useState(path);
   const [moved, setMoved] = useState(false);
   if (!moved && path !== first) setMoved(true);
+
+  const { lang } = useSite();
+
+  // De root-layout zet de taal bij het laden; bij wisselen in de browser doen we het hier.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   useEffect(() => {
     hydrate(window.matchMedia("(prefers-reduced-motion: reduce)").matches);

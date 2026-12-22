@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { Chat, Contact, FlowNode, FlowOption } from "@/lib/digital/assistant";
 import { sfx } from "@/lib/digital/audio";
+import type { Ui } from "@/lib/digital/i18n/types";
+import type { LeadError } from "@/lib/digital/send-lead";
 
 export type Message = { id: number; from: "ai" | "user"; text: string };
 
@@ -35,6 +37,7 @@ function Typed({ text, instant, onTyping }: { text: string; instant: boolean; on
 }
 
 type Props = {
+  ui: Ui;
   node: FlowNode;
   chat: Chat;
   messages: Message[];
@@ -42,7 +45,7 @@ type Props = {
   contact: Contact;
   busy: boolean;
   sent: boolean;
-  error: string | null;
+  error: LeadError | null;
   reduce: boolean;
   onPick: (o: FlowOption) => void;
   onBack: () => void;
@@ -56,16 +59,17 @@ type Props = {
 
 /**
  * Glazen HUD-paneel van DALFON AI: het gesprek, grote keuzeknoppen (toetsen 1–9), een veld voor
- * vrije tekst, en de stappen "gegevens" en "samenvatting". Escape sluit, "← Terug" en
- * "Opnieuw beginnen" staan er altijd.
+ * vrije tekst, en de stappen "gegevens" en "samenvatting". Escape sluit, terug en opnieuw
+ * beginnen staan er altijd.
  */
 export function AssistantPanel(p: Props) {
   const { node, messages, busy, sent } = p;
+  const { ai: t, form: f } = p.ui;
   const log = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const [free, setFree] = useState("");
   const [form, setForm] = useState<Contact>(p.contact);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<LeadError | null>(null);
   const lastAi = [...messages].reverse().find((m) => m.from === "ai");
   const options = useMemo(() => (sent || busy || node.input ? [] : node.options), [sent, busy, node]);
 
@@ -105,8 +109,8 @@ export function AssistantPanel(p: Props) {
 
   const sendContact = (e: FormEvent) => {
     e.preventDefault();
-    if (!form.name.trim()) return setFormError("Vul je naam in.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return setFormError("Vul een geldig e-mailadres in.");
+    if (!form.name.trim()) return setFormError("name");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return setFormError("email");
     setFormError(null);
     sfx.click();
     p.onContact({ ...form, name: form.name.trim(), email: form.email.trim() });
@@ -116,16 +120,16 @@ export function AssistantPanel(p: Props) {
     <section
       id="dd-assistant-panel"
       aria-label="DALFON AI"
-      className="dd-glass dd-corners fixed bottom-24 right-3 z-[46] flex max-h-[min(640px,calc(100svh-8rem))] w-[min(410px,calc(100vw-1.5rem))] flex-col rounded-2xl sm:bottom-28 sm:right-7"
+      className="dd-glass dd-corners ![background:rgb(4_10_19/0.97)] fixed bottom-24 right-3 z-[46] flex max-h-[min(640px,calc(100svh-8rem))] w-[min(410px,calc(100vw-1.5rem))] flex-col rounded-2xl sm:bottom-28 sm:right-7"
     >
       <header className="flex items-center justify-between gap-3 border-b border-[rgb(0_229_255/0.18)] px-4 py-3">
         <div>
           <h2 ref={heading} tabIndex={-1} className="font-orbitron text-[15px] font-bold tracking-[0.12em] text-dd-text outline-none">
             DALFON AI
           </h2>
-          <p className="dd-readout">{busy ? "VERWERKEN…" : sent ? "VERZONDEN" : "ONLINE · KIES MET 1–9"}</p>
+          <p className="dd-readout">{busy ? t.busy : sent ? t.sent : t.online}</p>
         </div>
-        <button type="button" onClick={p.onClose} className="dd-btn dd-btn-ghost !h-9 !w-9 !p-0" aria-label="Sluit DALFON AI">
+        <button type="button" onClick={p.onClose} className="dd-btn dd-btn-ghost !h-9 !w-9 !p-0" aria-label={t.close}>
           <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true">
             <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
           </svg>
@@ -152,9 +156,9 @@ export function AssistantPanel(p: Props) {
           <form onSubmit={sendContact} className="space-y-2.5 pt-1" noValidate>
             {(
               [
-                ["name", "Naam", "text", "name"],
-                ["email", "E-mailadres", "email", "email"],
-                ["company", "Bedrijf (optioneel)", "text", "organization"],
+                ["name", f.name, "text", "name"],
+                ["email", f.email, "email", "email"],
+                ["company", f.company, "text", "organization"],
               ] as const
             ).map(([k, label, type, auto]) => (
               <label key={k} className="block">
@@ -164,22 +168,22 @@ export function AssistantPanel(p: Props) {
                   type={type}
                   autoComplete={auto}
                   value={form[k]}
-                  onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.value }))}
+                  onChange={(e) => setForm((x) => ({ ...x, [k]: e.target.value }))}
                   required={k !== "company"}
                 />
               </label>
             ))}
             <label className="block">
-              <span className="dd-label">Bericht (optioneel)</span>
-              <textarea className="dd-field mt-1 min-h-[72px]" value={form.message} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))} />
+              <span className="dd-label">{f.message}</span>
+              <textarea className="dd-field mt-1 min-h-[72px]" value={form.message} onChange={(e) => setForm((x) => ({ ...x, message: e.target.value }))} />
             </label>
             {formError && (
               <p role="alert" className="text-[13.5px] text-dd-gold">
-                {formError}
+                {f.errors[formError]}
               </p>
             )}
             <button type="submit" className="dd-btn dd-btn-primary w-full">
-              Verder naar de samenvatting
+              {t.toSummary}
             </button>
           </form>
         )}
@@ -187,7 +191,7 @@ export function AssistantPanel(p: Props) {
         {node.input === "summary" && !sent && (
           <div className="space-y-3 pt-1">
             <dl className="divide-y divide-[rgb(0_229_255/0.12)] rounded-lg border border-[rgb(0_229_255/0.2)] text-[14px]">
-              {[...p.summary, ["Naam", p.contact.name], ["E-mail", p.contact.email], ...(p.contact.company ? [["Bedrijf", p.contact.company]] : [])].map(
+              {[...p.summary, [f.name, p.contact.name], [f.email, p.contact.email], ...(p.contact.company ? [[f.companyShort, p.contact.company]] : [])].map(
                 ([k, v]) => (
                   <div key={k} className="flex justify-between gap-3 px-3 py-2">
                     <dt className="text-dd-muted">{k}</dt>
@@ -197,11 +201,11 @@ export function AssistantPanel(p: Props) {
               )}
             </dl>
             <button type="button" onClick={p.onSend} disabled={busy} className="dd-btn dd-btn-primary w-full disabled:opacity-60">
-              {busy ? "Versturen…" : "Verstuur"}
+              {busy ? f.sending : t.send}
             </button>
             {p.error && (
               <p role="alert" className="text-[13.5px] leading-relaxed text-dd-gold">
-                {p.error}
+                {f.errors[p.error]}
               </p>
             )}
           </div>
@@ -229,19 +233,19 @@ export function AssistantPanel(p: Props) {
       <footer className="space-y-2 border-t border-[rgb(0_229_255/0.18)] px-4 py-3">
         <form onSubmit={sendFree} className="flex gap-2">
           <label className="sr-only" htmlFor="dd-free">
-            Stel een vraag
+            {t.ask}
           </label>
-          <input id="dd-free" className="dd-field !h-10 flex-1" placeholder="Of typ je vraag…" value={free} onChange={(e) => setFree(e.target.value)} />
+          <input id="dd-free" className="dd-field !h-10 flex-1" placeholder={t.placeholder} value={free} onChange={(e) => setFree(e.target.value)} />
           <button type="submit" className="dd-btn dd-btn-ghost !h-10 !px-3 !text-[12.5px]">
-            Stuur
+            {t.send}
           </button>
         </form>
         <div className="flex justify-between">
           <button type="button" onClick={p.onBack} disabled={p.chat.history.length === 0 || sent} className="text-[13px] text-dd-muted hover:text-dd-cyan disabled:opacity-40">
-            ← Terug
+            ← {t.back}
           </button>
           <button type="button" onClick={p.onRestart} className="text-[13px] text-dd-muted hover:text-dd-cyan">
-            Opnieuw beginnen
+            {t.restart}
           </button>
         </div>
       </footer>

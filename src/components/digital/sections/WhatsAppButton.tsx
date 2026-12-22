@@ -9,9 +9,9 @@ export function WhatsAppIcon({ size = 18 }: { size?: number }) {
 }
 
 /** Opent WhatsApp met een eerste zin die al klaarstaat. */
-export function WhatsAppButton({ text, label = "Stuur een WhatsApp", className = "" }: { text?: string; label?: string; className?: string }) {
+export function WhatsAppButton({ text, label }: { text: string; label: string }) {
   return (
-    <a href={whatsappLink(text)} target="_blank" rel="noopener noreferrer" className={`dd-btn dd-btn-ghost ${className}`}>
+    <a href={whatsappLink(text)} target="_blank" rel="noopener noreferrer" className="dd-btn dd-btn-ghost">
       <WhatsAppIcon />
       {label}
     </a>

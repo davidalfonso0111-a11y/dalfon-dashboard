@@ -3,7 +3,6 @@
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { TextPlugin } from "gsap/TextPlugin";
-import { COMPANY } from "@/lib/digital/content";
 import { sfx, startHum, stopHum } from "@/lib/digital/audio";
 import { heroPose, scene } from "@/lib/digital/sceneState";
 import {
@@ -30,6 +29,7 @@ export type IntroEls = {
   markSub: HTMLElement;
   tagline: HTMLElement;
   taglineText: HTMLElement;
+  taglineValue: string;
 };
 
 function page() {
@@ -190,7 +190,7 @@ export function fullTimeline(el: IntroEls, fontPx: number) {
   tl.fromTo(el.frame, { autoAlpha: 0, scale: 1.03 }, { autoAlpha: 1, scale: 1, duration: 0.5 }, 7.5);
   openHuds(tl, 7.6);
   tl.set(el.tagline, { autoAlpha: 1 }, 7.85);
-  tl.to(el.taglineText, { text: { value: COMPANY.tagline }, duration: 1.25, ease: "none" }, 7.9);
+  tl.to(el.taglineText, { text: { value: el.taglineValue }, duration: 1.25, ease: "none" }, 7.9);
 
   // 9,5–11 s TRANSITION: HTML-logo neemt het over van de deeltjes, vliegt naar de navbalk,
   // camera trekt terug, de kern komt gedimd terug achter de hero en de pagina wordt scrollbaar.

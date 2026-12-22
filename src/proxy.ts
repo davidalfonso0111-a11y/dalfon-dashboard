@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isPublicPath } from "@/lib/auth-rules";
 import { landingRewrite } from "@/lib/aanvragen/logic";
+import { LANG_HEADER, parsePath } from "@/lib/digital/i18n/routes";
 
 /**
  * Draait vóór elk verzoek:
@@ -14,7 +15,11 @@ import { landingRewrite } from "@/lib/aanvragen/logic";
 export async function proxy(request: NextRequest) {
   // Op het eigen domein van Dalfon Digital (zodra gekoppeld in Vercel) toont de voorpagina de landingspage.
   const landing = landingRewrite(request.headers.get("host"), request.nextUrl.pathname);
-  if (landing) return NextResponse.rewrite(new URL(landing, request.url));
+  // De taal van de publieke site voor <html lang>. Altijd zelf zetten, zodat een bezoeker de header niet kan meesturen.
+  const site = landing ?? request.nextUrl.pathname;
+  const isSite = site === "/digital" || site.startsWith("/digital/");
+  request.headers.set(LANG_HEADER, isSite ? parsePath(site).lang : "");
+  if (landing) return NextResponse.rewrite(new URL(landing, request.url), { request });
 
   let response = NextResponse.next({ request });
 

@@ -1,7 +1,7 @@
-import type { Service } from "@/lib/digital/content";
+import type { ServiceId } from "@/lib/digital/i18n/types";
 
 /** Eigen lijniconen per dienst, met een kleine animatie bij hover (zie digital.css: .dd-svc). */
-export function ServiceIcon({ id }: { id: Service["id"] }) {
+export function ServiceIcon({ id }: { id: ServiceId }) {
   const common = { width: 56, height: 56, viewBox: "0 0 56 56", fill: "none", stroke: "currentColor", strokeWidth: 1.5, "aria-hidden": true as const };
   if (id === "web")
     return (
