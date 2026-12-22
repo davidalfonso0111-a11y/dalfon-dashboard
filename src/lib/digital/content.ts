@@ -78,11 +78,11 @@ export const PROCESS = [
   { title: "Lancering & support", text: "We zetten het online en blijven beschikbaar voor onderhoud en uitbreidingen." },
 ];
 
-/** Placeholder-cases: vervang door echte projecten zodra je die mag tonen. */
+/** Concepten met een bewegend voorbeeldscherm. Vervang ze door echte projecten zodra je die mag tonen. */
 export const PROJECTS = [
-  { title: "[Case 1: webshop]", kind: "Webshop", device: "laptop" as const, text: "[Korte omschrijving van het project en het resultaat.]" },
-  { title: "[Case 2: mobiele app]", kind: "App", device: "phone" as const, text: "[Korte omschrijving van het project en het resultaat.]" },
-  { title: "[Case 3: AI-chatbot]", kind: "AI-chatbot", device: "tablet" as const, text: "[Korte omschrijving van het project en het resultaat.]" },
+  { title: "Webshop die meebeweegt", kind: "Concept: webshop", device: "laptop" as const, text: "Producten filteren, in het mandje en afrekenen, zonder dat de pagina herlaadt." },
+  { title: "App voor je team", kind: "Concept: mobiele app", device: "phone" as const, text: "Planning, meldingen en cijfers van de dag, altijd op zak." },
+  { title: "Chatbot die afspraken plant", kind: "Concept: AI-chatbot", device: "tablet" as const, text: "Beantwoordt vragen, stelt een moment voor en zet het in de agenda." },
 ];
 
 export const STACK = [
@@ -116,7 +116,7 @@ export const TOUR: { id: "hero" | "diensten" | "werkwijze" | "projecten" | "stac
   { id: "hero", say: "Welkom in het lab. Hier bouwen we software op maat." },
   { id: "diensten", say: "Dit zijn onze vier diensten: websites, apps, AI-chatbots en automatisering." },
   { id: "werkwijze", say: "Zo werken we: van kennismaking tot lancering, in vijf stappen." },
-  { id: "projecten", say: "Hier komen onze projecten. Deze plekken vullen we binnenkort." },
+  { id: "projecten", say: "Drie concepten van wat we voor je kunnen bouwen. Echte cases volgen." },
   { id: "stack", say: "Met deze technologie bouwen we, rond dezelfde kern." },
   { id: "contact", say: "En hier start je een project. Ik help je graag verder." },
 ];

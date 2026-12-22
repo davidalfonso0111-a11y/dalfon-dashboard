@@ -492,6 +492,16 @@ Handig tijdens het testen:
 - Buiten productie bevriest `&introT=4.2` de intro op 4,2 seconden (voor screenshots).
 - "Minder beweging" in je systeem of in het tandwiel rechtsboven zet intro, 3D-camera en zacht scrollen uit.
 
+**De 3D-kern**
+
+Alles wordt in code berekend, er zijn geen 3D-bestanden.
+
+- `scene/core/geometry.ts`: vormen (252 pantserplaten, gefreesde ringen, de vierdimensionale 24-cel, ruistextuur).
+- `scene/core/Core.tsx`: de kern zelf. `scene/core/Lab.tsx`: studiolicht, vloer, datastromen, nevel en stof.
+- `shaders/core.ts`: plasma, pantserbeweging, bliksems en vloer.
+- `lib/digital/sceneState.ts`: de knoppen waar intro en scroll aan draaien (`explode`, `aperture`, `coreDim`, camera).
+- `lib/digital/quality.ts`: zwaarte per toestel. De site schakelt zelf terug als een toestel het niet vlot haalt.
+
 **Aanvragen (leads)**
 
 Het formulier en de assistent sturen naar `POST /api/lead`. Die bewaart in de tabel `leads`
@@ -517,7 +527,7 @@ hierboven bij Project → Settings → Environment Variables en klik daarna op R
 - `src/components/digital/assistant/` – DALFON AI. De vragen en antwoorden staan in `flows.json`
   (`{ id, say, options: [{ label, next, set }] }`); aanpassen kan zonder code. Vrije tekst gaat naar
   `answerFreeText` in `src/lib/digital/assistant.ts`, de plek voor een taalmodel later.
-- `src/lib/digital/content.ts` – alle teksten, diensten, werkwijze en de placeholder-projecten.
+- `src/lib/digital/content.ts` – alle teksten, diensten, werkwijze en de concepten bij Projecten.
 
 **Prestaties en terugval**
 

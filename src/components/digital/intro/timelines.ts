@@ -5,7 +5,7 @@ import { SplitText } from "gsap/SplitText";
 import { TextPlugin } from "gsap/TextPlugin";
 import { COMPANY } from "@/lib/digital/content";
 import { sfx, startHum, stopHum } from "@/lib/digital/audio";
-import { HERO_POSE, scene } from "@/lib/digital/sceneState";
+import { heroPose, scene } from "@/lib/digital/sceneState";
 import {
   CAP_CENTER_EM,
   INK_SHIFT_EM,
@@ -59,6 +59,9 @@ function resetScene(camZ: number, roll: number) {
     core: 0,
     implode: 0,
     coreDim: 0,
+    explode: 0,
+    aperture: 1,
+    lab: 0,
     particles: 0,
     burst: 0,
     morph: 0,
@@ -129,6 +132,7 @@ function splitTitle(): SplitText | null {
  */
 export function fullTimeline(el: IntroEls, fontPx: number) {
   const H = window.innerHeight;
+  const hero = heroPose();
   const split = splitTitle();
   const tl = gsap.timeline({ paused: true, defaults: { ease: "power2.out" } });
 
@@ -149,7 +153,9 @@ export function fullTimeline(el: IntroEls, fontPx: number) {
   tl.to(el.boot, { autoAlpha: 0, duration: 0.35 }, 1.45);
   tl.to(el.bg, { autoAlpha: 0, duration: 0.7, ease: "power1.inOut" }, 1.5);
   tl.call(sfx.ignite, [], 1.5);
-  tl.to(scene, { core: 1, duration: 1.5, ease: "expo.out" }, 1.55);
+  tl.to(scene, { core: 1, duration: 1.85, ease: "power2.out" }, 1.5);
+  tl.to(scene, { lab: 1, duration: 1.5 }, 1.7);
+  tl.to(scene, { lab: 0.35, duration: 1 }, 3.9);
   tl.to(scene, { camZ: INTRO_CAM_Z, roll: 0, duration: 2, ease: "power2.inOut" }, 1.5);
 
   // 3,5–5,5 s DATASTORM: implosie, dan spat de kern uiteen in een zwerm deeltjes en codeglyphs.
@@ -189,8 +195,10 @@ export function fullTimeline(el: IntroEls, fontPx: number) {
   tl.to(el.markMain, { autoAlpha: 1, duration: 0.3, ease: "none" }, 9.35);
   tl.to(scene, { particles: 0, duration: 0.45, ease: "power1.in" }, 9.45);
   tl.to([el.frame, el.tagline], { autoAlpha: 0, duration: 0.35 }, 9.6);
-  tl.to(scene, { camZ: HERO_POSE.camZ, lookY: HERO_POSE.lookY, duration: 1.4, ease: "power2.inOut" }, 9.55);
-  tl.to(scene, { core: HERO_POSE.core, implode: 0, coreDim: HERO_POSE.coreDim, duration: 1.2 }, 9.75);
+  tl.set(scene, { implode: 0 }, 9.3);
+  tl.to(scene, { camX: hero.camX, camY: hero.camY, camZ: hero.camZ, lookX: hero.lookX, lookY: hero.lookY, duration: 1.6, ease: "power2.inOut" }, 9.4);
+  tl.to(scene, { core: 1, duration: 1.6, ease: "power2.out" }, 9.4);
+  tl.to(scene, { lab: 1, duration: 1.4 }, 9.5);
   flyToNav(tl, el, 9.7, fontPx, 1);
   revealHero(tl, 10.05, split);
   tl.to(scene, { parallax: 1, duration: 1 }, 10.4);
@@ -202,6 +210,7 @@ export function fullTimeline(el: IntroEls, fontPx: number) {
 /** Korte intro (2 s) voor wie al eens geweest is: woordmerk, kern ontsteekt, alles op zijn plaats. */
 export function shortTimeline(el: IntroEls, fontPx: number) {
   const H = window.innerHeight;
+  const hero = heroPose();
   const split = splitTitle();
   const tl = gsap.timeline({ paused: true, defaults: { ease: "power2.out" } });
   const markH = fontPx * (1 + MARK_SUB_GAP_RATIO + MARK_SUB_RATIO);
@@ -226,8 +235,9 @@ export function shortTimeline(el: IntroEls, fontPx: number) {
     0.15,
   );
   tl.to(el.bg, { autoAlpha: 0, duration: 0.6, ease: "power1.inOut" }, 0.3);
-  tl.to(scene, { core: HERO_POSE.core, coreDim: HERO_POSE.coreDim, duration: 1.2, ease: "expo.out" }, 0.25);
-  tl.to(scene, { camZ: HERO_POSE.camZ, lookY: HERO_POSE.lookY, duration: 1.6 }, 0.2);
+  tl.to(scene, { core: 1, duration: 1.7, ease: "power2.out" }, 0.2);
+  tl.to(scene, { lab: 1, duration: 1.2 }, 0.3);
+  tl.to(scene, { camX: hero.camX, camY: hero.camY, camZ: hero.camZ, lookX: hero.lookX, lookY: hero.lookY, duration: 1.7 }, 0.2);
   flyToNav(tl, el, 0.8, fontPx, 0.75);
   revealHero(tl, 0.95, split, true);
   openHuds(tl, 1.1);

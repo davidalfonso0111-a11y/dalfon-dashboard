@@ -51,7 +51,7 @@ void main() {
   float d = length(gl_PointCoord - 0.5);
   float a = smoothstep(0.5, 0.0, d);
   if (a < 0.02) discard;
-  gl_FragColor = vec4(vColor * 1.7, a * uOpacity * vFade);
+  gl_FragColor = vec4(vColor * 0.95, a * uOpacity * vFade);
 }
 `;
 
@@ -73,7 +73,7 @@ varying vec2 vUv;
 void main() {
   float a = texture2D(uAtlas, vUv).a;
   if (a < 0.05) discard;
-  gl_FragColor = vec4(vec3(0.6, 1.0, 1.0) * 1.8, a * uOpacity);
+  gl_FragColor = vec4(vec3(0.6, 1.0, 1.0) * 0.9, a * uOpacity);
 }
 `;
 
@@ -86,7 +86,7 @@ void main() {
   float r = uProgress;
   float w = 0.025 + 0.05 * uProgress;
   float ring = smoothstep(w, 0.0, abs(d - r));
-  float inner = smoothstep(r, 0.0, d) * 0.06;
+  float inner = smoothstep(r, 0.0, d) * 0.012;
   float fade = (1.0 - uProgress);
   gl_FragColor = vec4(vec3(0.0, 0.9, 1.0) * 2.0 * (ring + inner) * fade, 1.0);
 }

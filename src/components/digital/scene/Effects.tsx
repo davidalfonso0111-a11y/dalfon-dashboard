@@ -2,12 +2,12 @@
 
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Bloom, ChromaticAberration, EffectComposer, Vignette } from "@react-three/postprocessing";
-import type { ChromaticAberrationEffect } from "postprocessing";
+import { Bloom, ChromaticAberration, EffectComposer, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { ToneMappingMode, type ChromaticAberrationEffect } from "postprocessing";
 import * as THREE from "three";
 import { scene } from "@/lib/digital/sceneState";
 
-const BASE_ABERRATION = 0.00055;
+const BASE_ABERRATION = 0.00022;
 const OFFSET = new THREE.Vector2(BASE_ABERRATION, BASE_ABERRATION);
 
 /**
@@ -22,8 +22,10 @@ export function Effects({ multisampling }: { multisampling: number }) {
   });
   return (
     <EffectComposer multisampling={multisampling} enableNormalPass={false}>
-      <Bloom mipmapBlur intensity={1.15} luminanceThreshold={0.22} luminanceSmoothing={0.25} radius={0.75} />
+      {/* Alleen echt licht (feller dan wit) gloeit; metaal blijft scherp. */}
+      <Bloom mipmapBlur intensity={0.6} luminanceThreshold={0.9} luminanceSmoothing={0.35} radius={0.72} />
       <ChromaticAberration ref={aberration} offset={OFFSET} radialModulation={false} modulationOffset={0} />
+      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       <Vignette eskil={false} offset={0.22} darkness={0.75} />
     </EffectComposer>
   );
