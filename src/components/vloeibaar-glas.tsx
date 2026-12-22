@@ -65,12 +65,12 @@ export function VloeibaarGlas() {
   useEffect(() => {
     const main = document.querySelector("main");
     if (!main || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const bezig = new Map<Text, { raf: number; eind: string }>();
+    let bezig: { t: Text; raf: number; eind: string }[] = [];
     const kijk = new MutationObserver((lijst) => {
       for (const m of lijst) {
         const t = m.target as Text;
         const nieuw = t.data, oud = m.oldValue ?? "";
-        const loopt = bezig.get(t);
+        const loopt = bezig.find((b) => b.t === t);
         if (loopt?.eind === nieuw || nieuw === oud) continue;
         const a = leesGetal(oud), b = leesGetal(nieuw);
         // alleen hetzelfde soort getal laten rollen: een andere munt of tekst wisselt gewoon
@@ -79,14 +79,14 @@ export function VloeibaarGlas() {
         const min = (v: string) => (/[-−]/.test(v) ? -1 : 1);
         const van = a.waarde * min(a.voor), naar = b.waarde * min(b.voor);
         if (van === naar) continue;
-        if (loopt) cancelAnimationFrame(loopt.raf);
+        if (loopt) { cancelAnimationFrame(loopt.raf); bezig = bezig.filter((b) => b !== loopt); }
         const start = performance.now(), punten = /\d\.\d{3}/.test(nieuw) || /\d\.\d{3}/.test(oud);
-        const staat = { raf: 0, eind: nieuw };
-        bezig.set(t, staat);
+        const staat = { t, raf: 0, eind: nieuw };
+        bezig.push(staat);
         const schrijf = (s: string) => { t.data = s; kijk.takeRecords(); };
         const stap = (nu: number) => {
           const p = Math.min(1, (nu - start) / 900), v = van + (naar - van) * (1 - (1 - p) ** 4);
-          if (p >= 1 || !t.isConnected) { schrijf(nieuw); bezig.delete(t); return; }
+          if (p >= 1 || !t.isConnected) { schrijf(nieuw); bezig = bezig.filter((b) => b !== staat); return; }
           schrijf((Math.sign(v) === Math.sign(naar) ? b.voor : a.voor) + schrijfGetal(Math.abs(v), b.decimalen, punten) + b.na);
           staat.raf = requestAnimationFrame(stap);
         };
@@ -96,7 +96,7 @@ export function VloeibaarGlas() {
       }
     });
     kijk.observe(main, { subtree: true, characterData: true, characterDataOldValue: true });
-    return () => { kijk.disconnect(); for (const [t, s] of bezig) { cancelAnimationFrame(s.raf); t.data = s.eind; } };
+    return () => { kijk.disconnect(); for (const s of bezig) { cancelAnimationFrame(s.raf); s.t.data = s.eind; } };
   }, []);
 
   return (
