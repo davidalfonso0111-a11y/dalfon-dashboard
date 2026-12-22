@@ -17,7 +17,7 @@ export type AutoDetails = {
   entry_price: number | null;
   exit_price: number | null;
   be_threshold_usd: number | null;
-  /** Instap binnen 15:00 - 17:30 (Brussel). */
+  /** Instap binnen 09:00 - 11:30 New York-tijd (= 15:00 - 17:30 Brussel, schuift mee met zomer/wintertijd). */
   in_window: boolean | null;
   /** Gesloten door de add-on, niet door jou. */
   forced_close: boolean | null;
