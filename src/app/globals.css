@@ -550,8 +550,8 @@ html[data-theme="light"] select {
    Alleen binnen het dashboard (html:has(.shell)); de publieke homepage /digital blijft zoals hij is.
    --lx/--ly/--tint komen uit components/vloeibaar-glas.tsx. */
 html:has(.shell) {
-  --font-sans: "Hanken Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Hanken Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Red Hat Display Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Red Hat Display Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --veer: linear(0, 0.35 11%, 0.83 22%, 1.09 32%, 1.15 39%, 1.12 47%, 0.99 64%, 0.965 74%, 1);
   --glas: linear-gradient(155deg, rgb(205 236 255 / 0.13), rgb(120 180 255 / 0.04) 40%, rgb(60 130 255 / 0.075)), rgb(10 21 40 / 0.46);
   --glas-rand: rgb(175 222 255 / 0.15);
@@ -629,3 +629,9 @@ html[data-theme="light"] .shell .skeleton { background: linear-gradient(100deg, 
 .shell main .bg-panel:not(.card):not(.absolute):not(.fixed) { background-color: color-mix(in srgb, var(--color-panel) 38%, transparent); }
 .shell main .bg-panel:is(.absolute, .fixed) { background-color: color-mix(in srgb, var(--color-panel) 88%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
 .shell main .bg-raised:not(input):not(select):not(textarea) { background-color: color-mix(in srgb, var(--color-raised) 46%, transparent); }
+
+/* letterstijl: overal Red Hat Display, titels en grote bedragen in de zwaarste snit */
+html:has(.shell) body { font-weight: 500; }
+html:has(.shell) :is(h1, h2, h3, .font-display), html:has(.shell) .card :is(.text-xl, .text-2xl, .text-3xl, .text-4xl, [class*="text-[2"], [class*="text-[3"]) { font-family: var(--font-display); font-weight: 900; letter-spacing: -0.014em; font-synthesis: none; }
+html:has(.shell) h1 { letter-spacing: -0.02em; }
+html:has(.shell) .brand-word b { font-weight: 900; font-size: 21px; letter-spacing: 0.08em; }
