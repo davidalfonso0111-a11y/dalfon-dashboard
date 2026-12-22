@@ -4,9 +4,9 @@ import { SectionHeading } from "./SectionHeading";
 /** Tech stack: tekstlabels in een baan rond de kern. Op gsm een gewone lijst. */
 export function Stack() {
   return (
-    <section id="stack" data-section="stack" className="relative py-28 sm:py-36">
+    <section id="stack" data-pose="stack" className="relative py-24 sm:py-32">
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_1.1fr]">
-        <SectionHeading index="04" label="Tech stack" title="Gebouwd met moderne technologie" text="Bewezen tools, gekozen per project. Zo blijft je software snel, veilig en uitbreidbaar." />
+        <SectionHeading title="Waarmee we bouwen" text="Voor wie het wil weten: dit zijn onze gereedschappen. We kiezen per project wat past, zodat je software snel en veilig blijft en later kan meegroeien." />
         <div className="relative">
           <ul aria-label="Technologieën" className="flex flex-wrap gap-2 lg:hidden">
             {STACK.map((s) => (

@@ -478,6 +478,19 @@ De homepage voor klanten staat in dezelfde app onder `/digital` (publiek, zonder
 domein dalfonwork.shop wordt `/` later automatisch `/digital` (zie `landingRewrite` in
 `src/lib/aanvragen/logic.ts`); het domein is nog niet gekoppeld in Vercel.
 
+**Pagina's**
+
+| Adres | Inhoud |
+| --- | --- |
+| `/digital` | Home: intro, de vier diensten, concepten |
+| `/digital/diensten` | Overzicht van de diensten |
+| `/digital/diensten/websites`, `/apps`, `/chatbots`, `/automatisering` | Eén dienst, breed uitgelegd (teksten in `src/lib/digital/services.ts`) |
+| `/digital/over-ons` | Wie we zijn, werkwijze, technologie |
+| `/digital/contact` | WhatsApp, telefoon, e-mail en het formulier (`?dienst=app` zet de keuze klaar) |
+
+De 3D, het menu en de assistent staan in `src/app/digital/layout.tsx`. Ze blijven staan als je van
+pagina wisselt; de camera vliegt gewoon door.
+
 **Lokaal bekijken**
 
 ```bash
@@ -490,7 +503,7 @@ Handig tijdens het testen:
 
 - `/digital?intro=volledig` speelt de lange intro (11 s), `?intro=kort` de korte (2 s), `?intro=uit` geen.
 - Buiten productie bevriest `&introT=4.2` de intro op 4,2 seconden (voor screenshots).
-- "Minder beweging" in je systeem of in het tandwiel rechtsboven zet intro, 3D-camera en zacht scrollen uit.
+- "Minder beweging" in je systeem of in het tandwiel rechtsboven zet intro en 3D-camera uit.
 
 **De 3D-kern**
 
@@ -500,7 +513,10 @@ Alles wordt in code berekend, er zijn geen 3D-bestanden.
 - `scene/core/Core.tsx`: de kern zelf. `scene/core/Lab.tsx`: studiolicht, vloer, datastromen, nevel en stof.
 - `shaders/core.ts`: plasma, pantserbeweging, bliksems en vloer.
 - `lib/digital/sceneState.ts`: de knoppen waar intro en scroll aan draaien (`explode`, `aperture`, `coreDim`, camera).
-- `lib/digital/quality.ts`: zwaarte per toestel. De site schakelt zelf terug als een toestel het niet vlot haalt.
+- `lib/digital/director.ts`: de camerastand per sectie (`data-pose` in de HTML). `CameraRig` veert er elk beeld
+  naartoe en is na de intro de enige die de camera beweegt.
+- `lib/digital/quality.ts`: zwaarte per toestel. Haalt een toestel het niet vlot,
+  dan daalt eerst de scherpte en als laatste de nabewerking, nooit tijdens het scrollen.
 
 **Aanvragen (leads)**
 
@@ -523,7 +539,7 @@ hierboven bij Project → Settings → Environment Variables en klik daarna op R
 
 - `src/app/digital/` – pagina, metadata, JSON-LD en stijlen (`digital.css`, alles onder `.dd`).
 - `src/components/digital/intro/` – energiekern, deeltjeslogo, schokgolf en de tijdlijnen van de intro.
-- `src/components/digital/scene/` – de 3D-scène (eigen chunk), camera, nabewerking en de scrollregie.
+- `src/components/digital/scene/` – de 3D-scène (eigen chunk), camera, nabewerking en `PageDirector` (meet secties, laat blokken verschijnen).
 - `src/components/digital/assistant/` – DALFON AI. De vragen en antwoorden staan in `flows.json`
   (`{ id, say, options: [{ label, next, set }] }`); aanpassen kan zonder code. Vrije tekst gaat naar
   `answerFreeText` in `src/lib/digital/assistant.ts`, de plek voor een taalmodel later.
@@ -531,6 +547,8 @@ hierboven bij Project → Settings → Environment Variables en klik daarna op R
 
 **Prestaties en terugval**
 
+- Scrollen doet de browser zelf. Zet geen `backdrop-filter`, `mix-blend-mode` of scroll-bibliotheek terug boven
+  de 3D: die lieten het scrollen haperen.
 - De 3D laadt pas na de eerste weergave, als aparte chunk, met een laadbalk als dat langer dan 0,3 s duurt.
 - Kwaliteit per toestel: 40.000 deeltjes op desktop, 24.000 op middenklasse, 12.000 op gsm (zonder
   nabewerking). Zakt de framerate, dan gaat de kwaliteit vanzelf een stap omlaag; "3D in hoge

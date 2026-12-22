@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { useDD } from "@/lib/digital/store";
 import { setSoundEnabled } from "@/lib/digital/audio";
 import { stopSpeaking } from "@/lib/digital/speech";
@@ -18,6 +19,11 @@ export function DigitalRoot({ children }: { children: ReactNode }) {
   const reduce = useDD((s) => s.settings.reduceMotion);
   const interacted = useDD((s) => s.interacted);
   const webgl = useDD((s) => s.webgl);
+  const sceneReady = useDD((s) => s.sceneReady);
+  const path = usePathname();
+  const [first] = useState(path);
+  const [moved, setMoved] = useState(false);
+  if (!moved && path !== first) setMoved(true);
 
   useEffect(() => {
     hydrate(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -37,7 +43,7 @@ export function DigitalRoot({ children }: { children: ReactNode }) {
   }, [voice]);
 
   return (
-    <div className="dd" data-reduce={reduce ? "on" : "off"} data-webgl={webgl === null ? "pending" : webgl ? "on" : "off"}>
+    <div className="dd" data-reduce={reduce ? "on" : "off"} data-webgl={webgl === null ? "pending" : webgl ? "on" : "off"} data-scene={sceneReady ? "ready" : "loading"} data-first={moved ? "off" : "on"}>
       <Cursor />
       <div aria-hidden="true" className="dd-scanlines" />
       {children}

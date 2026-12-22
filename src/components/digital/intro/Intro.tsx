@@ -1,14 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import type { SplitText } from "gsap/SplitText";
 import { BOOT_LINES, COMPANY } from "@/lib/digital/content";
 import { useDD } from "@/lib/digital/store";
-import { settleScene } from "@/lib/digital/sceneState";
+import { scene, settleScene } from "@/lib/digital/sceneState";
+import { director, sample } from "@/lib/digital/director";
 import { stopHum } from "@/lib/digital/audio";
 import { introMarkFontPx } from "@/lib/digital/introLayout";
-import { ensureIntroStyle, removeIntroStyle } from "@/lib/digital/introBoot";
+import { ensureIntroStyle, isIntroPath, removeIntroStyle } from "@/lib/digital/introBoot";
 import { Wordmark } from "../Wordmark";
 import { Loader } from "../ui/Loader";
 import { fullTimeline, shortTimeline, type IntroEls } from "./timelines";
@@ -37,7 +39,7 @@ declare global {
 
 function chooseMode(reduce: boolean, webgl: boolean, seen: boolean): Mode {
   const forced = new URLSearchParams(window.location.search).get("intro");
-  if (forced === "uit" || reduce) return "none";
+  if (forced === "uit" || reduce || !isIntroPath(window.location.pathname)) return "none";
   if (forced === "volledig") return webgl ? "full" : "short";
   if (forced === "kort") return "short";
   if (!webgl) return "short";
@@ -72,15 +74,20 @@ export function Intro() {
     finished.current = true;
     stopHum(0.3);
     settleScene();
+    // Op een binnenpagina (of verderop gescrold) meteen de juiste camerastand, zonder vlucht.
+    if (director.stations.length > 0) sample(director.stations, window.scrollY, scene);
     splitRef.current?.revert();
     splitRef.current = null;
-    gsap.set('[data-hud="status"], [data-hud="globe"]', { clearProps: "clipPath" });
-    gsap.set("[data-navbar], [data-nav-logo], [data-hero-title], [data-hero-item], [data-hud], [data-assistant-orb]", {
+    // Op een binnenpagina bestaan de hero en de panelen niet.
+    const panels = gsap.utils.toArray<HTMLElement>('[data-hud="status"], [data-hud="globe"]');
+    if (panels.length > 0) gsap.set(panels, { clearProps: "clipPath" });
+    gsap.set(gsap.utils.toArray("[data-navbar], [data-nav-logo], [data-hero-title], [data-hero-item], [data-hud], [data-assistant-orb]"), {
       autoAlpha: 1,
     });
     removeIntroStyle();
     document.documentElement.style.removeProperty("overflow");
-    useDD.getState().setIntro("done");
+    if ("scrollRestoration" in history) history.scrollRestoration = "auto";
+    useDD.getState().setIntro("done", isIntroPath(window.location.pathname));
   }, []);
 
   const skip = useCallback(() => {
@@ -164,6 +171,13 @@ export function Intro() {
     if (t !== null) tl.seek(parseFloat(t), true);
     else tl.play(0);
   }, [mode, sceneReady, webgl, timedOut, fontsReady, markPx, finish]);
+
+  // Toch naar een andere pagina (bijvoorbeeld met "vorige")? Dan stopt de intro.
+  const path = usePathname();
+  useEffect(() => {
+    const phase = useDD.getState().intro;
+    if (!isIntroPath(path) && (phase === "loading" || phase === "playing")) skip();
+  }, [path, skip]);
 
   // Escape slaat de intro over.
   useEffect(() => {

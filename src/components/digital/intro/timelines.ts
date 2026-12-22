@@ -74,6 +74,8 @@ function resetScene(camZ: number, roll: number) {
     roll,
     lookX: 0,
     lookY: 0,
+    lookZ: 0,
+    scroll: 0,
     parallax: 0,
   });
 }

@@ -35,11 +35,10 @@
 .dd .font-mono { font-family: var(--font-mono); }
 
 
-/* Glas: half doorzichtig vlak met blur, cyaanrand en zachte gloed. */
+/* Glas: donker, licht doorschijnend vlak met cyaanrand. Bewust zonder backdrop-filter: achter elk vlak
+   beweegt de 3D, dus de browser zou die waas elk beeld opnieuw moeten berekenen. Dat gaf haperingen. */
 .dd-glass {
-  background: var(--dd-glass);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: linear-gradient(165deg, rgb(10 28 46 / 0.84), rgb(5 12 22 / 0.88));
   border: 1px solid var(--dd-edge);
   box-shadow: var(--dd-glow);
 }
@@ -65,10 +64,10 @@
 }
 .dd-corners::after { transform: scaleY(-1); }
 
-/* Kaart: iets dichter glas voor leesbare tekst, een lichtvlek onder de muis en een lichtpunt dat
-   langs de rand loopt. */
+/* Kaart: iets dichter glas voor leesbare tekst, een lichtvlek onder de muis en, zolang je ze aanwijst, een
+   lichtpunt langs de rand. */
 @property --dd-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-.dd-card { position: relative; background: linear-gradient(165deg, rgb(12 32 52 / 0.72), rgb(5 12 22 / 0.78)); }
+.dd-card { position: relative; transition: transform 0.25s ease-out, border-color 0.25s; }
 .dd-card > * { position: relative; }
 .dd-card > .dd-card-fx { position: absolute; }
 .dd-card-fx {
@@ -96,9 +95,10 @@
   background: conic-gradient(from var(--dd-a), transparent 0 78%, rgb(0 229 255 / 0.9) 92%, #fff 95%, transparent 96%);
   -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: dd-edge-run 7s linear infinite;
-  animation-delay: var(--dd-delay, 0s);
+  opacity: 0;
+  transition: opacity 0.3s;
 }
+.dd-card:is(:hover, :focus-within) > .dd-card-fx::after { opacity: 1; animation: dd-edge-run 4s linear infinite; }
 @keyframes dd-edge-run { to { --dd-a: 360deg; } }
 
 /* Toestellen bij Projecten, met bewegende voorbeeldschermen. */
@@ -148,9 +148,17 @@
 @keyframes dd-ui-dots { 0%, 6% { opacity: 0; } 7%, 13% { opacity: 1; } 14%, 100% { opacity: 0; } }
 .dd-ui-pick { animation: dd-ui-pick 9s 2.6s infinite; }
 @keyframes dd-ui-pick { 0%, 10% { fill: #0a1a2b; } 13%, 100% { fill: #00728a; } }
+/* Workflow: het pakketje loopt van links naar rechts; elke stap licht op als het aankomt. */
+.dd-ui-node > rect { animation: dd-ui-node 5s infinite; animation-delay: calc(var(--n) * 1.1s); }
+@keyframes dd-ui-node { 0%, 8% { fill: #0b1b2e; } 12%, 26% { fill: #0d4a63; } 46%, 100% { fill: #0b1b2e; } }
+.dd-ui-packet-a { animation: dd-ui-packet-a 5s infinite; }
+.dd-ui-packet-b { animation: dd-ui-packet-b 5s infinite; }
+@keyframes dd-ui-packet-a { 0%, 12% { transform: translate(94px, 97px); opacity: 0; } 14% { opacity: 1; } 30% { transform: translate(120px, 97px); } 34% { transform: translate(200px, 97px); } 42% { transform: translate(213px, 72px); } 50% { transform: translate(226px, 47px); opacity: 1; } 53%, 100% { transform: translate(226px, 47px); opacity: 0; } }
+@keyframes dd-ui-packet-b { 0%, 12% { transform: translate(94px, 97px); opacity: 0; } 14% { opacity: 1; } 30% { transform: translate(120px, 97px); } 34% { transform: translate(200px, 97px); } 42% { transform: translate(213px, 122px); } 50% { transform: translate(226px, 147px); opacity: 1; } 53%, 100% { transform: translate(226px, 147px); opacity: 0; } }
+[data-live][data-paused] * { animation-play-state: paused !important; }
 /* Minder beweging: alles stil, in de eindstand. */
 .dd[data-reduce="on"] :is([class*="dd-ui-"], .dd-card-fx::after) { animation: none !important; }
-.dd[data-reduce="on"] :is(.dd-ui-dots, .dd-ui-toast, .dd-ui-pointer, .dd-card-fx::after) { display: none; }
+.dd[data-reduce="on"] :is(.dd-ui-dots, .dd-ui-toast, .dd-ui-pointer, .dd-ui-packet, .dd-card-fx::after) { display: none; }
 
 /* Scanlines over het hele scherm: subtiel, nooit storend. */
 .dd-scanlines {
@@ -158,15 +166,16 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px);
-  mix-blend-mode: overlay;
+  background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.014) 0 1px, transparent 1px 3px);
+  /* Eigen laag en geen mengmodus: zo hoeft dit nooit opnieuw getekend te worden. */
+  transform: translateZ(0);
 }
 /* Filmkorrel: statische ruis (SVG), heel licht. */
 .dd-scanlines::after {
   content: "";
   position: absolute;
   inset: 0;
-  opacity: 0.5;
+  opacity: 0.07;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -254,18 +263,12 @@
 @keyframes dd-ticker { to { transform: translateX(-50%); } }
 .dd-ticker { animation: dd-ticker 38s linear infinite; }
 
-/* Zwevende projectschermen */
-@keyframes dd-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-.dd-float { animation: dd-float 7s ease-in-out infinite; }
-
 /* Baan van de tech stack: de ring draait, de labels draaien terug zodat ze leesbaar blijven. */
 @keyframes dd-orbit { to { transform: rotate(360deg); } }
 @keyframes dd-orbit-back { to { transform: translate(-50%, -50%) rotate(-360deg); } }
 .dd-orbit { animation: dd-orbit 70s linear infinite; }
 .dd-orbit-label { animation: dd-orbit-back 70s linear infinite; }
 
-/* Dienstkaarten staan voor de kern: dichter glas, want blur werkt niet betrouwbaar in een 3D-boog. */
-.dd-svc.dd-card { background: linear-gradient(165deg, rgb(9 26 43 / 0.93), rgb(4 10 19 / 0.95)); }
 /* Mini-animaties van de dienstkaarten bij hover of focus */
 .dd-svc:hover, .dd-svc:focus-within { box-shadow: 0 0 0 1px rgb(0 229 255 / 0.5), 0 0 40px -6px rgb(0 229 255 / 0.55); }
 .dd-svc .dd-svc-draw { stroke-dasharray: 30; stroke-dashoffset: 0; }
@@ -297,15 +300,6 @@
 .dd-intro-frame::before,
 .dd-intro-frame::after { --c: rgb(0 229 255 / 0.55); --l: 28px; }
 
-/* Werkwijze: een node licht op zodra het lichtpad haar bereikt. */
-.dd [data-process-node] > span:first-child { transition: background-color 0.3s, color 0.3s, box-shadow 0.3s; }
-.dd [data-process-node][data-active] > span:first-child {
-  background: var(--dd-cyan);
-  color: var(--dd-bg);
-  box-shadow: 0 0 22px rgb(0 229 255 / 0.9);
-}
-/* Met WebGL staat de echte kern achter de baan; de CSS-kern is alleen voor toestellen zonder WebGL. */
-.dd:not([data-webgl="off"]) [data-css-core] { display: none; }
 
 /* ---------- DALFON AI ---------- */
 .dd-orb {
@@ -362,6 +356,9 @@
   color: var(--dd-cyan);
 }
 
+/* Met WebGL staat de echte kern al achter de baan van de tech stack. */
+.dd:not([data-webgl="off"]) [data-css-core] { display: none; }
+
 /* Terugval zonder WebGL: een kern in CSS achter de hero, met drie ringen op verschillende assen. */
 .dd-css-core { display: none; width: min(420px, 80vw); aspect-ratio: 1; perspective: 900px; }
 .dd[data-webgl="off"] .dd-css-core { display: block; }
@@ -386,3 +383,28 @@
 .dd-css-core-ring:nth-child(3) { inset: 2%; border-color: rgb(255 181 71 / 0.45); animation-duration: 17s; --tilt: -48deg; }
 @keyframes dd-css-ring { from { transform: rotateX(var(--tilt, 70deg)) rotateZ(0); } to { transform: rotateX(var(--tilt, 70deg)) rotateZ(360deg); } }
 .dd[data-reduce="on"] .dd-css-core *, .dd[data-reduce="on"] .dd-css-core::before { animation: none; }
+
+/* Blokken verschijnen zacht als ze in beeld komen (PageDirector zet de klassen). */
+.dd-wait { opacity: 0; transform: translate3d(0, 22px, 0); }
+/* Werkwijze: het lichtpad trekt zich door de stappen. */
+.dd-process-light { transform-origin: left top; }
+.dd-wait .dd-process-light { transform: scale(var(--sx, 1), var(--sy, 0)); }
+.dd-wait.dd-in .dd-process-light { transform: none; transition: transform 1.8s 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+@media (min-width: 1024px) { .dd-process-light { --sx: 0; --sy: 1; } }
+.dd-wait.dd-in { opacity: 1; transform: none; transition: opacity 0.7s ease-out, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: var(--dd-wait, 0s); }
+
+/* Nieuwe pagina: de inhoud schuift zacht binnen terwijl de camera naar haar nieuwe plek vliegt. */
+.dd-page { animation: dd-page-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes dd-page-in { from { opacity: 0; transform: translate3d(0, 16px, 0); } }
+/* De eerste pagina verschijnt meteen (of via de intro). */
+.dd[data-first="on"] .dd-page { animation: none; }
+
+/* Veelgestelde vragen */
+.dd-faq summary { list-style: none; cursor: pointer; }
+.dd-faq summary::-webkit-details-marker { display: none; }
+.dd-faq .dd-faq-mark { transition: transform 0.25s ease-out; }
+.dd-faq[open] .dd-faq-mark { transform: rotate(45deg); }
+
+/* 3D verschijnt zacht zodra ze klaar is. */
+.dd-canvas { opacity: 0; transition: opacity 0.9s ease-out; }
+.dd[data-scene="ready"] .dd-canvas { opacity: 1; }

@@ -1,18 +1,14 @@
-import { COMPANY } from "@/lib/digital/content";
+import { COMPANY, CONTACT } from "@/lib/digital/content";
 import { MagneticButton } from "../ui/MagneticButton";
 import { GlobePanel, StatusPanel, Ticker } from "./HudPanels";
 import { AssistantButton } from "./AssistantButton";
+import { CssCore } from "./CssCore";
 
 /** Hero: de energiekern staat erachter (3D), de HUD-panelen van de intro worden hier de hero-UI. */
 export function Hero() {
   return (
-    <section id="top" data-section="hero" className="relative flex min-h-[100svh] flex-col justify-end pb-24 pt-[44svh] lg:justify-center lg:pb-24 lg:pt-28">
-      {/* Kern in CSS voor toestellen zonder WebGL (met WebGL staat de echte 3D-kern hier). */}
-      <div aria-hidden="true" data-css-core-hero className="dd-css-core pointer-events-none absolute left-1/2 top-[27%] -translate-x-1/2 lg:left-[68%] lg:top-1/2 -translate-y-1/2">
-        <span className="dd-css-core-ring" />
-        <span className="dd-css-core-ring" />
-        <span className="dd-css-core-ring" />
-      </div>
+    <section id="top" data-pose="hero" className="relative flex min-h-[100svh] flex-col justify-end pb-24 pt-[44svh] lg:justify-center lg:pb-24 lg:pt-28">
+      <CssCore />
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8">
         <div className="max-w-[36rem] text-left">
           <p data-hero-item className="dd-label mb-5 !text-dd-soft [text-shadow:0_1px_10px_rgb(4_7_13/1)]">
@@ -25,7 +21,7 @@ export function Hero() {
             {COMPANY.intro}
           </p>
           <div data-hero-item className="mt-9 flex flex-wrap gap-3">
-            <MagneticButton href="#contact">Start een project</MagneticButton>
+            <MagneticButton href={CONTACT}>Start een project</MagneticButton>
             <AssistantButton />
           </div>
         </div>

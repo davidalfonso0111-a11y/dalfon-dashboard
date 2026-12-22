@@ -34,6 +34,7 @@ export const scene = {
   roll: 0,
   lookX: 0,
   lookY: 0,
+  lookZ: 0,
   /** Muisparallax aan of uit (uit tijdens de intro en bij minder beweging). */
   parallax: 0,
   /** Scrollvoortgang over de hele pagina, 0–1 (fase 3). */
@@ -54,7 +55,7 @@ export const telemetry = { xw: 0, zw: 0, aperture: 0 };
  * tekst, op smalle schermen erboven. (De camera schuift opzij, de kern zelf blijft in het midden.)
  */
 export function heroPose(width = window.innerWidth, height = window.innerHeight) {
-  const base = { core: 1, coreDim: 0, explode: 0, aperture: 1, roll: 0 };
+  const base = { core: 1, coreDim: 0, explode: 0, aperture: 1, roll: 0, lookZ: 0 };
   if (width >= 1024) {
     const camZ = 8.6;
     const halfW = camZ * 0.4142 * (width / height);
@@ -77,4 +78,9 @@ export function settleScene() {
   scene.shock = 0;
   scene.aberration = 0;
   scene.parallax = 1;
+}
+
+// Testhulp buiten productie: de toestand van de scène bekijken vanuit de browser.
+if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") {
+  (window as unknown as { __ddScene: SceneState }).__ddScene = scene;
 }

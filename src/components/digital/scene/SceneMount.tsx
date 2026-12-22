@@ -45,5 +45,11 @@ export function SceneMount() {
   }, [highQuality, hydrated, webgl]);
 
   if (!webgl || !Experience) return null;
-  return <Experience />;
+  return (
+    <>
+      <Experience />
+      {/* Dekt de kern af waar tekst staat. De sterkte volgt de camerastand (coreDim, zie CameraRig). */}
+      <div data-veil aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-0 h-lvh bg-dd-bg opacity-0 will-change-[opacity]" />
+    </>
+  );
 }

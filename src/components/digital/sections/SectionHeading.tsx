@@ -1,13 +1,8 @@
-/** Kop van een sectie: klein HUD-label met index, daaronder de titel. */
-export function SectionHeading({ index, label, title, text }: { index: string; label: string; title: string; text?: string }) {
+/** Kop van een sectie: titel met een korte inleiding. */
+export function SectionHeading({ title, text }: { title: string; text?: string }) {
   return (
-    <header className="max-w-2xl">
-      <p data-decode className="dd-label">
-        <span className="font-mono text-dd-cyan">{index}</span> <span aria-hidden="true">/</span> {label}
-      </p>
-      <h2 data-reveal-title className="mt-3 text-[clamp(28px,4vw,46px)] font-bold leading-[1.1]">
-        {title}
-      </h2>
+    <header data-reveal className="max-w-2xl">
+      <h2 className="text-balance text-[clamp(26px,3.6vw,42px)] font-bold leading-[1.12]">{title}</h2>
       {text ? <p className="mt-4 max-w-[60ch] text-[16.5px] leading-relaxed text-dd-soft">{text}</p> : null}
     </header>
   );

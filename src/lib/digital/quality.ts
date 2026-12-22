@@ -1,6 +1,6 @@
 /**
  * Kwaliteitsniveau voor de 3D-scène. Begint voorzichtig op basis van het toestel en wordt daarna
- * bijgestuurd door de PerformanceMonitor van drei (zie scene/Experience).
+ * stap voor stap lichter gemaakt als het toestel het niet vlot haalt (zie RELIEF en scene/Experience).
  */
 
 export type Tier = "high" | "medium" | "low";
@@ -23,7 +23,7 @@ export type QualityProfile = {
 export const PROFILES: Record<Tier, QualityProfile> = {
   high: { tier: "high", particles: 40_000, plasmaSteps: 40, streams: 64, dust: 900, dpr: [1, 1.75], effects: true },
   medium: { tier: "medium", particles: 24_000, plasmaSteps: 26, streams: 44, dust: 550, dpr: [1, 1.4], effects: true },
-  low: { tier: "low", particles: 12_000, plasmaSteps: 16, streams: 24, dust: 260, dpr: [0.75, 1], effects: false },
+  low: { tier: "low", particles: 12_000, plasmaSteps: 16, streams: 24, dust: 260, dpr: [1, 1], effects: false },
 };
 
 export type DeviceHints = {
@@ -42,12 +42,20 @@ export function initialTier(hints: DeviceHints, highQuality: boolean): Tier {
   return tier;
 }
 
-/** Eén stap omlaag of omhoog, binnen de grenzen (en nooit boven medium als HQ uit staat). */
-export function stepTier(tier: Tier, direction: "down" | "up", highQuality: boolean): Tier {
-  const order: Tier[] = ["low", "medium", "high"];
-  const max = highQuality ? 2 : 1;
-  const i = order.indexOf(tier) + (direction === "up" ? 1 : -1);
-  return order[Math.max(0, Math.min(max, i))];
+/**
+ * Bijsturen tijdens het gebruik gaat maar één kant op en verandert alleen de scherpte (en als laatste
+ * de nabewerking). Vormen en materialen blijven staan: die opnieuw bouwen gaf zichtbare haperingen.
+ */
+export const RELIEF = [
+  { scale: 1, effects: true },
+  { scale: 0.8, effects: true },
+  { scale: 0.64, effects: true },
+  { scale: 0.64, effects: false },
+] as const;
+
+/** Volgende trap als een toestel het niet haalt (gemiddelde beeldtijd in ms), anders dezelfde. */
+export function relieve(level: number, averageMs: number): number {
+  return averageMs > 1000 / 46 ? Math.min(level + 1, RELIEF.length - 1) : level;
 }
 
 export function readDeviceHints(): DeviceHints {
