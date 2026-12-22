@@ -635,3 +635,45 @@ html:has(.shell) body { font-weight: 500; }
 html:has(.shell) :is(h1, h2, h3, .font-display), html:has(.shell) .card :is(.text-xl, .text-2xl, .text-3xl, .text-4xl, [class*="text-[2"], [class*="text-[3"]) { font-family: var(--font-display); font-weight: 900; letter-spacing: -0.014em; font-synthesis: none; }
 html:has(.shell) h1 { letter-spacing: -0.02em; }
 html:has(.shell) .brand-word b { font-weight: 900; font-size: 21px; letter-spacing: 0.08em; }
+
+/* gevulde balken met diepte */
+.balk3d { box-shadow: inset 0 2px 5px rgb(0 8 28 / 0.42), inset 0 -1px 0 rgb(255 255 255 / 0.1); }
+.balk3d-vul { box-shadow: inset 0 3px 3px -1px rgb(255 255 255 / 0.55), inset 0 -4px 5px -1px rgb(0 8 28 / 0.38); transform-origin: left; animation: balk-groei 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes balk-groei { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .balk3d-vul { animation: none; transition: none; } }
+
+/* ============ beweging ============
+   Alleen transform, opacity en licht: de indeling verandert nooit. Zie ook de component Beweging. */
+@keyframes opkomst { from { opacity: 0; transform: perspective(1100px) translateY(40px) rotateX(-9deg) scale(0.965); } to { opacity: 1; transform: perspective(1100px) translateY(0) rotateX(0) scale(1); } }
+@keyframes rij-in { from { opacity: 0; transform: translateX(-26px); } }
+@keyframes titel-glans { 0%, 55% { background-position: 130% 0; } 100% { background-position: -60% 0; } }
+@keyframes licht-loop { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes glans-adem { 0%, 100% { opacity: 0.16; } 50% { opacity: 0.62; } }
+@keyframes stip-adem { 0%, 100% { r: 5px; } 50% { r: 7px; } }
+@keyframes icoon-teken { from { stroke-dashoffset: 72; } to { stroke-dashoffset: 0; } }
+@keyframes balk-licht { 0%, 40% { transform: translateX(-110%); } 100% { transform: translateX(320%); } }
+@keyframes zweef { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-3deg); } }
+
+.ijsstof { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.kantel { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(8px) !important; transition: transform 0.18s ease-out, border-color 0.3s, box-shadow 0.3s !important; }
+
+/* grafieken */
+.an-staaf { transform-box: fill-box; transform-origin: 50% 100%; } .an-staaf.neer { transform-origin: 50% 0; }
+.an-ring { transform-box: fill-box; transform-origin: center; }
+.an-licht { fill: none; stroke: #fff; stroke-linecap: round; stroke-dasharray: 5 95; animation: licht-loop 4.6s linear infinite; filter: drop-shadow(0 0 5px rgb(150 235 255 / 0.95)); pointer-events: none; }
+.an-glans { animation: glans-adem 3.4s ease-in-out infinite; }
+.an-stip { animation: stip-adem 1.9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .an-licht { display: none; } .an-glans, .an-stip { animation: none; } }
+
+html:has(.shell) main .card { animation: opkomst 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+html:has(.shell) main :nth-child(2 of .card) { animation-delay: 0.08s; } html:has(.shell) main :nth-child(3 of .card) { animation-delay: 0.16s; } html:has(.shell) main :nth-child(4 of .card) { animation-delay: 0.24s; } html:has(.shell) main :nth-child(n + 5 of .card) { animation-delay: 0.32s; }
+html:has(.shell) main .card .card { animation: none; }
+html:has(.shell) main .card li { animation: rij-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+html:has(.shell) main .card li:nth-child(2) { animation-delay: 0.06s; } html:has(.shell) main .card li:nth-child(3) { animation-delay: 0.12s; } html:has(.shell) main .card li:nth-child(4) { animation-delay: 0.18s; } html:has(.shell) main .card li:nth-child(n + 5) { animation-delay: 0.24s; }
+html:has(.shell) main [role="gridcell"] { animation: rij-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+html:has(.shell) main h1 { background: linear-gradient(100deg, var(--color-text) 42%, var(--color-accent-2) 50%, var(--color-text) 58%) 130% 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: titel-glans 8s ease-in-out infinite; }
+.shell .nav-link:is(:hover, [aria-current="page"]) svg * { stroke-dasharray: 72; animation: icoon-teken 0.95s cubic-bezier(0.4, 0, 0.2, 1); }
+.shell .nav-link[aria-current="page"] svg { animation: zweef 3.4s ease-in-out infinite; }
+.balk3d { position: relative; } .balk3d-vul { position: relative; overflow: hidden; }
+.balk3d-vul::after { content: ""; position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent); animation: balk-licht 3.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { html:has(.shell) main h1 { color: var(--color-text); background: none; } .balk3d-vul::after { display: none; } }

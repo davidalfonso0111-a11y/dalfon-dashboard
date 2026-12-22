@@ -32,15 +32,18 @@ export function StatTile({
           </span>
         ) : null}
       </div>
-      <p
-        className={cx(
-          "mt-4 truncate font-display font-bold leading-none tabular-nums tracking-[-0.03em]",
-          hero ? "text-[22px] sm:text-[40px]" : "text-[22px] sm:text-[34px]",
-          tone === "ok" ? "text-ok" : tone === "bad" ? "text-bad-text" : "text-text",
-        )}
-      >
-        <CountUp text={value} />
-      </p>
+      {/* de letters krimpen mee met de tegel, zodat een lang bedrag nooit wordt afgekapt */}
+      <div className="mt-4 [container-type:inline-size]">
+        <p
+          className={cx(
+            "whitespace-nowrap font-display font-bold leading-tight tabular-nums tracking-[-0.03em]",
+            tone === "ok" ? "text-ok" : tone === "bad" ? "text-bad-text" : "text-text",
+          )}
+          style={{ fontSize: `min(${hero ? 40 : 34}px, ${(100 / (Math.max(5, value.length) * 0.6)).toFixed(1)}cqw)` }}
+        >
+          <CountUp text={value} />
+        </p>
+      </div>
       <p className="eyebrow mt-3 !text-[11px] sm:!text-[12px]">{label}</p>
       {sub ? <div className="mt-1 text-xs text-muted">{sub}</div> : null}
     </>
@@ -106,9 +109,9 @@ export function BarList({
             </span>
             <span className="font-semibold tabular-nums">{i.display}</span>
           </div>
-          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-raised" aria-hidden="true">
+          <div className="balk3d mt-1.5 h-3.5 overflow-hidden rounded-full bg-raised" aria-hidden="true">
             <div
-              className={cx("h-full rounded-full", i.bar)}
+              className={cx("balk3d-vul h-full rounded-full", i.bar)}
               style={{ width: `${Math.round((Math.abs(i.value) / max) * 100)}%` }}
             />
           </div>
@@ -127,10 +130,10 @@ export function ProgressBar({ value, className }: { value: number; className?: s
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={v}
-      className={cx("h-2 overflow-hidden rounded-full bg-raised", className)}
+      className={cx("balk3d h-3.5 overflow-hidden rounded-full bg-raised", className)}
     >
       <div
-        className={cx("live-bar h-full rounded-full", v >= 100 ? "bg-ok" : "bg-gradient-to-r from-accent to-accent-2")}
+        className={cx("balk3d-vul live-bar h-full rounded-full", v >= 100 ? "bg-ok" : "bg-gradient-to-r from-accent to-accent-2")}
         style={{ width: `${v}%` }}
       />
     </div>

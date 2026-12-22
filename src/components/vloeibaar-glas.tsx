@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { Beweging } from "./beweging";
 
 /**
  * Vloeibaar glas voor het hele dashboard. Eén keer geplaatst in het raamwerk.
@@ -102,6 +103,7 @@ export function VloeibaarGlas() {
   return (
     <div className="gletsjer" aria-hidden="true">
       <i /><i /><i />
+      <Beweging />
     </div>
   );
 }

@@ -16,6 +16,7 @@ import { PageHeader } from "@/components/ui";
 import { LoadError } from "@/components/load-error";
 import { Calendar, MonthNav, MonthStatsBar } from "@/components/trading/calendar";
 import { DayPanel } from "@/components/trading/day-panel";
+import { TradingCharts } from "@/components/trading/trading-charts";
 import { WeekList } from "@/components/trading/week-list";
 import { ExportPanel } from "@/components/trading/export-panel";
 
@@ -74,6 +75,7 @@ export default async function TradingPage({
               ) : (
                 <p className="mt-6 text-center text-sm text-muted">Kies een dag om trades toe te voegen.</p>
               )}
+              <TradingCharts trades={trades} />
               <WeekList rows={weekRows(grid, totals)} today={today} />
               <ExportPanel ym={ym} />
             </>

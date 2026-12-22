@@ -2,7 +2,8 @@
 
 import { useId, useState } from "react";
 import { cx } from "@/components/ui";
-import { formatShort, formatValue, niceMax, type ValueKind } from "./format";
+import { asBreedte, formatValue, niceMax, type ValueKind } from "./format";
+import { Blok, GlasDefs, diepte, useVloeit } from "./glas3d";
 import { useChartWidth } from "./use-width";
 
 export type Series = { key: string; label: string; /** Tailwind fill-klasse, bv. fill-chart-1 */ fill: string; dot: string };
@@ -17,7 +18,7 @@ export function StackedBarChart({
   rows,
   kind,
   label,
-  height = 200,
+  height = 230,
 }: {
   series: Series[];
   rows: StackRow[];
@@ -26,22 +27,25 @@ export function StackedBarChart({
   height?: number;
 }) {
   const id = useId();
+  const gid = id.replace(/[^a-zA-Z0-9]/g, "");
   const [active, setActive] = useState<number | null>(null);
   const totals = rows.map((r) => series.reduce((s, x) => s + Math.max(0, r.values[x.key] ?? 0), 0));
   const max = niceMax(Math.max(0, ...totals));
   const { ref, width: W } = useChartWidth<HTMLElement>();
   const H = height;
-  const padL = 52;
+  const smal = W < 400;
+  const padL = smal ? 2 : asBreedte([max, max / 2, 0], kind);
   const padB = 22;
-  const plotH = H - padB - 8;
-  const y = (v: number) => 8 + ((max - v) / max) * plotH;
+  const plotH = H - padB - 18;
+  const y = (v: number) => 18 + ((max - v) / max) * plotH;
   const slot = (W - padL) / Math.max(1, rows.length);
-  const barW = Math.max(4, Math.min(40, slot * 0.62));
+  const barW = Math.max(4, Math.min(38, slot * 0.56));
+  const groei = useVloeit([1])[0];
   const every = Math.ceil(rows.length / Math.max(3, Math.floor(W / 80)));
   const current = active === null ? null : rows[active];
 
   return (
-    <figure ref={ref} className="relative" aria-labelledby={`${id}-cap`}>
+    <figure ref={ref} className="relative" data-geen-rol aria-labelledby={`${id}-cap`}>
       <figcaption id={`${id}-cap`} className="sr-only">
         {label}
       </figcaption>
@@ -54,19 +58,22 @@ export function StackedBarChart({
         ))}
       </ul>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} className="block overflow-visible" role="img" aria-label={label}>
+        <GlasDefs id={gid} />
         {[max, max / 2, 0].map((t) => (
           <g key={t}>
             <line x1={padL} x2={W} y1={y(t)} y2={y(t)} className="stroke-line" strokeWidth={1}  />
-            <text x={padL - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-faint text-[11px]">
-              {formatShort(t, kind)}
+            {smal && t !== max ? null : (
+            <text x={smal ? 2 : padL - 8} y={y(t) + (smal ? -5 : 4)} textAnchor={smal ? "start" : "end"} className="fill-faint text-[11px]">
+              {formatValue(t, kind)}
             </text>
+            )}
           </g>
         ))}
         {rows.map((r, i) => {
-          const x = padL + i * slot + (slot - barW) / 2;
+          const x = padL + i * slot + (slot - barW - diepte(barW)) / 2;
           let acc = 0;
           const parts = series
-            .map((s) => ({ s, v: Math.max(0, r.values[s.key] ?? 0) }))
+            .map((s) => ({ s, v: Math.max(0, r.values[s.key] ?? 0) * groei }))
             .filter((p) => p.v > 0);
           return (
             <g key={i} className={cx("transition-opacity", active !== null && active !== i && "opacity-45")}>
@@ -75,18 +82,7 @@ export function StackedBarChart({
                 const h = y(acc) - top;
                 acc += v;
                 const isTop = j === parts.length - 1;
-                // 2px tussenruimte tussen segmenten in de kleur van het paneel.
-                return (
-                  <rect
-                    key={s.key}
-                    x={x}
-                    y={top}
-                    width={barW}
-                    height={Math.max(1, h - (isTop ? 0 : 2))}
-                    rx={isTop ? Math.min(4, barW / 2) : 0}
-                    className={s.fill}
-                  />
-                );
+                return <Blok key={s.key} id={gid} x={x} y={top} w={barW} h={h} fill={s.fill} top={isTop} nr={i} />;
               })}
               <rect
                 x={padL + i * slot}

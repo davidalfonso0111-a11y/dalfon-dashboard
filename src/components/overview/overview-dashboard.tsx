@@ -31,12 +31,17 @@ import { loadTradingPayouts } from "@/lib/trading/payout-data";
 import { formatDollar } from "@/lib/trading/payouts";
 import { PeriodFilter } from "@/components/period-filter";
 import { BarList, Panel, ProgressBar, StatTile } from "@/components/charts/widgets";
+import { AreaChart } from "@/components/charts/area-chart";
 import { BarChart } from "@/components/charts/bar-chart";
+import { Ring } from "@/components/charts/glas3d";
+import { UitkomstenRing } from "@/components/trading/trading-charts";
+import { opgeteld, perDag } from "@/lib/trading/charts";
 import { IconCheck, IconClip, IconCoins, IconProjects, IconTrend, IconWallet } from "@/components/icons";
 import { cx } from "@/components/ui";
 import { compactNumber } from "@/components/charts/format";
 
 const compact = { format: compactNumber };
+const SOURCE_FILL = ["fill-chart-1", "fill-chart-2", "fill-chart-3", "fill-chart-4", "fill-chart-5"] as const;
 const SOURCE_BAR = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-5"] as const;
 
 function linkClass() {
@@ -206,6 +211,8 @@ export async function OverviewDashboard({ period }: { period: Period }) {
   const buckets = periodBuckets(period, today, entries?.at(-1)?.entry_date);
   const netSeries = entries ? sumByBucket(entries, buckets, (e) => e.entry_date, (e) => e.amount_cents) : [];
 
+  const netCum = buckets.map((b, i) => ({ label: b.label, long: `Totaal t/m ${b.label}`, value: netSeries.slice(0, i + 1).reduce((s, v) => s + v, 0) }));
+
   if (tiles.length === 0) return null;
 
   return (
@@ -214,7 +221,7 @@ export async function OverviewDashboard({ period }: { period: Period }) {
       <div className={cx("grid grid-cols-2 gap-3", tiles.length % 4 === 0 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>{tiles}</div>
 
       {entries ? (
-        <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <div className="grid gap-4 xl:grid-cols-[1.35fr_1fr]">
           <Panel
             title={period === "6m" || period === "jaar" ? "Netto per maand" : period === "alles" ? "Netto per jaar" : "Netto per dag"}
             eyebrow={period === "dag" || period === "week" ? "Laatste 14 dagen" : phrase}
@@ -233,16 +240,35 @@ export async function OverviewDashboard({ period }: { period: Period }) {
                 Geen inkomsten {phrase}. <Link href="/boekhouding" className="underline">Boek er een</Link>.
               </p>
             ) : (
-              <BarList
-                items={sources.map((s, i) => ({
+              <Ring
+                label="Inkomsten per bron"
+                delen={sources.map((s, i) => ({
                   key: s.source,
                   label: SOURCE_LABEL[s.source],
                   value: s.income,
                   display: formatEuro(s.income),
-                  bar: SOURCE_BAR[i],
+                  fill: SOURCE_FILL[i % SOURCE_FILL.length],
+                  dot: SOURCE_BAR[i % SOURCE_BAR.length],
                 }))}
               />
             )}
+          </Panel>
+        </div>
+      ) : null}
+
+      {entries && netSeries.some((v) => v !== 0) ? (
+        <Panel title="Opgeteld verloop" eyebrow={period === "dag" || period === "week" ? "Laatste 14 dagen" : phrase}>
+          <AreaChart label={`Opgeteld netto, ${phrase}`} kind="eur" height={240} data={netCum} />
+        </Panel>
+      ) : null}
+
+      {trades?.ok && tradeTotals && trades.data.length > 0 ? (
+        <div className="grid gap-4 xl:grid-cols-[1.35fr_1fr]">
+          <Panel title="Trading deze maand" action={<Link href="/trading" className={linkClass()}>Trading</Link>}>
+            <AreaChart label="Tradingresultaat deze maand, opgeteld" kind="usd" height={240} data={opgeteld(perDag(tradeTotals))} />
+          </Panel>
+          <Panel title="Uitkomsten van je trades" eyebrow="Deze maand">
+            <UitkomstenRing trades={trades.data} />
           </Panel>
         </div>
       ) : null}
