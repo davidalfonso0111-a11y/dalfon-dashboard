@@ -100,6 +100,11 @@ export const PUBLIC_PATHS = [
   // De bot-adressen controleren zelf een geheime sleutel (zie lib/bot/auth.ts); zonder die
   // sleutel geven ze niets terug. Alleen-lezen.
   "/api/bot",
+  // De database tikt dit aan als er een melding klaarstaat; het eenmalige ID is de sleutel (zie lib/push/send.ts).
+  "/api/push",
+  // Bestanden voor de app op het beginscherm. Zonder gegevens.
+  "/sw.js",
+  "/manifest.webmanifest",
 ] as const;
 
 export function isPublicPath(pathname: string): boolean {

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { SideNav } from "@/components/nav";
@@ -19,6 +20,12 @@ import { readAppearance } from "@/lib/appearance-server";
 import { LiveRefresh } from "@/components/live-refresh";
 import { PageTransition } from "@/components/page-transition";
 import { signOut } from "./actions";
+
+/** Maakt van het dashboard een app op het beginscherm; op iPhone is dat nodig voor meldingen. */
+export const metadata: Metadata = {
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "DALFON", statusBarStyle: "default" },
+};
 
 export default async function AppLayout({
   children,

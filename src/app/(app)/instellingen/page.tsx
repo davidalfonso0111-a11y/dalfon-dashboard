@@ -12,6 +12,8 @@ import {
   contrastRatio,
   textPalette,
 } from "@/lib/appearance";
+import { PushPanel } from "@/components/push/push-panel";
+import { pushKeys } from "@/lib/env";
 import { PageHeader, cx } from "@/components/ui";
 import { IconArrowDown, IconArrowUp } from "@/components/icons";
 import { loadTodaySettings } from "@/lib/today-layout/data";
@@ -33,6 +35,7 @@ export default async function SettingsPage() {
   const user = await requireUser();
   const appearance = await readAppearance();
   const { theme, accent, customAccent, background, textTone } = appearance;
+  const push = pushKeys();
   const surface = backgroundPalette(background, theme);
   const lowContrastAccent =
     accent === "custom" && customAccent ? contrastRatio(customAccent, surface.ink) < 3 : false;
@@ -44,6 +47,21 @@ export default async function SettingsPage() {
       <PageHeader eyebrow="Systeem" title="Instellingen">
         Indeling van Vandaag, thema en kleuren. Thema en kleuren gelden voor dit toestel, de indeling voor je hele account.
       </PageHeader>
+
+      <section aria-labelledby="meldingen-titel" className="mb-10">
+        <h2 id="meldingen-titel" className="mb-1 text-lg font-semibold">
+          Meldingen
+        </h2>
+        <p className="mb-3 text-sm text-muted">
+          Een seintje op dit toestel bij een nieuwe mail in je AI-postvak en als je assistent iets klaarzet. Reclame
+          geeft geen melding.
+        </p>
+        {push ? (
+          <PushPanel publicKey={push.publicKey} />
+        ) : (
+          <p className="text-sm text-muted">Meldingen zijn nog niet ingesteld op de server.</p>
+        )}
+      </section>
 
       <section aria-labelledby="indeling-titel" className="mb-10">
         <h2 id="indeling-titel" className="mb-1 text-lg font-semibold">

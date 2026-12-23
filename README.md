@@ -235,6 +235,20 @@ De workflow zet mails met de service-sleutel in de tabel `mails`; ingelogd kun j
 afzender, onderwerp en de eerste 6.000 tekens. Lukt sorteren niet, dan komt de mail toch binnen als "Nog niet door AI gesorteerd".
 Demo-aanvragen van Payable staan altijd bij *Dringend*.
 
+## Meldingen op je iPhone of computer
+
+In **Instellingen → Meldingen** zet je per toestel meldingen aan. Je krijgt een seintje bij een nieuwe mail in het AI-postvak
+(niet bij lage dringendheid, zoals reclame), bij een nieuw voorstel van de assistent en bij een taak die n8n toevoegt.
+
+1. **Database**: Supabase → SQL Editor → plak `supabase/migrations/20261223020000_push.sql` → **Run** (na de mails-migratie).
+2. **Vercel** (Production + redeploy): `VAPID_PUBLIC_KEY` en `VAPID_PRIVATE_KEY`. Maak ze één keer met `npx web-push generate-vapid-keys`.
+   Verander ze daarna niet meer, anders moet je meldingen op elk toestel opnieuw aanzetten.
+3. **iPhone** (iOS 16.4 of nieuwer): open het dashboard in Safari → Deel → **Zet op beginscherm**. Open de app vanaf het beginscherm →
+   Instellingen → **Meldingen aanzetten** → Sta toe. Stond de app er al vóór deze versie? Verwijder hem dan eerst van het beginscherm.
+
+Een trigger in de database zet de melding klaar en tikt `https://app.dalfonwork.shop/api/push` aan met alleen een willekeurig ID dat één
+keer werkt. Verandert het adres van de app, pas het dan ook aan in de functie `queue_push`. Er gaan maximaal 10 meldingen per 5 minuten uit.
+
 ## Voorstellen (wat de bot mag toevoegen)
 
 Menu **Voorstellen** (heette vroeger AI-postvak; het adres voor de bot is nog `/api/bot/postvak`). De Telegram-assistent kan nergens in je taken, ideeën, trades, betalingen of projecten schrijven. Hij
