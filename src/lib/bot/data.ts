@@ -127,7 +127,7 @@ export async function answer(topic: BotTopic, params: URLSearchParams): Promise<
       });
       if (!r.ok) return fail();
       return ok(today, {
-        note: "Dit is het AI-postvak: voorstellen die jij hebt klaargezet. Axel keurt ze zelf goed of negeert ze. status: new = wacht op beoordeling, sent = mail verstuurd, failed = versturen mislukt. Bij kind=email is title het onderwerp en to de ontvanger.",
+        note: "Dit zijn je Voorstellen: voorstellen die jij hebt klaargezet. Axel keurt ze zelf goed of negeert ze. status: new = wacht op beoordeling, sent = mail verstuurd, failed = versturen mislukt. Bij kind=email is title het onderwerp en to de ontvanger.",
         items: r.rows.map((i) => ({
           kind: i.kind,
           title: i.title,
@@ -168,8 +168,8 @@ export async function addToInbox(json: unknown): Promise<BotAnswer> {
     return {
       status: 200,
       body: { ok: true, message: parsed.entry.kind === "email"
-        ? "Mailconcept staat in het AI-postvak. Het is NOG NIET verstuurd: Axel moet zelf op Verzenden klikken."
-        : "Toegevoegd aan het AI-postvak. Axel moet het nog goedkeuren; het staat nog niet bij zijn taken of ideeën." },
+        ? "Mailconcept staat bij Voorstellen. Het is NOG NIET verstuurd: Axel moet zelf op Verzenden klikken."
+        : "Toegevoegd bij Voorstellen. Axel moet het nog goedkeuren; het staat nog niet bij zijn taken of ideeën." },
     };
   }
   if (result.reason === "limit") {

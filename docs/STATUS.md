@@ -16,7 +16,8 @@ campagnes, uitbetalingen) en **Financiën** (vermogen met BTC, verdiensten per b
 | Vandaag | Projectstatus, taken, betalingen (7 dagen), USD-nieuws, eigen volgorde, waarschuwing bij vervallende sleutels | iedereen (blokken volgens rechten) |
 | Taken, Ideeën, Betalingen, Projecten | Beheer; projecten met online-check (GitHub-commit alleen superadmin) | per functie |
 | Trading + Certificaten | Kalender, afbeeldingen, export (PDF/.md), uitkomst TP/SL/BE, knop ± voor verlies op gsm | functie Trading |
-| AI-postvak | Voorstellen van de Telegram-assistent goedkeuren; mailconcepten bewerken en verzenden via eigen n8n | superadmin |
+| AI-postvak | Mails van dalfondigital@gmail.com, via n8n door AI gesorteerd op categorie en dringendheid | superadmin |
+| Voorstellen | Voorstellen van de Telegram-assistent goedkeuren; mailconcepten bewerken en verzenden via eigen n8n | superadmin |
 | n8n | Status van de workflows (AB, Oronero) | superadmin |
 | Tokens | Live verbruik Tavily/OpenAI, sleutels met vervaldatum (nooit de waarde) | superadmin |
 | Gebruikers | Aanmaken, functies per gebruiker, wachtwoord resetten, verwijderen | superadmin |

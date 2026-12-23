@@ -214,6 +214,13 @@ export const IconMoon = (p: IconProps) => (
   </Base>
 );
 
+export const IconSpark = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8L11 4z" />
+    <path d="M18.5 16v4M16.5 18h4" />
+  </Base>
+);
+
 export const IconInbox = (p: IconProps) => (
   <Base {...p}>
     <path d="M4 13l2.5-7.5A1.5 1.5 0 0 1 7.9 4.5h8.2a1.5 1.5 0 0 1 1.4 1L20 13" />

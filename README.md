@@ -221,9 +221,23 @@ Instellen:
 2. n8n: credential *Header Auth* met naam `x-bot-key` en als waarde dezelfde `BOT_API_KEY`; credentials voor Telegram en OpenAI.
 3. Importeer `telegram-bot-workflow.json`, kies de credentials en vul je Telegram chat-ID in bij het filter "Alleen ik".
 
-## AI-postvak (wat de bot mag toevoegen)
+## AI-postvak (je mails, gesorteerd door AI)
 
-Menu **AI-postvak**. De Telegram-assistent kan nergens in je taken, ideeën, trades, betalingen of projecten schrijven. Hij
+Menu **AI-postvak** toont nieuwe mails van dalfondigital@gmail.com, met categorie, dringendheid, samenvatting en wat je moet doen.
+Gmail wordt alleen gelezen: afvinken of weghalen in het dashboard verandert daar niets.
+
+1. **Database**: Supabase → SQL Editor → plak `supabase/migrations/20261223010000_mails.sql` → **Run**.
+2. **Gmail**: maak op myaccount.google.com/apppasswords een app-wachtwoord (tweestapsverificatie moet aan staan).
+3. **n8n**: workflow *Postvak - mails sorteren* → node *Nieuwe mail in Gmail* → IMAP-credential met gebruiker
+   dalfondigital@gmail.com, het app-wachtwoord, host `imap.gmail.com`, poort 993, SSL aan. Daarna **Publish**.
+
+De workflow zet mails met de service-sleutel in de tabel `mails`; ingelogd kun je daar niets aan toevoegen. De AI (Claude Haiku) krijgt
+afzender, onderwerp en de eerste 6.000 tekens. Lukt sorteren niet, dan komt de mail toch binnen als "Nog niet door AI gesorteerd".
+Demo-aanvragen van Payable staan altijd bij *Dringend*.
+
+## Voorstellen (wat de bot mag toevoegen)
+
+Menu **Voorstellen** (heette vroeger AI-postvak; het adres voor de bot is nog `/api/bot/postvak`). De Telegram-assistent kan nergens in je taken, ideeën, trades, betalingen of projecten schrijven. Hij
 kan wel een **voorstel** klaarzetten in het postvak ("zet een taak klaar: bel de boekhouder voor 5 november"). Jij ziet het
 daar en kiest: **Toevoegen aan taken / ideeën** (dan pas wordt het een echte taak of idee), **Gelezen** (bij een notitie)
 of **Negeren**. Verwerkte en genegeerde voorstellen staan ingeklapt onderaan en zijn te verwijderen. Het menu toont een getal

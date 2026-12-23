@@ -86,6 +86,7 @@ describe("geheimen en sleutels", () => {
       "lib/bot/db.ts",
       "lib/bot/data.ts",
       "lib/ai-inbox/data.ts",
+      "lib/mails/data.ts",
       "lib/mail/send.ts",
       "lib/admin/users.ts",
       "lib/usage/tavily.ts",
