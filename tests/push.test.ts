@@ -62,3 +62,14 @@ describe("meldingen", () => {
     expect(readFileSync(join(ROOT, "public/sw.js"), "utf8")).not.toMatch(/"fetch"|caches\./);
   });
 });
+
+describe("rechten van n8n", () => {
+  it("mag alleen lezen, en toevoegen in mails en voorstellen", () => {
+    const sql = readFileSync(join(ROOT, "supabase/migrations/20261223030000_n8n_rechten.sql"), "utf8");
+    const grants = [...sql.matchAll(/^grant (.+) on public\.(\w+) to service_role;$/gm)];
+    expect(grants.length).toBe(sql.match(/^grant /gm)?.length);
+    for (const [, rights, table] of grants) {
+      expect(rights, table).toBe(["mails", "ai_inbox"].includes(table) ? "select, insert" : "select");
+    }
+  });
+});

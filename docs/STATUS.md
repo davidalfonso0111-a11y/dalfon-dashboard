@@ -24,7 +24,7 @@ campagnes, uitbetalingen) en **Financiën** (vermogen met BTC, verdiensten per b
 | Gebruikers | Aanmaken, functies per gebruiker, wachtwoord resetten, verwijderen | superadmin |
 | Instellingen | Indeling Vandaag, nieuwsfilters, licht/donker, achtergrond, tekstkleur, accent (ook eigen kleur) | iedereen |
 
-**Telegram-assistent** (n8n): leest taken, ideeën, projecten, betalingen, nieuws, trading, postvak en n8n-status; zet voorstellen en mailconcepten in het postvak; zoekt online en leest pagina's (Tavily). Versturen gebeurt nooit door de bot, alleen na een klik in de app.
+**Telegram-assistent** (n8n, *Dalfon-assistent (Telegram)*): leest mails, taken, ideeën, projecten en betalingen en zet voorstellen en mailconcepten klaar onder Voorstellen. Versturen gebeurt nooit door de bot, alleen na een klik in de app.
 
 ## Beveiliging in het kort
 - Row Level Security op elke tabel en bestandsmap; gebruikers zien elkaars gegevens nooit.

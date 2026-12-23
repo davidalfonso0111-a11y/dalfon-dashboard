@@ -226,7 +226,8 @@ Instellen:
 Menu **AI-postvak** toont nieuwe mails van dalfondigital@gmail.com, met categorie, dringendheid, samenvatting en wat je moet doen.
 Gmail wordt alleen gelezen: afvinken of weghalen in het dashboard verandert daar niets.
 
-1. **Database**: Supabase → SQL Editor → plak `supabase/migrations/20261223010000_mails.sql` → **Run**.
+1. **Database**: Supabase → SQL Editor → plak `supabase/migrations/20261223010000_mails.sql` → **Run**, en daarna
+   `supabase/migrations/20261223030000_n8n_rechten.sql` → **Run** (geeft n8n alleen de rechten die het nodig heeft).
 2. **Gmail**: maak op myaccount.google.com/apppasswords een app-wachtwoord (tweestapsverificatie moet aan staan).
 3. **n8n**: workflow *Postvak - mails sorteren* → node *Nieuwe mail in Gmail* → IMAP-credential met gebruiker
    dalfondigital@gmail.com, het app-wachtwoord, host `imap.gmail.com`, poort 993, SSL aan. Daarna **Publish**.
@@ -234,6 +235,18 @@ Gmail wordt alleen gelezen: afvinken of weghalen in het dashboard verandert daar
 De workflow zet mails met de service-sleutel in de tabel `mails`; ingelogd kun je daar niets aan toevoegen. De AI (Claude Haiku) krijgt
 afzender, onderwerp en de eerste 6.000 tekens. Lukt sorteren niet, dan komt de mail toch binnen als "Nog niet door AI gesorteerd".
 Demo-aanvragen van Payable staan altijd bij *Dringend*.
+
+## Telegram-assistent
+
+n8n-workflow *Dalfon-assistent (Telegram)*: antwoordt alleen op jouw Telegram-account, met Claude Haiku. Hij leest mails uit het
+AI-postvak, taken, ideeën, projecten en betalingen, en zet voorstellen klaar in *Voorstellen*. Hij kan niets wijzigen, verwijderen of
+versturen. De workflow praat rechtstreeks met Supabase (credential in n8n); `BOT_API_KEY` en de adressen onder *Bot* zijn daarvoor niet nodig.
+
+1. Telegram → @BotFather → `/newbot` → kopieer de token.
+2. n8n → Credentials → *Telegram API* → plak de token → naam **Dalfon assistent**. Gebruik nooit de token van een andere bot: elke bot
+   kan maar één workflow aansturen.
+3. Kies die credential in *Bericht van David* en *Stuur antwoord*, zet beide stappen aan en klik op **Publish**.
+4. Stuur je bot `/start`.
 
 ## Meldingen op je iPhone of computer
 
