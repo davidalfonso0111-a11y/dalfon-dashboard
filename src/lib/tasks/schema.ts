@@ -24,16 +24,24 @@ export const taskProjectId = z
   .transform((v) => (v ? v : null))
   .refine((v) => v === null || z.uuid().safeParse(v).success, "Ongeldig project.");
 
+/** Leeg = normaal / niet herhalen. */
+export const taskPriority = z.enum(["", "hoog", "laag"]).optional().transform((v) => v || null);
+export const taskRepeat = z.enum(["", "daily", "weekly", "monthly"]).optional().transform((v) => v || null);
+
 export const createTaskSchema = z.object({
   title: taskTitle,
   dueDate: taskDueDate,
   projectId: taskProjectId,
+  priority: taskPriority,
+  repeat: taskRepeat,
 });
 
 export const updateTaskSchema = z.object({
   id: taskId,
   title: taskTitle,
   dueDate: taskDueDate,
+  priority: taskPriority,
+  repeat: taskRepeat,
 });
 
 export const toggleTaskSchema = z.object({

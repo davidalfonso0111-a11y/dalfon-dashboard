@@ -6,6 +6,7 @@ import { SwitchField } from "@/components/switch";
 import { Field, FormMessage } from "@/components/ui";
 import {
   REMINDER_OPTIONS,
+  REPEAT_OPTIONS,
   dateInBrussels,
   timeInBrussels,
   type CalendarEvent,
@@ -141,6 +142,18 @@ export function EventForm({
             className={control}
           >
             {REMINDER_OPTIONS.filter((o) => kind === "afspraak" || o.value !== "").map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
+
+      {editing ? null : (
+        <Field label="Herhalen" htmlFor={`${idp}-repeat`}>
+          <select id={`${idp}-repeat`} name="repeat" defaultValue="" className={control}>
+            {REPEAT_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
               </option>

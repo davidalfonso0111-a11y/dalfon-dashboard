@@ -31,6 +31,7 @@ const eventFields = z.object({
     .max(1000, "Maximaal 1000 tekens.")
     .transform((v) => (v === "" ? null : v)),
   remind,
+  repeat: z.enum(["", "daily", "weekly", "monthly", "yearly"]).optional().transform((v) => v || null),
 });
 
 function check(

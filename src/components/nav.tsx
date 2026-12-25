@@ -45,6 +45,7 @@ export const NAV_ITEMS = [
   { href: "/aanvragen", label: "Aanvragen", Icon: IconSend, group: "Verdienen" },
   { href: "/postvak", label: "AI-postvak", Icon: IconInbox, group: "Systeem" },
   { href: "/voorstellen", label: "Voorstellen", Icon: IconSpark, group: "Systeem" },
+  { href: "/logboek", label: "Wat deed Eunice", Icon: IconSpark, group: "Systeem" },
   { href: "/n8n", label: "n8n", Icon: IconFlow, group: "Systeem" },
   { href: "/tokens", label: "Tokens", Icon: IconKey, group: "Systeem" },
   { href: "/gebruikers", label: "Gebruikers", Icon: IconUsers, group: "Systeem" },
@@ -66,6 +67,7 @@ const MERGED = [
     tabs: [
       { to: "/postvak", label: "Mails" },
       { to: "/voorstellen", label: "Voorstellen" },
+      { to: "/logboek", label: "Wat deed Eunice" },
     ],
   },
 ] as const;

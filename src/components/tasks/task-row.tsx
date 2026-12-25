@@ -2,13 +2,15 @@
 
 import { useState, useTransition } from "react";
 import {
+  addSubtask,
   deleteTask,
   setTaskDone,
   updateTask,
 } from "@/app/(app)/taken/actions";
 import { IconCheck, IconPencil, IconTrash } from "@/components/icons";
 import { cx } from "@/components/ui";
-import { dueLabel, type DueTone, type Task } from "@/lib/tasks/logic";
+import { dueLabel, PRIORITY_LABEL, REPEAT_LABEL, type DueTone, type Task } from "@/lib/tasks/logic";
+import { TaskOptions } from "./task-options";
 import { formatDateTime } from "@/lib/dates";
 
 const toneClass: Record<DueTone, string> = {
@@ -17,6 +19,69 @@ const toneClass: Record<DueTone, string> = {
   soon: "text-text/80",
   later: "text-muted",
 };
+
+/** Subtaken onder een taak, met een veld om er een bij te zetten. */
+function Subtasks({ task, today }: { task: Task; today: string }) {
+  const [adding, setAdding] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const subs = task.subtasks ?? [];
+
+  function add(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const title = String(new FormData(form).get("title") ?? "").trim();
+    if (!title) return;
+    startTransition(async () => {
+      const result = await addSubtask(task.id, title);
+      if (result.ok) {
+        form.reset();
+        setError(null);
+      } else setError(result.error);
+    });
+  }
+
+  return (
+    <div className="mt-1">
+      {subs.length > 0 ? (
+        <>
+          <p className="text-xs text-faint">
+            {subs.filter((s) => s.completed_at).length} van {subs.length} subtaken klaar
+          </p>
+          <ul>
+            {subs.map((s) => (
+              <TaskRow key={`${s.id}-${s.completed_at ?? "open"}`} task={s} today={today} />
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {adding ? (
+        <form onSubmit={add} className="mt-1 flex gap-2">
+          <input
+            name="title"
+            aria-label={`Nieuwe subtaak bij ${task.title}`}
+            placeholder="Subtaak…"
+            maxLength={200}
+            autoFocus
+            autoComplete="off"
+            className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-ink px-3 text-sm focus:border-accent focus:outline-none"
+          />
+          <button type="submit" disabled={pending} className="h-9 rounded-lg bg-accent px-3 text-sm font-semibold text-accent-ink disabled:opacity-60">
+            Voeg toe
+          </button>
+          <button type="button" onClick={() => setAdding(false)} className="h-9 rounded-lg px-2 text-sm text-muted">
+            Klaar
+          </button>
+        </form>
+      ) : (
+        <button type="button" onClick={() => setAdding(true)} className="text-xs text-muted hover:text-text">
+          + Subtaak
+        </button>
+      )}
+      {error ? <p className="mt-1 text-sm text-bad">{error}</p> : null}
+    </div>
+  );
+}
 
 export function TaskRow({ task, today }: { task: Task; today: string }) {
   const [done, setDone] = useState(Boolean(task.completed_at));
@@ -44,6 +109,8 @@ export function TaskRow({ task, today }: { task: Task; today: string }) {
         task.id,
         String(formData.get("title") ?? ""),
         String(formData.get("dueDate") ?? ""),
+        String(formData.get("priority") ?? ""),
+        String(formData.get("repeat") ?? ""),
       );
       if (result.ok) setMode("view");
       else setError(result.error);
@@ -93,6 +160,7 @@ export function TaskRow({ task, today }: { task: Task; today: string }) {
             defaultValue={task.due_date ?? ""}
             className="h-10 rounded-lg border border-line bg-ink px-2 text-sm text-muted focus:border-accent focus:outline-none"
           />
+          <TaskOptions id={`edit-${task.id}`} priority={task.priority} repeat={task.parent_id ? undefined : task.repeat} withRepeat={!task.parent_id} />
           <div className="flex gap-2">
             <button
               type="submit"
@@ -159,7 +227,18 @@ export function TaskRow({ task, today }: { task: Task; today: string }) {
             {label.text}
           </p>
         ) : null}
+        {task.priority || task.repeat ? (
+          <p className="mt-0.5 flex gap-2 text-xs text-muted">
+            {task.priority ? (
+              <span className={task.priority === "hoog" ? "font-semibold text-bad" : undefined}>
+                Prioriteit {PRIORITY_LABEL[task.priority].toLowerCase()}
+              </span>
+            ) : null}
+            {task.repeat ? <span>↻ {REPEAT_LABEL[task.repeat]}</span> : null}
+          </p>
+        ) : null}
         {error ? <p className="mt-1 text-sm text-bad">{error}</p> : null}
+        {!task.parent_id && !done ? <Subtasks task={task} today={today} /> : null}
       </div>
 
       {mode === "confirm-delete" ? (

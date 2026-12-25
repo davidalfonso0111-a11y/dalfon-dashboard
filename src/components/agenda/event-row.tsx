@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { deleteEvent } from "@/app/(app)/agenda/actions";
+import { deleteEvent, deleteSeriesFrom } from "@/app/(app)/agenda/actions";
 import { EventForm } from "@/components/agenda/event-form";
 import { cx } from "@/components/ui";
 import { reminderLabel, timeInBrussels, type DayItem } from "@/lib/agenda/logic";
@@ -63,6 +63,7 @@ export function DayItemRow({ item, date }: { item: DayItem; date: string }) {
             {time}
             {remind ? ` · melding: ${remind.toLowerCase()}` : ""}
             {event.source === "bot" ? " · via Telegram" : ""}
+            {event.series_id ? " · ↻ reeks" : ""}
           </p>
           {event.notes ? <p className="mt-1 whitespace-pre-line text-sm text-muted">{event.notes}</p> : null}
         </div>
@@ -86,8 +87,24 @@ export function DayItemRow({ item, date }: { item: DayItem; date: string }) {
             }}
             className="h-9 rounded-lg px-3 text-sm text-bad hover:bg-bad/10 disabled:opacity-60"
           >
-            Verwijderen
+            {event.series_id ? "Alleen deze" : "Verwijderen"}
           </button>
+          {event.series_id ? (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => {
+                if (!window.confirm("Deze en alle volgende van de reeks verwijderen?")) return;
+                startTransition(async () => {
+                  const result = await deleteSeriesFrom(event.id);
+                  setError(result.ok ? null : result.error);
+                });
+              }}
+              className="h-9 rounded-lg px-3 text-sm text-bad hover:bg-bad/10 disabled:opacity-60"
+            >
+              Deze en volgende
+            </button>
+          ) : null}
         </div>
       </div>
       {error ? (

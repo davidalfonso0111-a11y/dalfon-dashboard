@@ -13,6 +13,7 @@ import {
   textPalette,
 } from "@/lib/appearance";
 import { PushPanel } from "@/components/push/push-panel";
+import { MfaPanel } from "@/components/mfa-panel";
 import { pushKeys } from "@/lib/env";
 import { PageHeader, cx } from "@/components/ui";
 import { IconArrowDown, IconArrowUp } from "@/components/icons";
@@ -62,6 +63,14 @@ export default async function SettingsPage() {
           </a>
         </section>
       ) : null}
+
+      <section aria-labelledby="tweestaps-titel" className="mb-10">
+        <h2 id="tweestaps-titel" className="mb-1 text-lg font-semibold">
+          Tweestapsverificatie
+        </h2>
+        <p className="mb-3 text-sm text-muted">Na je wachtwoord vraagt de site een code uit een app op je telefoon.</p>
+        <MfaPanel />
+      </section>
 
       <section aria-labelledby="meldingen-titel" className="mb-10">
         <h2 id="meldingen-titel" className="mb-1 text-lg font-semibold">

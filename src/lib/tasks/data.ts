@@ -5,7 +5,7 @@ import type { Task } from "./logic";
 import type { LoadResult } from "@/lib/result";
 
 const BASE_COLUMNS = "id, title, due_date, completed_at, created_at";
-const COLUMNS = `${BASE_COLUMNS}, project_id`;
+const COLUMNS = `${BASE_COLUMNS}, project_id, priority, repeat, parent_id`;
 /** Postgres-fout als een kolom (nog) niet bestaat: dan zonder project_id laden. */
 const UNDEFINED_COLUMN = "42703";
 
@@ -30,7 +30,7 @@ async function query(
   const user = await requireFeature("tasks");
   const supabase = await createClient();
 
-  const [open, done] = await Promise.all([
+  const [open, done, subs] = await Promise.all([
     supabase
       .from("tasks")
       .select(columns)
@@ -47,6 +47,17 @@ async function query(
           .order("completed_at", { ascending: false })
           .limit(completedLimit)
       : Promise.resolve({ data: [] as Task[], error: null }),
+    // Afgevinkte subtaken horen bij hun (open) hoofdtaak, ook als ze buiten de laatste afgevinkte vallen.
+    columns.includes("parent_id")
+      ? supabase
+          .from("tasks")
+          .select(columns)
+          .eq("user_id", user.id)
+          .not("parent_id", "is", null)
+          .not("completed_at", "is", null)
+          .order("completed_at", { ascending: false })
+          .limit(200)
+      : Promise.resolve({ data: [] as Task[], error: null }),
   ]);
 
   if (open.error || done.error) {
@@ -60,10 +71,12 @@ async function query(
     return { ok: false, code };
   }
 
-  return {
-    ok: true,
-    data: [...(open.data as unknown as Task[]), ...((done.data ?? []) as unknown as Task[])],
-  };
+  const all = [
+    ...(open.data as unknown as Task[]),
+    ...((done.data ?? []) as unknown as Task[]),
+    ...((subs.data ?? []) as unknown as Task[]),
+  ];
+  return { ok: true, data: [...new Map(all.map((t) => [t.id, t])).values()] };
 }
 
 /** Bestaat de kolom tasks.project_id al (SQL voor taken per project gedraaid)? */
