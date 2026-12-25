@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAV_ITEMS, isActiveRoute } from "./nav";
+import { isMenuActive, menuItems } from "./nav";
 import { cx } from "./ui";
 
 /** De vijf plekken die je op gsm het vaakst opent, altijd binnen duimbereik. */
@@ -13,7 +13,7 @@ const SHORT: Record<string, string> = { "/": "Overzicht", "/financien": "Financi
 /** Onderbalk op gsm (verborgen vanaf tablet). Toont alleen wat deze gebruiker mag openen. */
 export function BottomBar({ visible }: { visible: string[] }) {
   const pathname = usePathname();
-  const items = NAV_ITEMS.filter((i) => (QUICK as readonly string[]).includes(i.href) && visible.includes(i.href));
+  const items = menuItems(visible).filter((i) => (QUICK as readonly string[]).includes(i.href));
   if (items.length < 2) return null;
 
   return (
@@ -23,7 +23,7 @@ export function BottomBar({ visible }: { visible: string[] }) {
     >
       <ul className="mx-auto flex max-w-md gap-1">
         {items.map(({ href, label, Icon }) => {
-          const active = isActiveRoute(pathname, href);
+          const active = isMenuActive(pathname, href);
           return (
             <li key={href} className="min-w-0 flex-1">
               <Link

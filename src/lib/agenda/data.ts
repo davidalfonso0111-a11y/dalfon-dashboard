@@ -5,7 +5,7 @@ import { addDays } from "@/lib/dates";
 import type { LoadResult } from "@/lib/result";
 import { brusselsToISO, gridRange, type CalendarEvent, type Deadline } from "./logic";
 
-const EVENT_COLUMNS = "id, title, kind, starts_at, ends_at, all_day, notes, remind_minutes_before, source";
+const EVENT_COLUMNS = "id, title, kind, starts_at, ends_at, all_day, notes, remind_minutes_before, source, series_id";
 
 type TaskRow = { id: string; title: string; due_date: string; completed_at: string | null };
 

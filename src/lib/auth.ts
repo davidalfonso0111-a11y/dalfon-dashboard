@@ -16,6 +16,8 @@ export type AuthorizedUser = {
 type Resolved =
   | { state: "anon" }
   | { state: "denied" }
+  /** Wachtwoord klopt, maar de code van de tweede stap ontbreekt nog. */
+  | { state: "mfa" }
   | { state: "ok"; user: AuthorizedUser };
 
 /**
@@ -28,6 +30,12 @@ const resolve = cache(async (): Promise<Resolved> => {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return { state: "anon" };
+
+  // Heeft dit account tweestapsverificatie, dan telt de sessie pas na de code (niveau aal2).
+  if (data.user.factors?.some((f) => f.status === "verified")) {
+    const claims = await supabase.auth.getClaims();
+    if (claims.data?.claims.aal !== "aal2") return { state: "mfa" };
+  }
 
   const base = { id: data.user.id, email: data.user.email ?? null };
   if (isAllowedUser(data.user.id, allowedUserId())) {
@@ -53,6 +61,7 @@ export async function requireUser(): Promise<AuthorizedUser> {
   const resolved = await resolve();
   if (resolved.state === "anon") redirect("/login");
   if (resolved.state === "denied") redirect("/geen-toegang");
+  if (resolved.state === "mfa") redirect("/tweestaps");
   return resolved.user;
 }
 
@@ -68,4 +77,9 @@ export async function requireAdmin(): Promise<AuthorizedUser> {
   const user = await requireUser();
   if (!user.isAdmin) notFound();
   return user;
+}
+
+/** Wacht deze sessie nog op de code van de tweede stap? */
+export async function mfaPending(): Promise<boolean> {
+  return (await resolve()).state === "mfa";
 }

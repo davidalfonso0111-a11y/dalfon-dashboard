@@ -171,7 +171,11 @@ export function CommandPalette({ visible, theme }: { visible: string[]; theme: T
     return [...pages, ...actions];
   }, [visible, theme]);
 
-  const list = entries.filter((e) => e.label.toLowerCase().includes(q.trim().toLowerCase()));
+  const term = q.trim();
+  const list: Entry[] = entries.filter((e) => e.label.toLowerCase().includes(term.toLowerCase()));
+  if (term.length >= 2) {
+    list.unshift({ group: "Zoeken", label: `Zoek “${term}” in alles`, href: `/zoeken?q=${encodeURIComponent(term)}`, Icon: IconSearch });
+  }
   const current = Math.min(sel, Math.max(0, list.length - 1));
 
   useEffect(() => {
@@ -247,7 +251,7 @@ export function CommandPalette({ visible, theme }: { visible: string[]; theme: T
                     setOpen(false);
                   }
                 }}
-                placeholder="Zoek pagina’s of acties…"
+                placeholder="Zoek in alles, of spring naar een pagina…"
                 aria-label="Zoeken"
                 aria-activedescendant={list[current] ? `cmd-${current}` : undefined}
                 className="h-14 flex-1 !border-0 bg-transparent text-base !shadow-none outline-none"

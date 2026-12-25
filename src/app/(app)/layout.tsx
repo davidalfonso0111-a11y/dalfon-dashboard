@@ -19,6 +19,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { readAppearance } from "@/lib/appearance-server";
 import { LiveRefresh } from "@/components/live-refresh";
 import { PageTransition } from "@/components/page-transition";
+import { SectionTabs } from "@/components/section-tabs";
 import { signOut } from "./actions";
 
 /** Maakt van het dashboard een app op het beginscherm; op iPhone is dat nodig voor meldingen. */
@@ -142,6 +143,7 @@ export default async function AppLayout({
       </header>
 
       <main className="mx-auto w-full max-w-[1440px] px-4 pb-32 pt-6 sm:px-6 md:px-8 md:pb-16 md:pt-8">
+        <SectionTabs visible={visible} />
         <PageTransition>{children}</PageTransition>
       </main>
       <BottomBar visible={visible} />

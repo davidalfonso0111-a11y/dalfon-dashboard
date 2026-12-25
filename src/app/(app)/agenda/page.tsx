@@ -42,6 +42,9 @@ export default async function AgendaPage({
             <Link href={`/agenda?m=${shiftMonth(month, -1)}`} className={navLink} aria-label="Vorige maand">
               ←
             </Link>
+            <a href="/api/agenda-export" download className={navLink}>
+              Exporteren
+            </a>
             <Link href="/agenda" className={navLink}>
               Vandaag
             </Link>

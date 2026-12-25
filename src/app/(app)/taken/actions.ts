@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import {
   createTaskSchema,
   taskId,
+  taskTitle,
   toggleTaskSchema,
   updateTaskSchema,
 } from "@/lib/tasks/schema";
@@ -34,6 +35,8 @@ export async function createTask(
     title: formData.get("title") ?? "",
     dueDate: formData.get("dueDate") ?? "",
     projectId: formData.get("projectId") ?? "",
+    priority: formData.get("priority") ?? "",
+    repeat: formData.get("repeat") ?? "",
   });
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? SAVE_FAILED };
@@ -56,6 +59,8 @@ export async function createTask(
     title: parsed.data.title,
     due_date: parsed.data.dueDate,
     ...(projectId ? { project_id: projectId } : {}),
+    ...(parsed.data.priority ? { priority: parsed.data.priority } : {}),
+    ...(parsed.data.repeat ? { repeat: parsed.data.repeat } : {}),
   });
   if (error) return { ok: false, error: SAVE_FAILED };
 
@@ -88,9 +93,11 @@ export async function updateTask(
   id: string,
   title: string,
   dueDate: string,
+  priority = "",
+  repeat = "",
 ): Promise<ActionResult> {
   const user = await requireFeature("tasks");
-  const parsed = updateTaskSchema.safeParse({ id, title, dueDate });
+  const parsed = updateTaskSchema.safeParse({ id, title, dueDate, priority, repeat });
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? SAVE_FAILED };
   }
@@ -98,11 +105,39 @@ export async function updateTask(
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("tasks")
-    .update({ title: parsed.data.title, due_date: parsed.data.dueDate })
+    .update({
+      title: parsed.data.title,
+      due_date: parsed.data.dueDate,
+      priority: parsed.data.priority,
+      repeat: parsed.data.repeat,
+    })
     .eq("id", parsed.data.id)
     .eq("user_id", user.id)
     .select("id");
   if (error || !data?.length) return { ok: false, error: SAVE_FAILED };
+
+  refresh();
+  return { ok: true };
+}
+
+export async function addSubtask(parentId: string, title: string): Promise<ActionResult> {
+  const user = await requireFeature("tasks");
+  const parent = taskId.safeParse(parentId);
+  const name = taskTitle.safeParse(title);
+  if (!parent.success || !name.success) return { ok: false, error: name.error?.issues[0]?.message ?? SAVE_FAILED };
+
+  const supabase = await createClient();
+  const { data: row } = await supabase
+    .from("tasks")
+    .select("project_id")
+    .eq("id", parent.data)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (!row) return { ok: false, error: SAVE_FAILED };
+  const { error } = await supabase
+    .from("tasks")
+    .insert({ user_id: user.id, title: name.data, parent_id: parent.data, project_id: row.project_id });
+  if (error) return { ok: false, error: SAVE_FAILED };
 
   refresh();
   return { ok: true };
@@ -114,6 +149,9 @@ export async function deleteTask(id: string): Promise<ActionResult> {
   if (!parsed.success) return { ok: false, error: SAVE_FAILED };
 
   const supabase = await createClient();
+  // Eerst de subtaken, anders blijven ze als losse taken achter.
+  const subs = await supabase.from("tasks").delete().eq("parent_id", parsed.data).eq("user_id", user.id);
+  if (subs.error) return { ok: false, error: "Verwijderen mislukt. Probeer het opnieuw." };
   const { data, error } = await supabase
     .from("tasks")
     .delete()

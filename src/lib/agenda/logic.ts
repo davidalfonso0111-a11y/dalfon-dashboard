@@ -17,7 +17,34 @@ export type CalendarEvent = {
   notes: string | null;
   remind_minutes_before: number | null;
   source: "dashboard" | "bot";
+  series_id?: string | null;
 };
+
+export type EventRepeat = "daily" | "weekly" | "monthly" | "yearly";
+
+/** Hoeveel keer een reeks vooruit wordt aangemaakt: ongeveer een kwartaal tot vijf jaar. */
+const REPEAT_COUNT: Record<EventRepeat, number> = { daily: 90, weekly: 52, monthly: 24, yearly: 5 };
+
+export const REPEAT_OPTIONS = [
+  { value: "", label: "Niet herhalen" },
+  { value: "daily", label: "Elke dag (3 maanden vooruit)" },
+  { value: "weekly", label: "Elke week (1 jaar vooruit)" },
+  { value: "monthly", label: "Elke maand (2 jaar vooruit)" },
+  { value: "yearly", label: "Elk jaar (5 jaar vooruit)" },
+] as const;
+
+/** De datums van een reeks, te beginnen bij de eerste. De 31e wordt in een kortere maand de laatste dag. */
+export function repeatDates(first: string, repeat: EventRepeat | null): string[] {
+  if (!repeat) return [first];
+  const [y, m, d] = first.split("-").map(Number);
+  return Array.from({ length: REPEAT_COUNT[repeat] }, (_, i) => {
+    if (repeat === "daily") return addDays(first, i);
+    if (repeat === "weekly") return addDays(first, i * 7);
+    const months = repeat === "monthly" ? i : i * 12;
+    const last = new Date(Date.UTC(y, m + months, 0)).getUTCDate();
+    return new Date(Date.UTC(y, m - 1 + months, Math.min(d, last))).toISOString().slice(0, 10);
+  });
+}
 
 export type Deadline = { id: string; title: string; due_date: string; done: boolean };
 

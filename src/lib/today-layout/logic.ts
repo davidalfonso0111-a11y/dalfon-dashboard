@@ -5,16 +5,19 @@
 
 import { canUse, type Access, type Feature } from "@/lib/auth-rules";
 
-export const SECTION_IDS = ["news", "tasks", "payments"] as const;
+export const SECTION_IDS = ["agenda", "mails", "tasks", "news", "payments"] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 
 export const SECTION_LABEL: Record<SectionId, string> = {
+  agenda: "Vandaag in je agenda",
+  mails: "Dringende mails",
   news: "Nieuws vandaag (USD)",
   tasks: "Taken",
   payments: "Betalingen",
 };
 
 export const DEFAULT_ORDER: readonly SectionId[] = SECTION_IDS;
+const NEW_ON_TOP: SectionId[] = ["agenda", "mails"];
 
 /**
  * Maakt van wat is opgeslagen altijd een geldige volgorde: onbekende en dubbele waarden
@@ -33,8 +36,10 @@ export function normalizeOrder(saved: unknown): SectionId[] {
       }
     }
   }
-  for (const id of DEFAULT_ORDER) if (!result.includes(id)) result.push(id);
-  return result;
+  for (const id of DEFAULT_ORDER) if (!result.includes(id) && !NEW_ON_TOP.includes(id)) result.push(id);
+  // Nieuwere blokken die nog niet in je opgeslagen volgorde staan, komen bovenaan.
+  const top = NEW_ON_TOP.filter((id) => !result.includes(id));
+  return [...top, ...result];
 }
 
 /** Schuift één blok een plaats omhoog of omlaag. Aan de rand gebeurt er niets. */
@@ -88,7 +93,9 @@ export function toggleImpact(current: ImpactId[], id: ImpactId): ImpactId[] {
 }
 
 /** Welke functie een blok op Vandaag nodig heeft. */
-export const SECTION_FEATURE: Record<SectionId, Feature> = {
+export const SECTION_FEATURE: Record<SectionId, Feature | "admin"> = {
+  agenda: "admin",
+  mails: "admin",
   news: "trading",
   tasks: "tasks",
   payments: "payments",
@@ -96,7 +103,10 @@ export const SECTION_FEATURE: Record<SectionId, Feature> = {
 
 /** Houdt alleen de blokken over die deze gebruiker mag zien. */
 export function visibleSections(order: SectionId[], access: Access): SectionId[] {
-  return order.filter((id) => canUse(access, SECTION_FEATURE[id]));
+  return order.filter((id) => {
+    const need = SECTION_FEATURE[id];
+    return need === "admin" ? access.isAdmin : canUse(access, need);
+  });
 }
 
 /**

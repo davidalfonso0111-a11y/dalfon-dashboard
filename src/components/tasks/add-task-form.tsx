@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { createTask } from "@/app/(app)/taken/actions";
 import { IconPlus } from "@/components/icons";
 import { cx } from "@/components/ui";
+import { TaskOptions } from "./task-options";
 
 export function AddTaskForm({ autoFocus = false }: { autoFocus?: boolean }) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -67,6 +68,7 @@ export function AddTaskForm({ autoFocus = false }: { autoFocus?: boolean }) {
         <span id="new-task-date-hint" className="sr-only">
           Laat leeg voor een taak zonder datum
         </span>
+        <TaskOptions id="new-task" />
         <button
           type="submit"
           disabled={pending}

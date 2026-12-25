@@ -32,10 +32,13 @@ export function PaymentRow({
   payment,
   today,
   compact = false,
+  hideAmount = false,
 }: {
   payment: Payment;
   today: string;
   compact?: boolean;
+  /** Op Overzicht: geen bedragen in beeld. */
+  hideAmount?: boolean;
 }) {
   const [mode, setMode] = useState<"view" | "edit" | "confirm-delete">("view");
   const [error, setError] = useState<string | null>(null);
@@ -173,7 +176,7 @@ export function PaymentRow({
         {error ? <p className="mt-1 text-sm text-bad">{error}</p> : null}
       </div>
 
-      {payment.amount_cents !== null ? (
+      {payment.amount_cents !== null && !hideAmount ? (
         <p
           className={cx(
             "shrink-0 text-[15px] font-medium tabular-nums",

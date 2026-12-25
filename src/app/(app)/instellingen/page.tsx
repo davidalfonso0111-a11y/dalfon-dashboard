@@ -13,6 +13,7 @@ import {
   textPalette,
 } from "@/lib/appearance";
 import { PushPanel } from "@/components/push/push-panel";
+import { MfaPanel } from "@/components/mfa-panel";
 import { pushKeys } from "@/lib/env";
 import { PageHeader, cx } from "@/components/ui";
 import { IconArrowDown, IconArrowUp } from "@/components/icons";
@@ -47,6 +48,29 @@ export default async function SettingsPage() {
       <PageHeader eyebrow="Systeem" title="Instellingen">
         Indeling van Vandaag, thema en kleuren. Thema en kleuren gelden voor dit toestel, de indeling voor je hele account.
       </PageHeader>
+
+      {user.isAdmin ? (
+        <section aria-labelledby="backup-titel" className="mb-10">
+          <h2 id="backup-titel" className="mb-1 text-lg font-semibold">
+            Back-up
+          </h2>
+          <p className="mb-3 text-sm text-muted">
+            Download al je gegevens in één bestand. Foto&apos;s zelf zitten er niet in. Bewaar het op een veilige plek: je mails en
+            cijfers staan erin.
+          </p>
+          <a href="/api/backup" download className="press inline-flex h-11 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink">
+            Alles downloaden
+          </a>
+        </section>
+      ) : null}
+
+      <section aria-labelledby="tweestaps-titel" className="mb-10">
+        <h2 id="tweestaps-titel" className="mb-1 text-lg font-semibold">
+          Tweestapsverificatie
+        </h2>
+        <p className="mb-3 text-sm text-muted">Na je wachtwoord vraagt de site een code uit een app op je telefoon.</p>
+        <MfaPanel />
+      </section>
 
       <section aria-labelledby="meldingen-titel" className="mb-10">
         <h2 id="meldingen-titel" className="mb-1 text-lg font-semibold">
