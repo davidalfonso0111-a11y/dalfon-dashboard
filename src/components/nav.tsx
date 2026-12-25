@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   IconBulb,
+  IconCalendar,
   IconClip,
   IconExternal,
   IconCoins,
@@ -32,6 +33,7 @@ export type NavGroup = (typeof NAV_GROUPS)[number];
 export const NAV_ITEMS = [
   { href: "/", label: "Overzicht", Icon: IconGrid, group: "Werk" },
   { href: "/taken", label: "Taken", Icon: IconTasks, group: "Werk" },
+  { href: "/agenda", label: "Agenda", Icon: IconCalendar, group: "Werk" },
   { href: "/ideeen", label: "Ideeën", Icon: IconBulb, group: "Werk" },
   { href: "/projecten", label: "Projecten", Icon: IconProjects, group: "Werk" },
   { href: "/projecten/portfolio", label: "Portfolio", Icon: IconBriefcase, group: "Werk" },
