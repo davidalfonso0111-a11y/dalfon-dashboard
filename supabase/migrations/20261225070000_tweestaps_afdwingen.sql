@@ -21,3 +21,11 @@ begin
     execute format('create policy mfa_vereist on public.%I as restrictive for all to authenticated using ((select public.mfa_in_orde())) with check ((select public.mfa_in_orde()))', t.relname);
   end loop;
 end $$;
+
+-- Terugdraaien loopt via een functie die RLS overslaat, dus ook daar de tweede stap eisen.
+create or replace function public.dashboard_herstel(p_id bigint) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or not public.mfa_in_orde() then raise exception 'Niet ingelogd'; end if;
+  return public.bot_dashboard(auth.uid(), 'herstel', null, p_id::text);
+end $$;

@@ -37,7 +37,7 @@ Koppel nieuwe workflows via Settings → Error workflow. Naar een eigen server v
 ## Beveiliging in het kort
 - Row Level Security op elke tabel en bestandsmap; gebruikers zien elkaars gegevens nooit.
 - Service-role-sleutel alleen in `src/lib/bot/db.ts` (lezen + insert in `ai_inbox`) en `src/lib/admin/users.ts` (gebruikersbeheer, alleen superadmin).
-- Tweestapsverificatie: na livegang ook `supabase/na-livegang/tweestaps_afdwingen.sql` uitvoeren.
+- Tweestapsverificatie wordt ook in de database afgedwongen (`supabase/migrations/20261225070000_tweestaps_afdwingen.sql`).
   Telefoon kwijt: verwijder de factor in Supabase (`delete from auth.mfa_factors where user_id = …`).
 - Uitgaand schrijven alleen in `src/lib/mail/send.ts` (POST naar eigen n8n na klik). Uitgaand lezen alleen naar vaste adressen (online-check, GitHub, n8n-status, nieuws, Tavily, OpenAI).
 - Tests in `tests/security.test.ts`, `tests/users.test.ts` en `tests/tokens.test.ts` bewaken dit.
