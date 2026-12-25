@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireFeature } from "@/lib/auth";
 import { todayISO } from "@/lib/dates";
 import { loadLedger } from "@/lib/ledger/data";
-import { SOURCES, SOURCE_LABEL, formatSignedEuro, monthLabel, totalsOf } from "@/lib/ledger/logic";
+import { SOURCES, SOURCE_LABEL, formatSignedEuro, monthLabel } from "@/lib/ledger/logic";
 import { loadHoldings } from "@/lib/finance/data";
 import { loadBtcPriceEur } from "@/lib/finance/btc-price";
 import { formatBtc, formatEuro, monthsBySource, netWorth, totalsBySource } from "@/lib/finance/logic";
@@ -23,6 +23,7 @@ const SOURCE_COLORS = [
 import { LoadError } from "@/components/load-error";
 import { AddHoldingForm } from "@/components/finance/add-holding-form";
 import { HoldingRow } from "@/components/finance/holding-row";
+import { WiseFlow } from "@/components/finance/wise-flow";
 import { WisePanel } from "@/components/finance/wise-panel";
 import { loadWiseAccount } from "@/lib/wise/client";
 import { loadBtcWallet } from "@/lib/btcwallet/client";
@@ -41,7 +42,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
     loadLedger(),
     loadHoldings(),
     loadBtcPriceEur(),
-    loadWiseAccount(),
+    loadWiseAccount({ withTransactions: true }),
     loadBtcWallet(),
   ]);
   const currentMonth = todayISO().slice(0, 7);
@@ -50,45 +51,40 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader eyebrow="Verdienen" title="Financiën">
-        Eerst wat er binnenkwam en buitenging, daaronder wat je bezit.
+        Eerst wat er volgens Wise binnenkwam en buitenging, daaronder wat je bezit.
       </PageHeader>
+
+      <section aria-labelledby="stroom-titel" className="mb-4">
+        <h2 id="stroom-titel" className="mb-3 font-display text-lg font-bold">
+          Geld in en uit
+        </h2>
+        <PeriodFilter path="/financien" active={period} />
+        <WiseFlow wise={wise} range={periodRange(period, todayISO())} phrase={PERIOD_PHRASE[period]} thisMonth={currentMonth} />
+      </section>
 
       <section aria-labelledby="bron-titel" className="mb-10">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="bron-titel" className="font-display text-lg font-bold">
-            Verdiensten per bron
+            Volgens je boekhouding, per bron
           </h2>
           <Link href="/boekhouding" className="text-sm text-accent-soft hover:underline">
-            Regel toevoegen in Boekhouding
+            Vergelijk met Wise in Boekhouding
           </Link>
         </div>
+        <p className="mb-3 text-sm text-muted">
+          Alleen wat je zelf hebt ingevoerd. Deze bedragen worden niet bij Wise opgeteld.
+        </p>
         {!ledger.ok ? (
           <LoadError what="Je boekhouding" />
         ) : (
           (() => {
             const range = periodRange(period, todayISO());
             const inPeriod = ledger.data.filter((e) => inRange(e.entry_date, range));
-            const totals = totalsOf(inPeriod);
             const month = totalsBySource(inPeriod);
             const year = totalsBySource(ledger.data, `${currentYear}-01`, `${currentYear}-12`);
-            const all = totalsBySource(ledger.data);
-            const sum = (list: typeof all) => list.reduce((s, x) => s + x.net, 0);
             const maxYear = Math.max(1, ...year.map((y) => Math.abs(y.net)));
-            const months = monthsBySource(ledger.data, currentMonth, 12);
             return (
               <>
-                <PeriodFilter path="/financien" active={period} />
-                <div className="mb-2 grid gap-3 sm:grid-cols-3 [&>*]:min-w-0">
-                  <StatTile label={`Binnengekomen ${PERIOD_PHRASE[period]}`} value={formatEuro(totals.income)} tone={totals.income > 0 ? "ok" : "default"} />
-                  <StatTile label={`Uitgegeven ${PERIOD_PHRASE[period]}`} value={formatEuro(Math.abs(totals.expenses))} />
-                  <StatTile hero label={`Overgehouden ${PERIOD_PHRASE[period]}`} value={formatSignedEuro(totals.net)} tone={totals.net > 0 ? "ok" : totals.net < 0 ? "bad" : "default"} />
-                </div>
-                <p className="mb-4 text-sm text-muted">
-                  Binnengekomen min uitgegeven is overgehouden. Alles komt uit je boekhoudregels: {currentYear}{" "}
-                  <span className={cx("font-semibold tabular-nums", tone(sum(year)))}>{formatSignedEuro(sum(year))}</span>, sinds het
-                  begin <span className={cx("font-semibold tabular-nums", tone(sum(all)))}>{formatSignedEuro(sum(all))}</span>.
-                </p>
-
                 <Panel title="Inkomsten per maand" eyebrow="Per bron, laatste 12 maanden" className="mb-6">
                   <StackedBarChart
                     label="Inkomsten per maand per bron"
@@ -132,33 +128,6 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                   ))}
                 </ul>
 
-                <h3 className="mb-2 font-display text-[16px] font-bold">Per maand</h3>
-                <div className="overflow-x-auto card rounded-2xl border border-line bg-panel">
-                  <table className="w-full text-sm tabular-nums">
-                    <thead>
-                      <tr className="border-b border-line text-left text-xs text-muted">
-                        <th className="px-3 py-2 font-medium">Maand</th>
-                        <th className="px-3 py-2 text-right font-medium">Binnen</th>
-                        <th className="px-3 py-2 text-right font-medium">Uit</th>
-                        <th className="px-3 py-2 text-right font-medium">Over</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-line">
-                      {[...months]
-                        .reverse()
-                        .map((m) => ({ month: m.month, ...totalsOf(ledger.data.filter((e) => e.entry_month.slice(0, 7) === m.month)) }))
-                        .filter((m) => m.count > 0)
-                        .map((m) => (
-                          <tr key={m.month}>
-                            <td className="px-3 py-2 capitalize">{monthLabel(m.month)}</td>
-                            <td className="px-3 py-2 text-right">{formatEuro(m.income)}</td>
-                            <td className="px-3 py-2 text-right">{formatEuro(Math.abs(m.expenses))}</td>
-                            <td className={cx("px-3 py-2 text-right font-semibold", tone(m.net))}>{formatSignedEuro(m.net)}</td>
-                          </tr>
-                        ))}
-                    </tbody>
-                  </table>
-                </div>
               </>
             );
           })()
