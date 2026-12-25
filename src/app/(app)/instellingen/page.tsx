@@ -13,6 +13,8 @@ import {
   textPalette,
 } from "@/lib/appearance";
 import { PushPanel } from "@/components/push/push-panel";
+import { PinPanel } from "@/components/pin-panel";
+import { pinEnabled } from "@/lib/pin/status";
 import { MfaPanel } from "@/components/mfa-panel";
 import { pushKeys } from "@/lib/env";
 import { PageHeader, cx } from "@/components/ui";
@@ -70,6 +72,16 @@ export default async function SettingsPage() {
         </h2>
         <p className="mb-3 text-sm text-muted">Na je wachtwoord vraagt de site een code uit een app op je telefoon.</p>
         <MfaPanel />
+      </section>
+
+      <section aria-labelledby="pin-titel" className="mb-10">
+        <h2 id="pin-titel" className="mb-1 text-lg font-semibold">
+          Pincode
+        </h2>
+        <p className="mb-3 text-sm text-muted">
+          Gevraagd telkens je de app opnieuw opent, of na een minuut op de achtergrond.
+        </p>
+        <PinPanel active={await pinEnabled()} />
       </section>
 
       <section aria-labelledby="meldingen-titel" className="mb-10">

@@ -20,6 +20,8 @@ import { readAppearance } from "@/lib/appearance-server";
 import { LiveRefresh } from "@/components/live-refresh";
 import { PageTransition } from "@/components/page-transition";
 import { SectionTabs } from "@/components/section-tabs";
+import { PinLock } from "@/components/pin-lock";
+import { pinEnabled } from "@/lib/pin/status";
 import { signOut } from "./actions";
 
 /** Maakt van het dashboard een app op het beginscherm; op iPhone is dat nodig voor meldingen. */
@@ -41,6 +43,7 @@ export default async function AppLayout({
     : [0, 0, 0, 0];
   const badges = { "/postvak": mailCount, "/voorstellen": inboxCount, "/tokens": expiringCount, "/aanvragen": aanvragenCount };
 
+  const pinOn = await pinEnabled();
   const today = todayISO();
   const hour = Number(
     new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: TIME_ZONE }).format(new Date()),
@@ -92,6 +95,7 @@ export default async function AppLayout({
         </>
       }
     >
+      {pinOn ? <PinLock /> : null}
       {/* Topbalk: begroeting en datum, command palette, meldingen en + Nieuw. */}
       <header className="sticky top-0 z-30 border-b border-line bg-ink/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:gap-4 md:h-[72px] md:px-8">
