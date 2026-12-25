@@ -495,9 +495,8 @@ tests/security.test.ts     geen geheimen in de browser, elke pagina/actie contro
 
 ## Back-ups
 
-Exporteer af en toe je data: Supabase → **Table Editor → tasks, payments, trades → Export → CSV**.
-Afbeeldingen staan in Supabase → **Storage → trade-images**.
-Een exportknop in de app zelf staat gepland voor de afwerkingsfase.
+**Instellingen → Back-up → Alles downloaden** geeft al je gegevens in één JSON-bestand (alleen superadmin).
+Foto's zitten er niet in; die staan in Supabase → **Storage**.
 
 ## Mappen
 
