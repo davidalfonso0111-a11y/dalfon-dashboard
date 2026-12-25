@@ -36,11 +36,11 @@ describe("geheimen en sleutels", () => {
     }
   });
 
-  it("de mailsleutel wordt alleen in env.ts en de mailverzender gebruikt", () => {
+  it("de app verstuurt zelf geen mails: goedkeuren en versturen gebeurt alleen in Telegram", () => {
     for (const f of files) {
-      if (["lib/env.ts", "lib/mail/send.ts"].includes(rel(f))) continue;
-      expect(read(f), rel(f)).not.toMatch(/MAIL_WEBHOOK_KEY|mailWebhookKey/);
+      expect(read(f), rel(f)).not.toMatch(/MAIL_WEBHOOK|nodemailer|sendInboxEmail|acceptInboxItem/);
     }
+    expect(read(join(SRC, "app/(app)/voorstellen/actions.ts"))).not.toMatch(/"(sent|accepted|sending)" *[,}]\s*(processed_at|sent_at)/);
   });
 
   it("de geheime sleutel voor meldingen en web-push worden alleen in de verzender gebruikt", () => {
@@ -52,15 +52,6 @@ describe("geheimen en sleutels", () => {
     }
     // De pagina geeft alleen de publieke sleutel door aan de browser.
     expect(read(join(SRC, "app/(app)/instellingen/page.tsx"))).toMatch(/publicKey=\{push\.publicKey\}/);
-  });
-
-  it("de mailverzender doet precies één vaste POST naar je eigen webhook, zonder redirects", () => {
-    const src = read(join(SRC, "lib/mail/send.ts"));
-    expect(src.match(/\bfetch\(/g)?.length).toBe(1);
-    expect(src).toMatch(/method: "POST"/);
-    expect(src).toMatch(/redirect: "manual"/);
-    expect(src).toMatch(/validateCheckUrl\(/);
-    expect(src).not.toMatch(/"(GET|PUT|PATCH|DELETE)"/i);
   });
 
   it("alleen de twee publieke Supabase-variabelen mogen naar de browser", () => {
@@ -98,7 +89,6 @@ describe("geheimen en sleutels", () => {
       "lib/bot/data.ts",
       "lib/ai-inbox/data.ts",
       "lib/mails/data.ts",
-      "lib/mail/send.ts",
       "lib/push/send.ts",
       "lib/admin/users.ts",
       "lib/usage/tavily.ts",
@@ -167,7 +157,6 @@ describe("uitgaande netwerkcalls", () => {
   const N8N_FILE = "lib/n8n/client.ts";
   const FOREX_FILE = "lib/forex/client.ts";
   const EXPORT_FILE = "components/trading/export-panel.tsx";
-  const MAIL_FILE = "lib/mail/send.ts";
   const BTC_FILE = "lib/finance/btc-price.ts";
   const VERCEL_FILE = "lib/vercel/client.ts";
   const AICLIPPER_FILE = "lib/aiclipper/client.ts";
@@ -177,9 +166,9 @@ describe("uitgaande netwerkcalls", () => {
   const LEAD_WEBHOOK_FILE = "lib/digital/lead-webhook.ts";
   const LEAD_SEND_FILE = "lib/digital/send-lead.ts";
 
-  it("alleen de online-check, de GitHub-, n8n-, kalender-lezer en de mailverzender mogen naar buiten bellen", () => {
+  it("alleen de online-check, de GitHub-, n8n-, kalender-lezer en andere vaste koppelingen mogen naar buiten bellen", () => {
     for (const f of files) {
-      if ([CHECK_FILE, GITHUB_FILE, N8N_FILE, FOREX_FILE, EXPORT_FILE, MAIL_FILE, BTC_FILE, VERCEL_FILE, AICLIPPER_FILE, WISE_FILE, WALLET_FILE, LEAD_WEBHOOK_FILE, LEAD_SEND_FILE, ...USAGE_FILES].includes(rel(f))) continue;
+      if ([CHECK_FILE, GITHUB_FILE, N8N_FILE, FOREX_FILE, EXPORT_FILE, BTC_FILE, VERCEL_FILE, AICLIPPER_FILE, WISE_FILE, WALLET_FILE, LEAD_WEBHOOK_FILE, LEAD_SEND_FILE, ...USAGE_FILES].includes(rel(f))) continue;
       expect(read(f), rel(f)).not.toMatch(/\bfetch\(|XMLHttpRequest|axios|undici/);
     }
   });

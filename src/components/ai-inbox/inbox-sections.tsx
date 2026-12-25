@@ -9,7 +9,7 @@ export function InboxSections({ groups }: { groups: InboxGroups }) {
           Nieuw <span className="text-faint">{groups.fresh.length}</span>
         </h2>
         {groups.fresh.length === 0 ? (
-          <p className="text-sm text-muted">Niets te beoordelen. Vraag je assistent in Telegram iets klaar te zetten.</p>
+          <p className="text-sm text-muted">Er staat niets klaar. Vraag Eunice in Telegram om een mail te maken.</p>
         ) : (
           <ul className="space-y-3">
             {groups.fresh.map((i) => (

@@ -168,7 +168,7 @@ export async function addToInbox(json: unknown): Promise<BotAnswer> {
     return {
       status: 200,
       body: { ok: true, message: parsed.entry.kind === "email"
-        ? "Mailconcept staat bij Voorstellen. Het is NOG NIET verstuurd: Axel moet zelf op Verzenden klikken."
+        ? "Mailconcept staat bij Voorstellen. Het is NOG NIET verstuurd: Axel keurt het goed in Telegram."
         : "Toegevoegd bij Voorstellen. Axel moet het nog goedkeuren; het staat nog niet bij zijn taken of ideeën." },
     };
   }
