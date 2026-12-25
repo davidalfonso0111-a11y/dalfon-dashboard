@@ -53,7 +53,7 @@ Open alleen poort 80, 443 en je SSH-poort in de firewall.
 ## 4. Omschakelen
 1. Zet de **oude** n8n helemaal uit. Twee tegelijk geeft dubbele berichten en Telegram kiest er maar één.
 2. Zet in de nieuwe n8n je workflows even uit en weer aan. Zo meldt Telegram het nieuwe adres aan.
-3. Pas in Vercel aan: `N8N_STATUS_URL`, `MAIL_WEBHOOK_URL`, `N8N_WEBHOOK_URL` en eventuele clipper-adressen. Daarna **Redeploy**.
+3. Pas in Vercel aan: `N8N_STATUS_URL`, `N8N_WEBHOOK_URL` en eventuele clipper-adressen. Daarna **Redeploy**.
 4. Vraag Claude om het oude ngrok-adres in de workflows en in de code (`src/lib/env.ts`) te vervangen.
 5. Test: stuur Eunice "hoi", kijk op Overzicht of n8n "Draait" toont.
 

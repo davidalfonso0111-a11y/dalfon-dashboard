@@ -167,8 +167,6 @@ export function summarizeTrades(rows: TradeRow[]) {
 /* ---------- AI-postvak: wat de bot mag toevoegen ---------- */
 
 export const INBOX_DAILY_LIMIT = 30;
-/** Maximaal zoveel mails per 24 uur echt versturen (door jouw klik). */
-export const MAIL_DAILY_LIMIT = 10;
 export const INBOX_OPEN_LIMIT = 100;
 
 const KIND_ALIASES: Record<string, "task" | "idea" | "note" | "email"> = {
