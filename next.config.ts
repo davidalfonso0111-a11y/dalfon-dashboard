@@ -54,7 +54,12 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   poweredByHeader: false,
   // Afbeeldingen bij trades worden in de browser verkleind en via een actie verstuurd.
-  experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  experimental: {
+    serverActions: { bodySizeLimit: "4mb" },
+    // Een pagina die je net bekeek, staat bij terugklikken meteen weer op het scherm.
+    // Live verversen en elke wijziging halen nog altijd nieuwe gegevens op.
+    staleTimes: { dynamic: 30, static: 180 },
+  },
   turbopack: {
     rules: {
       "*.css": {

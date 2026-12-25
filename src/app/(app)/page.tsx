@@ -6,10 +6,8 @@ import { canUse } from "@/lib/auth-rules";
 import { loadTasks } from "@/lib/tasks/data";
 import { groupTasks, openCount } from "@/lib/tasks/logic";
 import { formatLongDate, todayISO } from "@/lib/dates";
-import { parsePeriod } from "@/lib/period";
 
-import { StatusPanelSkeleton } from "@/components/status-panel";
-import { StatusSection } from "@/components/status-section";
+import { N8nSummary, ProjectStatus } from "@/components/overview/system-status";
 import { ForexSection, ForexSkeleton } from "@/components/forex/forex-section";
 import { TaskSections } from "@/components/tasks/task-sections";
 import { LoadError } from "@/components/load-error";
@@ -20,24 +18,36 @@ import { dueSoon, SOON_DAYS } from "@/lib/payments/logic";
 import { loadTodaySettings } from "@/lib/today-layout/data";
 import { loadExpiringCount } from "@/lib/credentials/data";
 import { visibleSections, type SectionId } from "@/lib/today-layout/logic";
-import { OverviewDashboard, OverviewSkeleton } from "@/components/overview/overview-dashboard";
+import { TodayAgenda, UrgentMails } from "@/components/overview/today-blocks";
 
 export const metadata: Metadata = { title: "Overzicht" };
 
-export default async function TodayPage({ searchParams }: { searchParams: Promise<{ periode?: string }> }) {
+export default async function TodayPage() {
   const user = await requireUser();
-  const period = parsePeriod((await searchParams).periode);
   const today = todayISO();
-  // Alleen laden en tonen wat deze gebruiker mag gebruiken.
-  const result = canUse(user, "tasks") ? await loadTasks(0) : null;
+  // Alleen laden en tonen wat deze gebruiker mag gebruiken. Alles tegelijk, dat scheelt wachten.
+  const [result, paymentsResult, settings, expiring] = await Promise.all([
+    canUse(user, "tasks") ? loadTasks(0) : null,
+    canUse(user, "payments") ? loadPayments() : null,
+    loadTodaySettings(),
+    user.isAdmin ? loadExpiringCount() : 0,
+  ]);
   const groups = result?.ok ? groupTasks(result.data, today) : null;
-  const paymentsResult = canUse(user, "payments") ? await loadPayments() : null;
   const upcoming = paymentsResult?.ok ? dueSoon(paymentsResult.data, today) : null;
-  const { order: fullOrder, impacts } = await loadTodaySettings();
+  const { order: fullOrder, impacts } = settings;
   const order = visibleSections(fullOrder, user);
-  const expiring = user.isAdmin ? await loadExpiringCount() : 0;
 
   const sections: Record<SectionId, React.ReactNode> = {
+    agenda: order.includes("agenda") ? (
+      <Suspense fallback={<div className="skeleton h-32 rounded-2xl" />}>
+        <TodayAgenda today={today} />
+      </Suspense>
+    ) : null,
+    mails: order.includes("mails") ? (
+      <Suspense fallback={<div className="skeleton h-32 rounded-2xl" />}>
+        <UrgentMails />
+      </Suspense>
+    ) : null,
     news: (
       <Suspense fallback={<ForexSkeleton />}>
         <ForexSection impacts={impacts} />
@@ -99,7 +109,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         ) : (
           <ul>
             {upcoming.map((p) => (
-              <PaymentRow key={p.id} payment={p} today={today} compact />
+              <PaymentRow key={p.id} payment={p} today={today} compact hideAmount />
             ))}
           </ul>
         )}
@@ -111,19 +121,16 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     <>
       <PageHeader
         eyebrow="Overzicht"
-        title="Alles op één plek"
+        title="Vandaag"
         actions={
           <Link href="/instellingen" className="press inline-flex h-10 items-center rounded-lg border border-line-strong px-4 text-sm font-medium text-muted hover:border-accent hover:text-text">
             Indeling aanpassen
           </Link>
         }
       >
-        <span className="first-letter:uppercase">{formatLongDate(today)}</span> · je cockpit voor DALFON, trading en clipping.
+        <span className="first-letter:uppercase">{formatLongDate(today)}</span> · wat vandaag je aandacht vraagt.
       </PageHeader>
 
-      <Suspense fallback={<OverviewSkeleton />}>
-        <OverviewDashboard period={period} />
-      </Suspense>
       {expiring > 0 ? (
         <Link
           href="/tokens"
@@ -136,10 +143,22 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <span className="shrink-0 text-sm text-muted underline underline-offset-4">Bekijk Tokens</span>
         </Link>
       ) : null}
-      {canUse(user, "projects") ? (
-        <Suspense fallback={<StatusPanelSkeleton />}>
-          <StatusSection />
-        </Suspense>
+      {user.isAdmin || canUse(user, "projects") ? (
+        <section aria-labelledby="draait-titel" className="card mb-10 rounded-2xl border border-line bg-panel px-4 py-3">
+          <h2 id="draait-titel" className="text-lg font-semibold">
+            Draait alles?
+          </h2>
+          {user.isAdmin ? (
+            <Suspense fallback={<p className="py-2 text-sm text-muted">n8n controleren…</p>}>
+              <N8nSummary />
+            </Suspense>
+          ) : null}
+          {canUse(user, "projects") ? (
+            <Suspense fallback={<p className="py-2 text-sm text-muted">Projecten controleren…</p>}>
+              <ProjectStatus />
+            </Suspense>
+          ) : null}
+        </section>
       ) : null}
 
       <div className="grid gap-10 xl:grid-cols-2 [&>*]:min-w-0">
@@ -147,6 +166,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <div key={id}>{sections[id]}</div>
         ))}
       </div>
+
     </>
   );
 }

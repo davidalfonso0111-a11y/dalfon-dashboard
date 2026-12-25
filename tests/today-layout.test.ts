@@ -9,24 +9,27 @@ describe("volgorde van Vandaag", () => {
   });
 
   it("behoudt jouw volgorde", () => {
-    expect(normalizeOrder(["payments", "news", "tasks"])).toEqual(["payments", "news", "tasks"]);
+    const saved = ["payments", "agenda", "news", "mails", "tasks"];
+    expect(normalizeOrder(saved)).toEqual(saved);
+    // Nieuwe blokken komen bovenaan bij wie al een volgorde had opgeslagen.
+    expect(normalizeOrder(["payments", "news", "tasks"])).toEqual(["agenda", "mails", "payments", "news", "tasks"]);
   });
 
   it("gooit onbekende en dubbele waarden weg en vult ontbrekende blokken aan", () => {
-    expect(normalizeOrder(["tasks", "tasks", "kapot", 5, null])).toEqual(["tasks", "news", "payments"]);
+    expect(normalizeOrder(["tasks", "tasks", "kapot", 5, null])).toEqual(["agenda", "mails", "tasks", "news", "payments"]);
     expect(normalizeOrder("tekst")).toEqual([...DEFAULT_ORDER]);
   });
 
   it("schuift een blok omhoog en omlaag", () => {
-    const order = normalizeOrder(["news", "tasks", "payments"]);
-    expect(moveSection(order, "tasks", "up")).toEqual(["tasks", "news", "payments"]);
-    expect(moveSection(order, "tasks", "down")).toEqual(["news", "payments", "tasks"]);
+    const order = ["news", "tasks", "payments"] as const satisfies readonly string[];
+    expect(moveSection([...order], "tasks", "up")).toEqual(["tasks", "news", "payments"]);
+    expect(moveSection([...order], "tasks", "down")).toEqual(["news", "payments", "tasks"]);
   });
 
   it("doet niets aan de rand en verandert de invoer niet", () => {
-    const order = normalizeOrder(["news", "tasks", "payments"]);
-    expect(moveSection(order, "news", "up")).toEqual(order);
-    expect(moveSection(order, "payments", "down")).toEqual(order);
+    const order = ["news", "tasks", "payments"] as const satisfies readonly string[];
+    expect(moveSection([...order], "news", "up")).toEqual(order);
+    expect(moveSection([...order], "payments", "down")).toEqual(order);
     expect(order).toEqual(["news", "tasks", "payments"]);
   });
 });

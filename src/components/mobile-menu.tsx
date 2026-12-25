@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { IconClose, IconExternal, IconMenu } from "./icons";
-import { Badge, groupedItems, isActiveRoute } from "./nav";
+import { Badge, groupedItems, isMenuActive, menuBadge } from "./nav";
 import { SYNCER_URL } from "@/lib/links";
 import { cx } from "./ui";
 
@@ -108,7 +108,7 @@ export function MobileMenu({
                   <p className="eyebrow mb-1 px-3 !text-[10px] !text-faint">{group}</p>
                   <ul className="space-y-0.5">
                     {items.map(({ href, label, Icon }) => {
-                      const active = isActiveRoute(pathname, href);
+                      const active = isMenuActive(pathname, href);
                       return (
                         <li key={href}>
                           <Link
@@ -122,7 +122,7 @@ export function MobileMenu({
                           >
                             <Icon className={active ? "text-accent-soft" : undefined} />
                             {label}
-                            <Badge count={badges[href]} />
+                            <Badge count={menuBadge(badges, href)} />
                           </Link>
                           {href === "/trading" ? (
                             <a
