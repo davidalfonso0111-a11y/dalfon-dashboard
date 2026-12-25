@@ -36,7 +36,7 @@ describe("functies per gebruiker", () => {
   it("Vandaag en Instellingen zijn voor iedereen, postvak/n8n/gebruikers alleen voor de superadmin", () => {
     expect(canOpen(nobody, "/")).toBe(true);
     expect(canOpen(nobody, "/instellingen")).toBe(true);
-    for (const path of ["/postvak", "/n8n", "/gebruikers", "/gebruikers/x"]) {
+    for (const path of ["/postvak", "/voorstellen", "/n8n", "/gebruikers", "/gebruikers/x"]) {
       expect(routeNeed(path)).toBe("admin");
       expect(canOpen(admin, path)).toBe(true);
       expect(canOpen({ isAdmin: false, features: [...FEATURES] }, path)).toBe(false);
@@ -160,11 +160,12 @@ describe("gebruikersbeheer: beveiliging", () => {
   });
 
   it("postvak en n8n zijn alleen voor de superadmin", () => {
-    for (const f of files.filter((f) => /^app\/\(app\)\/(postvak|n8n)\//.test(rel(f)))) {
+    for (const f of files.filter((f) => /^app\/\(app\)\/(postvak|voorstellen|n8n)\//.test(rel(f)))) {
       expect(read(f), rel(f)).toMatch(/await requireAdmin\(\)/);
       expect(read(f), rel(f)).not.toMatch(/requireFeature|requireUser/);
     }
     expect(read(join(SRC, "lib/ai-inbox/data.ts"))).not.toMatch(/requireFeature|requireUser/);
+    expect(read(join(SRC, "lib/mails/data.ts"))).not.toMatch(/requireFeature|requireUser/);
   });
 
   it("elke functiemap controleert de bijbehorende functie, en nooit alleen 'ingelogd'", () => {

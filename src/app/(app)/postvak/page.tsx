@@ -1,24 +1,24 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
-import { loadInbox } from "@/lib/ai-inbox/data";
-import { groupInbox } from "@/lib/ai-inbox/logic";
+import { loadMails } from "@/lib/mails/data";
+import { MAILBOX } from "@/lib/mails/logic";
 import { PageHeader } from "@/components/ui";
 import { LoadError } from "@/components/load-error";
-import { InboxSections } from "@/components/ai-inbox/inbox-sections";
+import { MailList } from "@/components/mails/mail-list";
 
 export const metadata: Metadata = { title: "AI-postvak" };
 
-export default async function InboxPage() {
+export default async function MailboxPage() {
   await requireAdmin();
-  const result = await loadInbox();
+  const result = await loadMails();
 
   return (
     <>
       <PageHeader eyebrow="Systeem" title="AI-postvak">
-        Voorstellen van je Telegram-assistent. Hij kan alleen hier iets klaarzetten, nergens anders. Pas als jij op
-        Toevoegen klikt, wordt het een echte taak of idee.
+        Nieuwe mails van {MAILBOX}, door AI gesorteerd op categorie en dringendheid. Wat je hier afvinkt of weghaalt, verandert
+        niets in Gmail.
       </PageHeader>
-      {result.ok ? <InboxSections groups={groupInbox(result.data)} /> : <LoadError what="Je postvak" />}
+      {result.ok ? <MailList mails={result.data} /> : <LoadError what="Je mails" />}
     </>
   );
 }

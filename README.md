@@ -221,9 +221,50 @@ Instellen:
 2. n8n: credential *Header Auth* met naam `x-bot-key` en als waarde dezelfde `BOT_API_KEY`; credentials voor Telegram en OpenAI.
 3. Importeer `telegram-bot-workflow.json`, kies de credentials en vul je Telegram chat-ID in bij het filter "Alleen ik".
 
-## AI-postvak (wat de bot mag toevoegen)
+## AI-postvak (je mails, gesorteerd door AI)
 
-Menu **AI-postvak**. De Telegram-assistent kan nergens in je taken, ideeën, trades, betalingen of projecten schrijven. Hij
+Menu **AI-postvak** toont nieuwe mails van dalfondigital@gmail.com, met categorie, dringendheid, samenvatting en wat je moet doen.
+Gmail wordt alleen gelezen: afvinken of weghalen in het dashboard verandert daar niets.
+
+1. **Database**: Supabase → SQL Editor → plak `supabase/migrations/20261223010000_mails.sql` → **Run**, en daarna
+   `supabase/migrations/20261223030000_n8n_rechten.sql` → **Run** (geeft n8n alleen de rechten die het nodig heeft).
+2. **Gmail**: maak op myaccount.google.com/apppasswords een app-wachtwoord (tweestapsverificatie moet aan staan).
+3. **n8n**: workflow *Postvak - mails sorteren* → node *Nieuwe mail in Gmail* → IMAP-credential met gebruiker
+   dalfondigital@gmail.com, het app-wachtwoord, host `imap.gmail.com`, poort 993, SSL aan. Daarna **Publish**.
+
+De workflow zet mails met de service-sleutel in de tabel `mails`; ingelogd kun je daar niets aan toevoegen. De AI (Claude Haiku) krijgt
+afzender, onderwerp en de eerste 6.000 tekens. Lukt sorteren niet, dan komt de mail toch binnen als "Nog niet door AI gesorteerd".
+Demo-aanvragen van Payable staan altijd bij *Dringend*.
+
+## Telegram-assistent
+
+n8n-workflow *Dalfon-assistent (Telegram)*: antwoordt alleen op jouw Telegram-account, met Claude Haiku. Hij leest mails uit het
+AI-postvak, taken, ideeën, projecten en betalingen, en zet voorstellen klaar in *Voorstellen*. Hij kan niets wijzigen, verwijderen of
+versturen. De workflow praat rechtstreeks met Supabase (credential in n8n); `BOT_API_KEY` en de adressen onder *Bot* zijn daarvoor niet nodig.
+
+1. Telegram → @BotFather → `/newbot` → kopieer de token.
+2. n8n → Credentials → *Telegram API* → plak de token → naam **Dalfon assistent**. Gebruik nooit de token van een andere bot: elke bot
+   kan maar één workflow aansturen.
+3. Kies die credential in *Bericht van David* en *Stuur antwoord*, zet beide stappen aan en klik op **Publish**.
+4. Stuur je bot `/start`.
+
+## Meldingen op je iPhone of computer
+
+In **Instellingen → Meldingen** zet je per toestel meldingen aan. Je krijgt een seintje bij een nieuwe mail in het AI-postvak
+(niet bij lage dringendheid, zoals reclame), bij een nieuw voorstel van de assistent en bij een taak die n8n toevoegt.
+
+1. **Database**: Supabase → SQL Editor → plak `supabase/migrations/20261223020000_push.sql` → **Run** (na de mails-migratie).
+2. **Vercel** (Production + redeploy): `VAPID_PUBLIC_KEY` en `VAPID_PRIVATE_KEY`. Maak ze één keer met `npx web-push generate-vapid-keys`.
+   Verander ze daarna niet meer, anders moet je meldingen op elk toestel opnieuw aanzetten.
+3. **iPhone** (iOS 16.4 of nieuwer): open het dashboard in Safari → Deel → **Zet op beginscherm**. Open de app vanaf het beginscherm →
+   Instellingen → **Meldingen aanzetten** → Sta toe. Stond de app er al vóór deze versie? Verwijder hem dan eerst van het beginscherm.
+
+Een trigger in de database zet de melding klaar en tikt `https://app.dalfonwork.shop/api/push` aan met alleen een willekeurig ID dat één
+keer werkt. Verandert het adres van de app, pas het dan ook aan in de functie `queue_push`. Er gaan maximaal 10 meldingen per 5 minuten uit.
+
+## Voorstellen (wat de bot mag toevoegen)
+
+Menu **Voorstellen** (heette vroeger AI-postvak; het adres voor de bot is nog `/api/bot/postvak`). De Telegram-assistent kan nergens in je taken, ideeën, trades, betalingen of projecten schrijven. Hij
 kan wel een **voorstel** klaarzetten in het postvak ("zet een taak klaar: bel de boekhouder voor 5 november"). Jij ziet het
 daar en kiest: **Toevoegen aan taken / ideeën** (dan pas wordt het een echte taak of idee), **Gelezen** (bij een notitie)
 of **Negeren**. Verwerkte en genegeerde voorstellen staan ingeklapt onderaan en zijn te verwijderen. Het menu toont een getal

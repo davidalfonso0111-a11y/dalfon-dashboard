@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { SideNav } from "@/components/nav";
 import { MobileMenu } from "@/components/mobile-menu";
 import { BottomBar } from "@/components/bottom-bar";
 import { loadInboxCount } from "@/lib/ai-inbox/data";
+import { loadMailCount } from "@/lib/mails/data";
 import { loadAanvragenCount } from "@/lib/aanvragen/data";
 import { loadExpiringCount } from "@/lib/credentials/data";
 import { MENU_PATHS, canOpen } from "@/lib/auth-rules";
@@ -19,6 +21,12 @@ import { LiveRefresh } from "@/components/live-refresh";
 import { PageTransition } from "@/components/page-transition";
 import { signOut } from "./actions";
 
+/** Maakt van het dashboard een app op het beginscherm; op iPhone is dat nodig voor meldingen. */
+export const metadata: Metadata = {
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "DALFON", statusBarStyle: "default" },
+};
+
 export default async function AppLayout({
   children,
 }: {
@@ -27,10 +35,10 @@ export default async function AppLayout({
   const user = await requireUser();
   const { theme } = await readAppearance();
   const visible = MENU_PATHS.filter((href) => canOpen(user, href));
-  const [inboxCount, expiringCount, aanvragenCount] = user.isAdmin
-    ? await Promise.all([loadInboxCount(), loadExpiringCount(), loadAanvragenCount()])
-    : [0, 0, 0];
-  const badges = { "/postvak": inboxCount, "/tokens": expiringCount, "/aanvragen": aanvragenCount };
+  const [inboxCount, mailCount, expiringCount, aanvragenCount] = user.isAdmin
+    ? await Promise.all([loadInboxCount(), loadMailCount(), loadExpiringCount(), loadAanvragenCount()])
+    : [0, 0, 0, 0];
+  const badges = { "/postvak": mailCount, "/voorstellen": inboxCount, "/tokens": expiringCount, "/aanvragen": aanvragenCount };
 
   const today = todayISO();
   const hour = Number(

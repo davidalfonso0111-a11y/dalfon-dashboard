@@ -43,6 +43,17 @@ describe("geheimen en sleutels", () => {
     }
   });
 
+  it("de geheime sleutel voor meldingen en web-push worden alleen in de verzender gebruikt", () => {
+    for (const f of files) {
+      if (rel(f) !== "lib/env.ts") expect(read(f), rel(f)).not.toMatch(/VAPID_PRIVATE_KEY/);
+      if (rel(f) !== "lib/push/send.ts") expect(read(f), rel(f)).not.toMatch(/from "web-push"/);
+      if (["lib/env.ts", "lib/push/send.ts", "app/(app)/instellingen/page.tsx"].includes(rel(f))) continue;
+      expect(read(f), rel(f)).not.toMatch(/pushKeys/);
+    }
+    // De pagina geeft alleen de publieke sleutel door aan de browser.
+    expect(read(join(SRC, "app/(app)/instellingen/page.tsx"))).toMatch(/publicKey=\{push\.publicKey\}/);
+  });
+
   it("de mailverzender doet precies één vaste POST naar je eigen webhook, zonder redirects", () => {
     const src = read(join(SRC, "lib/mail/send.ts"));
     expect(src.match(/\bfetch\(/g)?.length).toBe(1);
@@ -86,7 +97,9 @@ describe("geheimen en sleutels", () => {
       "lib/bot/db.ts",
       "lib/bot/data.ts",
       "lib/ai-inbox/data.ts",
+      "lib/mails/data.ts",
       "lib/mail/send.ts",
+      "lib/push/send.ts",
       "lib/admin/users.ts",
       "lib/usage/tavily.ts",
       "lib/usage/openai.ts",

@@ -172,6 +172,18 @@ export function aiclipperFeedKey(): string | undefined {
   return value && value.length >= 16 ? value : undefined;
 }
 
+/**
+ * Sleutelpaar voor meldingen (VAPID). De publieke sleutel gaat via de server naar de browser; de geheime
+ * wordt alleen door lib/push/send.ts gebruikt. Ontbreekt er één, dan staan meldingen uit.
+ */
+export function pushKeys(): { publicKey: string; privateKey: string } | undefined {
+  const publicKey = read("VAPID_PUBLIC_KEY");
+  const privateKey = read("VAPID_PRIVATE_KEY");
+  if (!publicKey || !privateKey) return undefined;
+  if (!/^[A-Za-z0-9_-]{87}$/.test(publicKey) || !/^[A-Za-z0-9_-]{43}$/.test(privateKey)) return undefined;
+  return { publicKey, privateKey };
+}
+
 /** Optioneel: Tavily-sleutel om je verbruik te tonen in Tokens (alleen GET naar api.tavily.com/usage). */
 export function tavilyApiKey(): string | undefined {
   const value = read("TAVILY_API_KEY");

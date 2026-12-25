@@ -7,7 +7,7 @@ import {
   dismissInboxItem,
   sendInboxEmail,
   updateInboxEmail,
-} from "@/app/(app)/postvak/actions";
+} from "@/app/(app)/voorstellen/actions";
 import { IconTrash } from "@/components/icons";
 import { cx } from "@/components/ui";
 import { fieldClass } from "@/components/trading/trade-form";

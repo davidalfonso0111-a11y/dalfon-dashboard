@@ -62,6 +62,7 @@ const ROUTE_NEEDS: readonly { prefix: string; need: Need }[] = [
   { prefix: "/boekhouding", need: "accounting" },
   { prefix: "/aanvragen", need: "admin" },
   { prefix: "/postvak", need: "admin" },
+  { prefix: "/voorstellen", need: "admin" },
   { prefix: "/n8n", need: "admin" },
   { prefix: "/tokens", need: "admin" },
   { prefix: "/gebruikers", need: "admin" },
@@ -70,7 +71,7 @@ const ROUTE_NEEDS: readonly { prefix: string; need: Need }[] = [
 /** Alle menu-pagina's, in menuvolgorde (de navigatie moet hier exact mee overeenkomen; een test bewaakt dat). */
 export const MENU_PATHS = [
   "/", "/taken", "/ideeen", "/projecten", "/projecten/portfolio", "/clipping", "/trading", "/financien", "/boekhouding", "/betalingen", "/aanvragen",
-  "/postvak", "/n8n", "/tokens", "/gebruikers", "/instellingen",
+  "/postvak", "/voorstellen", "/n8n", "/tokens", "/gebruikers", "/instellingen",
 ] as const;
 
 export function routeNeed(pathname: string): Need {
@@ -99,6 +100,11 @@ export const PUBLIC_PATHS = [
   // De bot-adressen controleren zelf een geheime sleutel (zie lib/bot/auth.ts); zonder die
   // sleutel geven ze niets terug. Alleen-lezen.
   "/api/bot",
+  // De database tikt dit aan als er een melding klaarstaat; het eenmalige ID is de sleutel (zie lib/push/send.ts).
+  "/api/push",
+  // Bestanden voor de app op het beginscherm. Zonder gegevens.
+  "/sw.js",
+  "/manifest.webmanifest",
 ] as const;
 
 export function isPublicPath(pathname: string): boolean {

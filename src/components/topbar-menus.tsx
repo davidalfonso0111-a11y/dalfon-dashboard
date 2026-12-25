@@ -92,7 +92,8 @@ export function NotificationsMenu({ badges }: { badges: Record<string, number> }
     .map(([href, n]) => ({ href, n, label: NAV_ITEMS.find((i) => i.href === href)?.label ?? href }));
   const total = items.reduce((t, i) => t + i.n, 0);
   const TEXT: Record<string, (n: number) => string> = {
-    "/postvak": (n) => `${n} nieuwe ${n === 1 ? "voorstel" : "voorstellen"} in het AI-postvak`,
+    "/postvak": (n) => `${n} ${n === 1 ? "mail" : "mails"} in je AI-postvak`,
+    "/voorstellen": (n) => `${n} ${n === 1 ? "voorstel" : "voorstellen"} van je assistent`,
     "/aanvragen": (n) => `${n} nieuwe ${n === 1 ? "aanvraag" : "aanvragen"} via je homepage`,
     "/tokens": (n) => `${n} ${n === 1 ? "token verloopt" : "tokens verlopen"} binnenkort`,
   };
