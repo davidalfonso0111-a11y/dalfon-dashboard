@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isPublicPath } from "@/lib/auth-rules";
-import { landingRewrite } from "@/lib/aanvragen/logic";
+import { appLoginRedirect, landingRewrite } from "@/lib/aanvragen/logic";
 import { LANG_HEADER, parsePath } from "@/lib/digital/i18n/routes";
 
 /**
@@ -13,6 +13,9 @@ import { LANG_HEADER, parsePath } from "@/lib/digital/i18n/routes";
  * datafunctie controleert de gebruiker opnieuw server-side via requireUser().
  */
 export async function proxy(request: NextRequest) {
+  const toApp = appLoginRedirect(request.headers.get("host"), request.nextUrl.pathname);
+  if (toApp) return NextResponse.redirect(toApp);
+
   // Op het eigen domein van Dalfon Digital (zodra gekoppeld in Vercel) toont de voorpagina de landingspage.
   const landing = landingRewrite(request.headers.get("host"), request.nextUrl.pathname);
   // De taal van de publieke site voor <html lang>. Altijd zelf zetten, zodat een bezoeker de header niet kan meesturen.

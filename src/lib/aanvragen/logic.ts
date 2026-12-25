@@ -105,3 +105,13 @@ export function landingRewrite(host: string | null | undefined, pathname: string
   if (!(LANDING_HOSTS as readonly string[]).includes(bare)) return null;
   return pathname === "/" ? LANDING_PATH : null;
 }
+
+/** Het dashboard zelf. Inloggen op het landingsdomein zou op de website uitkomen (daar is "/" de homepage). */
+export const APP_ORIGIN = "https://app.dalfonwork.shop";
+
+export function appLoginRedirect(host: string | null | undefined, pathname: string): string | null {
+  if (!host) return null;
+  const bare = host.toLowerCase().split(":")[0];
+  if (!(LANDING_HOSTS as readonly string[]).includes(bare)) return null;
+  return pathname === "/login" || pathname === "/wachtwoord-vergeten" ? `${APP_ORIGIN}${pathname}` : null;
+}
