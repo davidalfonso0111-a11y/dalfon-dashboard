@@ -239,14 +239,26 @@ Demo-aanvragen van Payable staan altijd bij *Dringend*.
 ## Telegram-assistent
 
 n8n-workflow *Dalfon-assistent (Telegram)*: antwoordt alleen op jouw Telegram-account, met Claude Haiku. Hij leest mails uit het
-AI-postvak, taken, ideeën, projecten en betalingen, en zet voorstellen klaar in *Voorstellen*. Hij kan niets wijzigen, verwijderen of
-versturen. De workflow praat rechtstreeks met Supabase (credential in n8n); `BOT_API_KEY` en de adressen onder *Bot* zijn daarvoor niet nodig.
+AI-postvak, taken, ideeën, projecten en betalingen, en zet voorstellen klaar in *Voorstellen*. Met de agenda-migratie (zie *Agenda*) kan hij ook
+taken en ideeën toevoegen en afspraken/herinneringen beheren. Mails verstuurt hij nooit zelf: hij toont ontvanger, onderwerp en tekst
+met **Verstuur/Annuleer**-knoppen en verstuurt pas na jouw tik (max. 10 mails per 24 uur, jouw tekst letterlijk). Hij wijzigt of
+verwijdert geen bestaande taken of ideeën. De workflow praat rechtstreeks met Supabase (credential in n8n); `BOT_API_KEY` en de adressen onder *Bot* zijn daarvoor niet nodig.
 
 1. Telegram → @BotFather → `/newbot` → kopieer de token.
 2. n8n → Credentials → *Telegram API* → plak de token → naam **Dalfon assistent**. Gebruik nooit de token van een andere bot: elke bot
    kan maar één workflow aansturen.
 3. Kies die credential in *Bericht van David* en *Stuur antwoord*, zet beide stappen aan en klik op **Publish**.
 4. Stuur je bot `/start`.
+
+## Agenda
+
+Pagina **Agenda** (alleen admin): maandkalender met afspraken, herinneringen en de deadlines van je taken (`tasks.due_date`).
+Een herinnering geeft een pushmelding op je toestel via `pg_cron` (elke minuut `send_due_reminders()`) en de bestaande push-pijplijn.
+Hele-dag-afspraken hebben geen melding. Tijden zijn Belgische tijd.
+
+1. Supabase → `supabase/migrations/20261225010000_agenda.sql` toepassen (tabel, pg_cron-taak en rechten voor de n8n-sleutel).
+2. De bot mag daarna taken en ideeën toevoegen en `calendar_events` beheren; `ai_inbox` mag hij alleen op status bijwerken.
+3. Dagelijks ochtendoverzicht: aparte n8n-workflow om 09:00 (Europe/Brussels) naar Telegram.
 
 ## Meldingen op je iPhone of computer
 
@@ -294,7 +306,7 @@ Header Auth-credential `x-bot-key`:
 
 De assistent kan ook een **mailconcept** klaarzetten (`kind: "email"`, met `to`, `title` = onderwerp, `text` = mailtekst). Het
 staat in het postvak met **Aan: …**. Jij kunt het **Bewerken** en daarna op **Verzenden naar …** klikken. Pas dan doet de app
-één vaste POST naar jouw n8n-webhook, die de mail verstuurt vanuit een apart mailadres. De assistent kan zelf niets versturen.
+één vaste POST naar jouw n8n-webhook, die de mail verstuurt vanuit een apart mailadres. De assistent verstuurt niets zonder jouw bevestiging.
 Het concept blijft in het postvak staan: **Verzonden** of **Mislukt** (met foutmelding en "Opnieuw proberen").
 
 1. **Database**: Supabase → SQL Editor → plak `supabase/migrations/20261031020000_ai_inbox_email.sql` → **Run**.

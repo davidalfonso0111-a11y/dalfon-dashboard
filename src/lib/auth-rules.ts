@@ -61,6 +61,7 @@ const ROUTE_NEEDS: readonly { prefix: string; need: Need }[] = [
   { prefix: "/clipping", need: "clipping" },
   { prefix: "/boekhouding", need: "accounting" },
   { prefix: "/aanvragen", need: "admin" },
+  { prefix: "/agenda", need: "admin" },
   { prefix: "/postvak", need: "admin" },
   { prefix: "/voorstellen", need: "admin" },
   { prefix: "/n8n", need: "admin" },
@@ -70,7 +71,7 @@ const ROUTE_NEEDS: readonly { prefix: string; need: Need }[] = [
 
 /** Alle menu-pagina's, in menuvolgorde (de navigatie moet hier exact mee overeenkomen; een test bewaakt dat). */
 export const MENU_PATHS = [
-  "/", "/taken", "/ideeen", "/projecten", "/projecten/portfolio", "/clipping", "/trading", "/financien", "/boekhouding", "/betalingen", "/aanvragen",
+  "/", "/taken", "/agenda", "/ideeen", "/projecten", "/projecten/portfolio", "/clipping", "/trading", "/financien", "/boekhouding", "/betalingen", "/aanvragen",
   "/postvak", "/voorstellen", "/n8n", "/tokens", "/gebruikers", "/instellingen",
 ] as const;
 
