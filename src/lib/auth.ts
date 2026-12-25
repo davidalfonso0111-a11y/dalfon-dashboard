@@ -18,6 +18,8 @@ type Resolved =
   | { state: "denied" }
   /** Wachtwoord klopt, maar de code van de tweede stap ontbreekt nog. */
   | { state: "mfa" }
+  /** Ingelogd, maar de app is op slot tot de pincode is ingegeven. */
+  | { state: "pin" }
   | { state: "ok"; user: AuthorizedUser };
 
 /**
@@ -37,9 +39,13 @@ const resolve = cache(async (): Promise<Resolved> => {
     if (claims.data?.claims.aal !== "aal2") return { state: "mfa" };
   }
 
+  const pin = await supabase.rpc("pin_status");
+  // PGRST202 = de functie bestaat nog niet (migratie niet toegepast). Elke andere fout: op slot.
+  const locked = pin.error ? pin.error.code !== "PGRST202" : pin.data === "dicht";
+
   const base = { id: data.user.id, email: data.user.email ?? null };
   if (isAllowedUser(data.user.id, allowedUserId())) {
-    return { state: "ok", user: { ...base, isAdmin: true, features: [...FEATURES] } };
+    return locked ? { state: "pin" } : { state: "ok", user: { ...base, isAdmin: true, features: [...FEATURES] } };
   }
 
   const access = await supabase
@@ -48,6 +54,7 @@ const resolve = cache(async (): Promise<Resolved> => {
     .eq("user_id", data.user.id)
     .maybeSingle();
   if (access.error || !access.data) return { state: "denied" };
+  if (locked) return { state: "pin" };
   return { state: "ok", user: { ...base, isAdmin: false, features: parseFeatures(access.data.features) } };
 });
 
@@ -62,6 +69,7 @@ export async function requireUser(): Promise<AuthorizedUser> {
   if (resolved.state === "anon") redirect("/login");
   if (resolved.state === "denied") redirect("/geen-toegang");
   if (resolved.state === "mfa") redirect("/tweestaps");
+  if (resolved.state === "pin") redirect("/pincode");
   return resolved.user;
 }
 
@@ -82,4 +90,9 @@ export async function requireAdmin(): Promise<AuthorizedUser> {
 /** Wacht deze sessie nog op de code van de tweede stap? */
 export async function mfaPending(): Promise<boolean> {
   return (await resolve()).state === "mfa";
+}
+
+/** Staat de app op slot? Voor het pincodescherm zelf. */
+export async function pinPending(): Promise<boolean> {
+  return (await resolve()).state === "pin";
 }
