@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { leadSchema, looksLikeSpam, MIN_FILL_MS } from "../src/lib/aanvragen/schema";
-import { detailLines, groupLeads, landingRewrite, type Lead } from "../src/lib/aanvragen/logic";
+import { detailLines, groupLeads, appLoginRedirect, landingRewrite, type Lead } from "../src/lib/aanvragen/logic";
 import { isPublicPath, routeNeed } from "../src/lib/auth-rules";
 
 const valid = {
@@ -76,5 +76,14 @@ describe("homepage en leads", () => {
   it("toont alleen tekstdetails", () => {
     expect(detailLines({ a: "Webshop", b: "", c: 3 })).toEqual([{ key: "a", value: "Webshop" }]);
     expect(detailLines(null)).toEqual([]);
+  });
+});
+
+describe("inloggen op het landingsdomein", () => {
+  it("gaat naar het dashboarddomein, de rest blijft", () => {
+    expect(appLoginRedirect("dalfonwork.shop", "/login")).toBe("https://app.dalfonwork.shop/login");
+    expect(appLoginRedirect("WWW.dalfonwork.shop:443", "/wachtwoord-vergeten")).toBe("https://app.dalfonwork.shop/wachtwoord-vergeten");
+    expect(appLoginRedirect("app.dalfonwork.shop", "/login")).toBeNull();
+    expect(appLoginRedirect("dalfonwork.shop", "/digital")).toBeNull();
   });
 });
