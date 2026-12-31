@@ -456,7 +456,7 @@ De sleutel blijft op de server en komt nooit in de browser.
 | `requireUser()` in elke pagina en actie | De echte controle, server-side, bij de Supabase Auth-server |
 | Row Level Security | De database zelf geeft alleen jouw rijen terug, ook als de code ooit een fout bevat |
 | Server Actions | Ingebouwde CSRF-controle (Origin vs Host), alleen POST |
-| Headers | CSP, geen iframes, geen indexering door zoekmachines, HSTS |
+| Headers | CSP, geen iframes, geen indexering door zoekmachines (behalve `/digital`), HSTS |
 | Inlogpogingen | Supabase beperkt zelf het aantal pogingen (instelbaar bij **Authentication → Rate Limits**) |
 | Geheimen | Geen enkel geheim in de browser. De service-role key staat alleen in Vercel en wordt alleen door de alleen-lezen bot-lezer gebruikt; een test bewaakt dat |
 
@@ -537,6 +537,11 @@ Engels is de standaard en staat op `/digital`. De andere talen hebben dezelfde p
 - Privacyverklaring: `pages.privacy` per taal. Google verwijst naar `/digital/privacy` voor de mailtool, dus laat dat adres staan.
   Komt er een dienst bij die gegevens ziet, of verandert de mailtool? Pas dan de tekst én de datum aan in alle talen.
 - Aanvragen komen altijd in het Nederlands binnen in het dashboard, met de taal van de bezoeker erbij.
+
+**Vindbaar in Google**
+
+Alleen de publieke site mag in Google staan. Al de rest krijgt `noindex` (`src/lib/digital/seo.ts`), ook nieuwe pagina's.
+`/sitemap.xml` somt alle pagina's in alle talen op en `/robots.txt` verwijst ernaar. Het vaste adres is www.dalfonwork.shop (`SITE_ORIGIN`).
 
 De 3D, het menu en de assistent staan in `src/app/digital/layout.tsx`. Ze blijven staan als je van
 pagina wisselt; de camera vliegt gewoon door.

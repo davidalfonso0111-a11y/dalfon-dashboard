@@ -125,7 +125,7 @@ export const ui: Ui = {
       timing: "Beginn",
     },
     flow: {
-      start: { say: "Ich bin DALFON AI. Brauchen Sie Hilfe? Was möchten Sie tun?", options: ["Eine Website oder ein Onlineshop", "Eine App", "Ein KI-Chatbot", "Etwas automatisieren", "Ein Gespräch vereinbaren", "Nur umsehen"] },
+      start: { say: "Ich bin DALFON AI. Brauchen Sie Hilfe? Was möchten Sie tun?", options: ["Eine Website oder einen Onlineshop", "Eine App", "Einen KI-Chatbot", "Etwas automatisieren", "Ein Gespräch vereinbaren", "Mich nur umsehen"] },
       website_type: { say: "Was für eine Website brauchen Sie?", options: ["Unternehmensseite", "Onlineshop", "Landingpage", "Neugestaltung meiner Seite"] },
       website_huisstijl: { say: "Haben Sie schon ein Erscheinungsbild mit Logo und Farben?", options: ["Ja", "Nein", "Teilweise"] },
       app_platform: { say: "Auf welcher Plattform soll die App laufen?", options: ["iOS", "Android", "Beide", "Web-App"] },
@@ -138,7 +138,7 @@ export const ui: Ui = {
       timing: { say: "Wann möchten Sie beginnen?", options: ["So bald wie möglich", "In 1 bis 3 Monaten", "Später"] },
       gegevens: { say: "Prima. Hinterlassen Sie Ihre Daten, dann melden wir uns bald bei Ihnen.", options: [] },
       samenvatting: { say: "Stimmt das so? Dann sende ich Ihre Anfrage ab.", options: [] },
-      rondkijken: { say: "Soll ich Ihnen einen kurzen Rundgang geben?", options: ["Ja, gern", "Nein, ich melde mich"] },
+      rondkijken: { say: "Soll ich Sie kurz herumführen?", options: ["Ja, gern", "Nein, ich melde mich"] },
     },
   },
 };
@@ -216,7 +216,7 @@ export const pages: Pages = {
     gets: "Was Sie bekommen",
     exampleText: "Ein Beispiel, wie es in der Praxis laufen kann.",
     faq: "Häufige Fragen",
-    others: "Sehen Sie auch",
+    others: "Siehe auch",
   },
   contact: {
     title: "Kontakt aufnehmen",
@@ -428,11 +428,11 @@ export const pages: Pages = {
       ],
       gets: [
         ["Dort, wo Ihre Kunden sind", "Auf Ihrer Website, in WhatsApp oder in Telegram."],
-        ["Wissen über Ihr Unternehmen", "Die Antworten beruhen auf Ihren Informationen, in Ihrem Ton."],
+        ["Wissen über Ihr Unternehmen", "Die Antworten beruhen auf Ihren Informationen, in Ihrem Tonfall."],
         ["Termine in Ihrem Kalender", "Der Chatbot schlägt freie Zeiten vor und trägt den Termin ein."],
-        ["Neue Kunden gesammelt", "Name, Frage und Kontaktdaten kommen ordentlich bei Ihnen an."],
+        ["Neue Kontakte gesammelt", "Name, Frage und Kontaktdaten kommen ordentlich bei Ihnen an."],
         ["Übergabe an einen Menschen", "Bei schwierigen Fragen übernehmen Sie oder Ihr Team."],
-        ["Nachbessern nach dem Start", "Wir sehen uns an, welche Fragen schiefgehen, und verbessern die Antworten."],
+        ["Feinschliff nach dem Start", "Wir sehen uns an, welche Fragen schiefgehen, und verbessern die Antworten."],
       ],
       example: {
         title: "Angenommen, Sie haben ein Restaurant",
@@ -449,7 +449,7 @@ export const pages: Pages = {
         ["In welchen Sprachen funktioniert er?", "In den Sprachen, die Sie brauchen, zum Beispiel Deutsch, Niederländisch und Englisch."],
       ],
       message: "Hallo DALFON, ich habe eine Frage zu einem KI-Chatbot.",
-      meta: "KI-Chatbots nach Maß für Website, WhatsApp oder Telegram. Sie beantworten Fragen, planen Termine und sammeln Kunden. Lesen Sie, wie es geht.",
+      meta: "KI-Chatbots nach Maß für Website, WhatsApp oder Telegram. Sie beantworten Fragen, planen Termine und sammeln Kontakte. Lesen Sie, wie es geht.",
     },
     automation: {
       text: "Arbeit, die Sie jeden Tag von Hand machen, läuft mit Workflows in n8n von selbst.",

@@ -103,7 +103,7 @@ export const ui: Ui = {
     ],
     nudges: {
       services: "Vous hésitez sur le service qu'il vous faut ? Je cherche avec vous.",
-      about: "Curieux de savoir comment se déroulerait votre projet ? Je vous pose quelques questions courtes.",
+      about: "Envie de savoir comment se déroulerait votre projet ? Je vous pose quelques questions courtes.",
       contact: "Vous préférez passer par moi ? Je remplis votre demande avec vous en quelques clics.",
       web: "Je vois que vous regardez les sites web. Voulez-vous savoir ce que coûte un site ou une boutique en ligne ?",
       app: "Je vois que vous regardez nos applications. Voulez-vous savoir ce que coûte une application ?",
@@ -147,7 +147,7 @@ export const pages: Pages = {
   meta: {
     home: ["DALFON Digital Technologies · Logiciels sur mesure à Anvers", "Sites web, boutiques en ligne, applis mobiles, chatbots IA et automatisation avec n8n, réalisés sur mesure à Anvers. Démarrez un projet ou parlez à DALFON AI."],
     services: ["Services", "Sites web et boutiques en ligne, applications, chatbots IA et automatisation. Expliqués simplement : ce que c'est, pour qui et ce que vous recevez."],
-    about: ["À propos", "DALFON est une société de logiciels d'Anvers. Découvrez qui nous sommes, notre façon de travailler et le déroulement d'un projet."],
+    about: ["À propos", "DALFON est une société de logiciels basée à Anvers. Découvrez qui nous sommes, notre façon de travailler et le déroulement d'un projet."],
     contact: ["Contact", "Démarrez un projet avec DALFON à Anvers. Remplissez le formulaire, envoyez un WhatsApp, appelez ou écrivez-nous. Sans engagement."],
     privacy: ["Politique de confidentialité", "Ce que DALFON fait de vos données quand vous visitez le site ou nous écrivez, et comment notre outil interne utilise notre propre compte Gmail."],
   },
@@ -180,12 +180,12 @@ export const pages: Pages = {
   stackLabel: "Technologies",
   cta: {
     title: "Vous avez une idée ? Parlez-nous-en",
-    text: "Elle ne doit pas encore être tout à fait au point. Nous réfléchissons volontiers avec vous, et le premier entretien est sans engagement.",
+    text: "Elle n'a pas besoin d'être déjà tout à fait au point. Nous réfléchissons volontiers avec vous, et le premier entretien est sans engagement.",
     call: "Vous préférez appeler ? C'est possible au",
   },
   about: {
     title: "Qui sommes-nous ?",
-    text: "DALFON Digital Technologies est une société de logiciels d'Anvers. Nous créons des sites web, des applications, des chatbots IA et des automatisations pour les entreprises qui veulent avancer.",
+    text: "DALFON Digital Technologies est une société de logiciels basée à Anvers. Nous créons des sites web, des applications, des chatbots IA et des automatisations pour les entreprises qui veulent avancer.",
     button: "Faire connaissance",
     heading: "La technologie doit vous faciliter le travail",
     story: [
@@ -194,7 +194,7 @@ export const pages: Pages = {
       "Après le lancement aussi, nous restons joignables. Votre logiciel grandit avec votre entreprise.",
     ],
     values: [
-      ["Contact direct", "Vous parlez avec ceux qui réalisent votre projet. Aucun intermédiaire ne doit transmettre votre question."],
+      ["Contact direct", "Vous parlez avec ceux qui réalisent votre projet. Il n'y a pas d'intermédiaire entre vous et nous."],
       ["Des mots simples", "Nous expliquons ce que nous faisons et pourquoi, sans jargon. Si quelque chose n'est pas clair, c'est à nous de mieux l'expliquer."],
       ["Sur mesure", "Nous partons de votre entreprise et de votre problème, pas d'un modèle tout fait que nous aurions sous la main."],
       ["Des conseils honnêtes", "Si quelque chose est inutile ou peut se faire plus simplement, nous vous le disons."],
@@ -209,7 +209,7 @@ export const pages: Pages = {
   },
   detail: {
     all: "Tous les services",
-    ask: "Demander sur WhatsApp",
+    ask: "Nous écrire sur WhatsApp",
     what: "De quoi s'agit-il exactement ?",
     signs: "Cela vous parle ?",
     signsText: "Alors ce service est sans doute fait pour vous.",
@@ -279,7 +279,7 @@ export const pages: Pages = {
           ["Accès", "Les messages de notre propre boîte mail : expéditeur, objet, date et texte. Et l’autorisation d’envoyer des e-mails depuis cette boîte."],
           ["Utilisation", "Trier et résumer les e-mails reçus, et envoyer des e-mails. Un e-mail ne part qu’après que nous avons approuvé nous-mêmes le destinataire, l’objet et le texte."],
           ["Partage", "Uniquement avec les prestataires dont l’outil a besoin pour fonctionner. Ils figurent sous « Qui traite des données pour nous »."],
-          ["Stockage et protection", "Une copie des e-mails reçus et des brouillons est conservée dans notre propre base de données, protégée par un identifiant. Les journaux de notre serveur d’automatisation peuvent aussi contenir ces données. Les connexions sont chiffrées."],
+          ["Stockage et protection", "Une copie des e-mails reçus et des brouillons est conservée dans notre propre base de données, accessible uniquement après connexion. Les journaux de notre serveur d’automatisation peuvent aussi contenir ces données. Les connexions sont chiffrées."],
           ["Arrêt et suppression", "Nous pouvons retirer l’accès de l’outil à tout moment dans notre compte Google. Si nous conservons un e-mail de votre part, vous pouvez nous demander de le supprimer."],
         ],
       },
@@ -310,7 +310,7 @@ export const pages: Pages = {
       {
         title: "Vos droits",
         body: [
-          "Vous pouvez nous demander de consulter, corriger ou supprimer vos données, d’en limiter l’utilisation ou de les recevoir dans un fichier. Vous pouvez aussi vous opposer à leur utilisation. Écrivez à [dalfondigital@gmail.com](mailto:dalfondigital@gmail.com) et nous répondrons dans un délai d’un mois. Nous pouvons vous demander de confirmer votre identité.",
+          "Vous pouvez demander à consulter vos données, à les faire corriger ou supprimer, à en limiter l’utilisation ou à les recevoir dans un fichier. Vous pouvez aussi vous opposer à leur utilisation. Écrivez à [dalfondigital@gmail.com](mailto:dalfondigital@gmail.com) et nous répondrons dans un délai d’un mois. Nous pouvons vous demander de confirmer votre identité.",
           "Notre réponse ne vous satisfait pas ? Vous pouvez introduire une plainte auprès de l’[Autorité de protection des données](https://www.autoriteprotectiondonnees.be).",
         ],
         list: [],
@@ -412,7 +412,7 @@ export const pages: Pages = {
     },
     chatbot: {
       text: "Un assistant qui répond aux questions, prend des rendez-vous et recueille des prospects, jour et nuit.",
-      points: ["Sur votre site, WhatsApp ou Telegram", "Formé avec vos informations", "Relais vers une personne"],
+      points: ["Sur votre site, WhatsApp ou Telegram", "Entraîné avec vos informations", "Relais vers une personne"],
       headline: "Un chatbot qui aide vos clients",
       lead: "Un collaborateur numérique doté d'IA. Il répond aux questions et prend des rendez-vous, même quand vous dormez.",
       what: [
@@ -427,17 +427,17 @@ export const pages: Pages = {
       ],
       gets: [
         ["Là où sont vos clients", "Sur votre site, dans WhatsApp ou dans Telegram."],
-        ["Il connaît votre entreprise", "Les réponses se basent sur vos informations, dans votre ton."],
-        ["Des rendez-vous dans votre agenda", "Le chatbot propose des moments libres et confirme le rendez-vous."],
+        ["Il connaît votre entreprise", "Les réponses se basent sur vos informations, et reprennent votre ton."],
+        ["Des rendez-vous dans votre agenda", "Le chatbot propose des créneaux libres et confirme le rendez-vous."],
         ["De nouveaux clients recueillis", "Nom, question et coordonnées vous parviennent proprement."],
         ["Relais vers une personne", "Quand une question est difficile, vous ou votre équipe prenez le relais."],
-        ["Des ajustements après le départ", "Nous regardons quelles questions posent problème et améliorons les réponses."],
+        ["Des ajustements après le lancement", "Nous regardons quelles questions posent problème et améliorons les réponses."],
       ],
       example: {
         title: "Imaginez : vous avez un restaurant",
         steps: [
           "À 23 h, quelqu'un demande s'il reste une table pour six personnes samedi.",
-          "Le chatbot consulte l'agenda et propose deux heures libres.",
+          "Le chatbot consulte l'agenda et propose deux créneaux disponibles.",
           "Le client en choisit une. Le matin, la réservation est déjà là.",
         ],
       },

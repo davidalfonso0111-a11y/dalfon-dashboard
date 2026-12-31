@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { PAGE_TEXT } from "./i18n/pages";
 import { DEFAULT_LANG, href, isService, LANGS, type Lang, type Page } from "./i18n/routes";
 import { UI } from "./i18n/ui";
+import { SITE_ORIGIN } from "./seo";
 
 const NAME = "DALFON Digital Technologies";
 const ogLocale = (lang: Lang) => UI[lang].locale.replace("-", "_");
 
 /** Titel, omschrijving, deelkaart en de verwijzingen naar dezelfde pagina in de andere talen. */
-export async function pageMetadata(lang: Lang, page: Page): Promise<Metadata> {
+export function pageMetadata(lang: Lang, page: Page): Metadata {
   const t = PAGE_TEXT[lang];
   const [short, description] = isService(page) ? [UI[lang].services[page], t.services[page].meta] : t.meta[page];
   const title = page === "home" ? short : `${short} · ${NAME}`;
   const url = href(lang, page);
   return {
-    metadataBase: new URL(`https://${(await headers()).get("host") ?? "localhost"}`),
+    metadataBase: new URL(SITE_ORIGIN),
     title: { absolute: title },
     description,
     robots: { index: true, follow: true },

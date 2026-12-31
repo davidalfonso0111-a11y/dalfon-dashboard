@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { NOINDEX_RULES } from "./src/lib/digital/seo";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -36,8 +37,6 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   },
-  // Privé-app: nooit indexeren door zoekmachines.
-  { key: "X-Robots-Tag", value: "noindex, nofollow" },
   ...(isProd
     ? [
         {
@@ -79,7 +78,8 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // Privé-app: zoekmachines mogen alleen de publieke site tonen.
+    return [{ source: "/:path*", headers: securityHeaders }, ...NOINDEX_RULES];
   },
 };
 
