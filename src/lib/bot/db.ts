@@ -5,13 +5,14 @@ import { inboxLimitReached, type InboxEntry } from "./logic";
 
 /**
  * De ENIGE plek in de app die de Supabase-sleutel met volledige rechten gebruikt. De client verlaat
- * deze module nooit. Er zijn precies twee functies:
+ * deze module nooit. Er zijn precies drie functies:
+ * - botReceiptFile: alleen LEZEN van je eigen bonfoto's (map met jouw gebruikers-ID), voor het kwartaalbestand.
  * - botSelect: alleen LEZEN, uit een vaste lijst tabellen, altijd gefilterd op jouw gebruikers-ID.
  * - botAddInbox: alleen TOEVOEGEN, en uitsluitend in de tabel ai_inbox (het AI-postvak), met limieten.
  * Er is geen update, delete, upsert of rpc, en niets kan in taken, trades, ideeën, betalingen of projecten schrijven.
  */
 
-export const BOT_TABLES = ["tasks", "ideas", "projects", "project_links", "payments", "trades", "ai_inbox"] as const;
+export const BOT_TABLES = ["tasks", "ideas", "projects", "project_links", "payments", "trades", "ai_inbox", "ledger_entries", "receipts", "debts", "crypto_changes", "bank_links"] as const;
 export type BotTable = (typeof BOT_TABLES)[number];
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -91,4 +92,12 @@ export async function botAddInbox(entry: InboxEntry): Promise<AddInboxResult> {
     return { ok: false, reason: "failed" };
   }
   return { ok: true, id: String(data.id) };
+}
+
+/** Eén bonfoto uit je eigen map in de privébucket "receipts". */
+export async function botReceiptFile(path: string): Promise<Uint8Array | null> {
+  const admin = adminClient();
+  if (!admin || !path.startsWith(`${admin.userId}/`) || path.includes("..")) return null;
+  const { data, error } = await admin.client.storage.from("receipts").download(path);
+  return error || !data ? null : new Uint8Array(await data.arrayBuffer());
 }

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CATEGORIES, SOURCES } from "./logic";
+import { CATEGORIES, PAID_WITH, SOURCES } from "./logic";
 
 const MAX_CENTS = 100_000_000; // € 1.000.000
 
@@ -47,6 +47,9 @@ export const ledgerFields = z.object({
   category: z.enum(CATEGORIES, { message: "Kies een categorie." }),
   source: z.enum(SOURCES, { message: "Kies een bron." }),
   projectId: optionalProjectId,
+  client: z.string().trim().max(80, "Klant: maximaal 80 tekens.").transform((v) => v || null).default(null),
+  paidWith: z.union([z.literal(""), z.enum(PAID_WITH)]).transform((v) => v || null).default(null),
+  bankRef: z.string().max(200).transform((v) => v || null).default(null),
   description: z.string().trim().min(1, "Geef een omschrijving, bv. Topstep 100k.").max(120, "Maximaal 120 tekens."),
 });
 

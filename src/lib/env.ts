@@ -196,3 +196,13 @@ export function leadWebhookKey(): string | undefined {
   const value = read("N8N_WEBHOOK_KEY");
   return value && value.length >= 16 ? value : undefined;
 }
+
+/**
+ * Optioneel: je eigen Enable Banking-app (ING, alleen lezen). De sleutel wordt alleen door
+ * lib/enablebanking/client.ts gebruikt.
+ */
+export function enableBankingKeys(): { appId: string; privateKey: string } | undefined {
+  const appId = read("ENABLE_BANKING_APP_ID");
+  const privateKey = read("ENABLE_BANKING_PRIVATE_KEY");
+  return appId && privateKey ? { appId, privateKey } : undefined;
+}

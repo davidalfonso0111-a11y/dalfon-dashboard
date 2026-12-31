@@ -165,12 +165,37 @@ describe("uitgaande netwerkcalls", () => {
   const USAGE_FILES = ["lib/usage/tavily.ts", "lib/usage/openai.ts"];
   const LEAD_WEBHOOK_FILE = "lib/digital/lead-webhook.ts";
   const LEAD_SEND_FILE = "lib/digital/send-lead.ts";
+  const BANKING_FILE = "lib/enablebanking/client.ts";
 
   it("alleen de online-check, de GitHub-, n8n-, kalender-lezer en andere vaste koppelingen mogen naar buiten bellen", () => {
     for (const f of files) {
-      if ([CHECK_FILE, GITHUB_FILE, N8N_FILE, FOREX_FILE, EXPORT_FILE, BTC_FILE, VERCEL_FILE, AICLIPPER_FILE, WISE_FILE, WALLET_FILE, LEAD_WEBHOOK_FILE, LEAD_SEND_FILE, ...USAGE_FILES].includes(rel(f))) continue;
+      if ([CHECK_FILE, GITHUB_FILE, N8N_FILE, FOREX_FILE, EXPORT_FILE, BTC_FILE, VERCEL_FILE, AICLIPPER_FILE, WISE_FILE, WALLET_FILE, LEAD_WEBHOOK_FILE, LEAD_SEND_FILE, BANKING_FILE, ...USAGE_FILES].includes(rel(f))) continue;
       expect(read(f), rel(f)).not.toMatch(/\bfetch\(|XMLHttpRequest|axios|undici/);
     }
+  });
+
+  it("de ING-lezer (Enable Banking) kan alleen toestemming vragen en lezen, nooit betalen", () => {
+    const src = read(join(SRC, BANKING_FILE));
+    expect(src).toMatch(/^import "server-only";/);
+    expect(src.match(/\bfetch\(/g)).toHaveLength(1);
+    expect(src).toMatch(/redirect: "manual"/);
+    expect(src).toMatch(/const BASE = "https:\/\/api\.enablebanking\.com";/);
+    const paths = [...src.matchAll(/call\(\s*["`]([^`"]+)["`]/g)].map((m) => m[1]);
+    expect(paths.length).toBeGreaterThan(3);
+    for (const p of paths) expect(p).toMatch(/^\/(aspsps\?|auth$|sessions$|accounts\/\$\{encodeURIComponent\(account\.uid\)\}\/transactions\?)/);
+    expect(src).not.toMatch(/\/payments|payment_/i);
+    expect(src).toMatch(/viewer\?\.isAdmin/);
+  });
+
+  it("zonder login-sessie (asOwner) lezen kan alleen via het kwartaaladres, dat eerst de bot-sleutel controleert", () => {
+    for (const f of files) {
+      if (rel(f) !== "lib/boekhouding/bot-books.ts") expect(read(f), rel(f)).not.toMatch(/asOwner: true/);
+      if (!["lib/boekhouding/bot-books.ts", "app/api/bot/kwartaal/route.ts"].includes(rel(f))) expect(read(f), rel(f)).not.toMatch(/botQuarterFile/);
+      if (!["lib/boekhouding/bot-books.ts", "lib/bot/db.ts"].includes(rel(f))) expect(read(f), rel(f)).not.toMatch(/botReceiptFile/);
+    }
+    const route = read(join(SRC, "app/api/bot/kwartaal/route.ts"));
+    expect(route).toMatch(/if \(!\(await botKeyMatches\(request\.headers\.get\("x-bot-key"\)\)\)\) return notFound\(\);/);
+    expect(route.indexOf("botKeyMatches(")).toBeLessThan(route.indexOf("await botQuarterFile("));
   });
 
   it("de lead-doorsturing post alleen naar N8N_WEBHOOK_URL, op de server, zonder redirects", () => {
@@ -407,7 +432,9 @@ describe("bot-adressen (lezen, en alleen toevoegen aan het AI-postvak)", () => {
 
   it("kan niets wijzigen, verwijderen, uploaden of naar buiten bellen", () => {
     for (const f of botFiles) {
-      expect(read(f), rel(f)).not.toMatch(
+      // Eén uitzondering: de database-module mag een bonfoto uit de eigen map DOWNLOADEN.
+      const src = rel(f) === "lib/bot/db.ts" ? read(f).replace('.storage.from("receipts").download(path)', "") : read(f);
+      expect(src, rel(f)).not.toMatch(
         /\.(update|delete|upsert|rpc)\(|\.storage\b|\bfetch\(|\.auth\.admin|functions\.invoke/,
       );
     }

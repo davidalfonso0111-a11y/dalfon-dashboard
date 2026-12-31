@@ -1,5 +1,5 @@
 /** Financiën: pure rekenregels, los van de database en het netwerk (testbaar). */
-import { SOURCES, type LedgerEntry, type Source } from "@/lib/ledger/logic";
+import { SOURCES, type LedgerEntry, type Source, countsInResult } from "@/lib/ledger/logic";
 
 export const SATS_PER_BTC = 100_000_000;
 const MAX_SATS = 2_100_000_000_000_000; // 21 miljoen BTC
@@ -128,7 +128,7 @@ export function totalsBySource(entries: LedgerEntry[], from?: string, to?: strin
     let income = 0;
     let expenses = 0;
     for (const e of inRange) {
-      if (e.source !== source) continue;
+      if (e.source !== source || !countsInResult(e.category)) continue;
       if (e.amount_cents > 0) income += e.amount_cents;
       else expenses += e.amount_cents;
     }
@@ -153,7 +153,7 @@ export function monthsBySource(entries: LedgerEntry[], lastMonth: string, count 
   }
   return months.map((month) => {
     const net = Object.fromEntries(SOURCES.map((s) => [s, 0])) as Record<Source, number>;
-    for (const e of entries) if (e.entry_month.slice(0, 7) === month) net[e.source] += e.amount_cents;
+    for (const e of entries) if (countsInResult(e.category) && e.entry_month.slice(0, 7) === month) net[e.source] += e.amount_cents;
     return { month, net, total: SOURCES.reduce((sum, s) => sum + net[s], 0) };
   });
 }

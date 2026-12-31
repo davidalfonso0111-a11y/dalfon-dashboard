@@ -5,10 +5,19 @@ export const CATEGORIES = [
   "clipping_payout",
   "project_income",
   "ai_income",
+  "salary",
   "account",
   "tools",
   "advice",
+  "food",
+  "transport",
+  "office",
+  "housing",
+  "leisure",
   "other",
+  "capital_in",
+  "capital_out",
+  "investment",
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 
@@ -17,17 +26,32 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   clipping_payout: "Uitbetaling AI Clipper",
   project_income: "Projectinkomsten",
   ai_income: "AI-inkomsten",
+  salary: "Loon",
   account: "Accounts en challenges",
   tools: "Software en tools",
   advice: "Advies en boekhouding",
+  food: "Eten en boodschappen",
+  transport: "Vervoer",
+  office: "Kantoor en materiaal",
+  housing: "Wonen en vaste kosten",
+  leisure: "Vrije tijd",
   other: "Overig",
+  capital_in: "Eigen geld ingebracht",
+  capital_out: "Privé opgenomen",
+  investment: "Investering",
 };
 
 /** Categorieën die een inkomst zijn. Elke bron heeft zijn eigen naam: "Payouts" is alleen trading. */
-export const INCOME_CATEGORIES = ["payout", "clipping_payout", "project_income", "ai_income"] as const;
+export const INCOME_CATEGORIES = ["payout", "clipping_payout", "project_income", "ai_income", "salary"] as const;
+
+/** Eigen geld en investeringen: staan in de boekhouding, maar tellen niet mee als inkomst of uitgave. */
+export const CAPITAL_CATEGORIES = ["capital_in", "capital_out", "investment"] as const;
+export function countsInResult(category: Category | undefined): boolean {
+  return !(CAPITAL_CATEGORIES as readonly string[]).includes(category ?? "");
+}
 
 /** Bron: waar het geld vandaan komt (of waarvoor het uitgegeven werd). */
-export const SOURCES = ["trading", "ai", "clipping", "projects", "other"] as const;
+export const SOURCES = ["trading", "ai", "clipping", "projects", "other", "work"] as const;
 export type Source = (typeof SOURCES)[number];
 
 export const SOURCE_LABEL: Record<Source, string> = {
@@ -36,6 +60,7 @@ export const SOURCE_LABEL: Record<Source, string> = {
   clipping: "Clipping",
   projects: "Projecten",
   other: "Andere",
+  work: "Werk",
 };
 
 /** De inkomsten-categorie die bij een bron hoort (null = geen eigen soort, bv. "Andere"). */
@@ -44,6 +69,7 @@ export function incomeCategoryFor(source: Source): Category | null {
   if (source === "clipping") return "clipping_payout";
   if (source === "projects") return "project_income";
   if (source === "ai") return "ai_income";
+  if (source === "work") return "salary";
   return null;
 }
 
@@ -58,6 +84,10 @@ export function normalizeCategory(category: Category, source: Source, amountCent
   return incomeCategoryFor(source) ?? "other";
 }
 
+export const PAID_WITH = ["wise", "ing", "cash"] as const;
+export type PaidWith = (typeof PAID_WITH)[number];
+export const PAID_LABEL: Record<PaidWith, string> = { wise: "Wise", ing: "ING", cash: "Cash" };
+
 /** Negatief = uitgave, positief = inkomst. */
 export type LedgerEntry = {
   id: string;
@@ -69,6 +99,12 @@ export type LedgerEntry = {
   project_id: string | null;
   /** Naam van het project bij het boeken; blijft staan als het project verwijderd is. */
   project_name?: string | null;
+  /** Klant of project bij inkomsten. */
+  client?: string | null;
+  /** Waarmee betaald: wise, ing of cash. */
+  paid_with?: PaidWith | null;
+  /** De bankbetaling die bij deze regel hoort, bv. "wise:123". */
+  bank_ref?: string | null;
   /** Bij een propfirm-payout: het bedrag in dollarcent zoals uitbetaald. */
   amount_usd_cents?: number | null;
   description: string;
@@ -77,10 +113,11 @@ export type LedgerEntry = {
 
 export type Totals = { income: number; expenses: number; net: number; count: number };
 
-export function totalsOf(entries: Pick<LedgerEntry, "amount_cents">[]): Totals {
+export function totalsOf(entries: (Pick<LedgerEntry, "amount_cents"> & { category?: Category })[]): Totals {
   let income = 0;
   let expenses = 0;
   for (const e of entries) {
+    if (!countsInResult(e.category)) continue;
     if (e.amount_cents > 0) income += e.amount_cents;
     else expenses += e.amount_cents;
   }
