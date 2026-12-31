@@ -276,11 +276,9 @@ keer werkt. Verandert het adres van de app, pas het dan ook aan in de functie `q
 
 ## Voorstellen (wat de bot mag toevoegen)
 
-Menu **Voorstellen** (heette vroeger AI-postvak; het adres voor de bot is nog `/api/bot/postvak`). De Telegram-assistent kan nergens in je taken, ideeën, trades, betalingen of projecten schrijven. Hij
-kan wel een **voorstel** klaarzetten in het postvak ("zet een taak klaar: bel de boekhouder voor 5 november"). Jij ziet het
-daar en kiest: **Toevoegen aan taken / ideeën** (dan pas wordt het een echte taak of idee), **Gelezen** (bij een notitie)
-of **Negeren**. Verwerkte en genegeerde voorstellen staan ingeklapt onderaan en zijn te verwijderen. Het menu toont een getal
-bij nieuwe voorstellen.
+Menu **Voorstellen** (heette vroeger AI-postvak; het adres voor de bot is nog `/api/bot/postvak`). Hier zie je de mails die Eunice
+klaarzette en hun status. Goedkeuren doe je in Telegram; hier kun je iets enkel **Weghalen**. Afgehandelde voorstellen staan
+ingeklapt onderaan en zijn te verwijderen. Het menu toont een getal bij nieuwe voorstellen.
 
 1. **Database**: Supabase → SQL Editor → plak `supabase/migrations/20261031010000_ai_inbox.sql` → **Run**.
    Ingelogde gebruikers kunnen in die tabel niets zelf toevoegen, alleen lezen, afhandelen en verwijderen.
@@ -302,23 +300,11 @@ Header Auth-credential `x-bot-key`:
 - `app_postvak`: GET `…/api/bot/postvak`, alleen lezen.
 - `postvak_toevoegen`: POST `…/api/bot/postvak`, *Send Body* aan, JSON, velden `kind`, `title`, `text`, `due_date` laten invullen door het model.
 
-### Mailconcepten verzenden (via je eigen n8n)
+### Mails goedkeuren en verzenden
 
-De assistent kan ook een **mailconcept** klaarzetten (`kind: "email"`, met `to`, `title` = onderwerp, `text` = mailtekst). Het
-staat in het postvak met **Aan: …**. Jij kunt het **Bewerken** en daarna op **Verzenden naar …** klikken. Pas dan doet de app
-één vaste POST naar jouw n8n-webhook, die de mail verstuurt vanuit een apart mailadres. De assistent verstuurt niets zonder jouw bevestiging.
-Het concept blijft in het postvak staan: **Verzonden** of **Mislukt** (met foutmelding en "Opnieuw proberen").
-
-1. **Database**: Supabase → SQL Editor → plak `supabase/migrations/20261031020000_ai_inbox_email.sql` → **Run**.
-2. **n8n**: importeer `ab-mail-verzenden.json`, koppel bij *Mail verzenden* een SMTP-credential (apart mailadres, app-wachtwoord),
-   vul daar het afzenderadres in, maak bij *Webhook* een Header Auth-credential met naam `x-mail-key` en een lange waarde, en publiceer.
-3. **Vercel** (Production + redeploy): `MAIL_WEBHOOK_URL` (productie-webhook-URL) en `MAIL_WEBHOOK_KEY` (dezelfde waarde als in n8n, minimaal 32 tekens).
-4. In n8n bij de Telegram-workflow: voeg bij `postvak_toevoegen` het veld `to` toe (zie bijgewerkte `TG_AGENT.json`).
-
-Veiligheid: dit is de enige uitzondering op "de app belt niet naar buiten met schrijfacties". Alleen `src/lib/mail/send.ts` doet de
-aanroep (POST, geen redirects, adres uit je eigen omgeving, sleutel alleen server-side), alleen na jouw klik. Maximaal 10 verzonden mails per 24 uur.
-De ontvanger, het onderwerp (geen regeleinden) en de tekst worden gecontroleerd, en een rij wordt eerst op "bezig" gezet zodat dubbel klikken niet twee mails geeft.
-Tests bewaken dit (`tests/security.test.ts`).
+Goedkeuren kan **alleen in Telegram**: Eunice toont ontvanger, onderwerp en tekst met **Verstuur** en **Annuleer**. Na Verstuur
+verstuurt n8n de mail (maximaal 10 per 24 uur). *Voorstellen* toont alleen de status: **Nieuw**, **Verzonden** of **Mislukt**.
+Bij Mislukt tik je in Telegram opnieuw op Verstuur. In het dashboard kun je een concept enkel weghalen.
 
 ## Gebruikers (superadmin)
 

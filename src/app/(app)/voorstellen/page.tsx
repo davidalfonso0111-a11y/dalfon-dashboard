@@ -15,8 +15,8 @@ export default async function ProposalsPage() {
   return (
     <>
       <PageHeader eyebrow="Systeem" title="Voorstellen">
-        Voorstellen van je Telegram-assistent. Hij kan alleen hier iets klaarzetten, nergens anders. Pas als jij op
-        Toevoegen klikt, wordt het een echte taak of idee.
+        Mails die Eunice voor je klaarzette en wat ermee gebeurde. Goedkeuren doe je in Telegram met Verstuur of
+        Annuleer.
       </PageHeader>
       {result.ok ? <InboxSections groups={groupInbox(result.data)} /> : <LoadError what="Je voorstellen" />}
     </>

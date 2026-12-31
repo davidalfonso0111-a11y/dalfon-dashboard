@@ -21,7 +21,7 @@ campagnes, uitbetalingen) en **Financiën** (vermogen met BTC, verdiensten per b
 | Trading + Certificaten | Kalender, afbeeldingen, export (PDF/.md), uitkomst TP/SL/BE, knop ± voor verlies op gsm | functie Trading |
 | AI-postvak | Mails van dalfondigital@gmail.com, via n8n door AI gesorteerd op categorie en dringendheid | superadmin |
 | Meldingen | Seintje op iPhone of computer bij nieuwe mail, voorstel of taak (Instellingen) | iedereen, per toestel |
-| Voorstellen | Voorstellen van de Telegram-assistent goedkeuren; mailconcepten bewerken en verzenden via eigen n8n | superadmin |
+| Voorstellen | Mails die Eunice klaarzette en hun status (alleen bekijken of weghalen; goedkeuren kan enkel in Telegram) | superadmin |
 | n8n | Status van de workflows (AB, Oronero) | superadmin |
 | Tokens | Live verbruik Tavily/OpenAI, sleutels met vervaldatum (nooit de waarde) | superadmin |
 | Gebruikers | Aanmaken, functies per gebruiker, wachtwoord resetten, verwijderen | superadmin |
@@ -39,7 +39,7 @@ Koppel nieuwe workflows via Settings → Error workflow. Naar een eigen server v
 - Service-role-sleutel alleen in `src/lib/bot/db.ts` (lezen + insert in `ai_inbox`) en `src/lib/admin/users.ts` (gebruikersbeheer, alleen superadmin).
 - Tweestapsverificatie wordt ook in de database afgedwongen (`supabase/migrations/20261225070000_tweestaps_afdwingen.sql`).
   Telefoon kwijt: verwijder de factor in Supabase (`delete from auth.mfa_factors where user_id = …`).
-- Uitgaand schrijven alleen in `src/lib/mail/send.ts` (POST naar eigen n8n na klik). Uitgaand lezen alleen naar vaste adressen (online-check, GitHub, n8n-status, nieuws, Tavily, OpenAI).
+- De app verstuurt zelf geen mails; dat doet n8n na een tik op Verstuur in Telegram. Uitgaand lezen alleen naar vaste adressen (online-check, GitHub, n8n-status, nieuws, Tavily, OpenAI).
 - Tests in `tests/security.test.ts`, `tests/users.test.ts` en `tests/tokens.test.ts` bewaken dit.
 
 ## Omgevingsvariabelen

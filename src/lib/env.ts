@@ -142,19 +142,6 @@ export function serviceRoleKey(): string | undefined {
 }
 
 /**
- * Mailkoppeling (optioneel): het adres van de beveiligde webhook in je eigen n8n die een mail verstuurt,
- * en de geheime sleutel die de app daarbij meestuurt. Zie README, hoofdstuk "AI-postvak".
- */
-export function mailWebhookUrl(): string | undefined {
-  return read("MAIL_WEBHOOK_URL");
-}
-
-export function mailWebhookKey(): string | undefined {
-  const value = read("MAIL_WEBHOOK_KEY");
-  return value && value.length >= 32 ? value : undefined;
-}
-
-/**
  * Optioneel: de clips uit je AI Clipper (n8n-workflow "03 Dashboard API").
  * AICLIPPER_FEED_URL: https://…/webhook/clipper-dashboard. AICLIPPER_FEED_KEY: dezelfde geheime sleutel als in die workflow.
  */
