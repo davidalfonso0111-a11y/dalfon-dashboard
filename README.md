@@ -184,7 +184,7 @@ in je eigen n8n (webhook `GET /webhook/dashboard-workflows`). Er is dus geen n8n
    **n8n API (dashboard)** aan met die sleutel en als Base URL `https://<jouw-n8n>/api/v1`. Kies dezelfde credential bij
    *Laatste uitvoeringen*. Zet de workflow aan (**Publish**).
 3. Vercel: zonder `N8N_STATUS_URL` gebruikt de app standaard het adres van je VPS
-   (`https://reginia-chronogrammatic-elidia.ngrok-free.dev/webhook/dashboard-workflows`). Staat er nog een oud adres
+   (`https://n8n.dalfonwork.shop/webhook/dashboard-workflows`). Staat er nog een oud adres
    (zoals `abtest.website/api/workflows`), verwijder die variabele of zet hem op het nieuwe adres, en **Redeploy**.
 3b. Meerdere n8n's? Zet meerdere adressen in `N8N_STATUS_URL`, gescheiden door een komma (max. 5). Elk adres is een eigen alleen-lezen status-workflow in die n8n met hetzelfde antwoordformaat. Antwoordt één adres niet, dan zie je de andere gewoon en krijgt die n8n een foutmelding.
 4. Optioneel: `N8N_INSTANCES` (bv. `VPS`). Zonder deze variabele worden alle n8n's getoond.
