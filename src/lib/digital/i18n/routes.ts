@@ -19,6 +19,7 @@ const PATHS = {
   automation: "/services/automation",
   about: "/about",
   contact: "/contact",
+  privacy: "/privacy",
 } as const;
 export type Page = keyof typeof PATHS;
 export const PAGES = Object.keys(PATHS) as Page[];

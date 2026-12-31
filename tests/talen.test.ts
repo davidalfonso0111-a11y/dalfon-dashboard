@@ -54,6 +54,13 @@ describe("talen: teksten", () => {
     const t = PAGE_TEXT[lang];
     for (const d of [...Object.values(t.meta).map((m) => m[1]), ...SERVICE_IDS.map((id) => t.services[id].meta)]) expect(d.length, d).toBeLessThan(170);
   });
+  it.each(LANGS)("%s: elke link in de privacyverklaring is geldig", (lang) => {
+    const all = texts(PAGE_TEXT[lang].privacy).map(([, t]) => t).join("\n");
+    const links = [...all.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)].map((m) => m[1]);
+    expect(links).toHaveLength(5);
+    for (const l of links) expect(l).toMatch(/^(https:\/\/|mailto:dalfondigital@gmail\.com$|tel:\+32456893959$)\S*$/);
+    expect(all.replace(/\[[^\]]+\]\([^)]+\)/g, "")).not.toMatch(/[[\]]|\]\(/);
+  });
   it.each(LANGS)("%s: de opstartreeks eindigt drie keer op OK", (lang) => {
     expect(UI[lang].intro.boot.filter((l) => l.endsWith(" OK"))).toHaveLength(3);
   });

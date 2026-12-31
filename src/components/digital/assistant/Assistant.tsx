@@ -45,7 +45,7 @@ type Nudge = { text: string; yes: string; entry?: number };
 
 /** Wat de assistent op deze pagina voorstelt, of niets (de homepage heeft de algemene begroeting). */
 function nudgeFor(page: Page | null, ui: Ui): Nudge | null {
-  if (!page || page === "home") return null;
+  if (!page || page === "home" || page === "privacy") return null;
   // De eerste vier keuzes in flows.json zijn de diensten, in dezelfde volgorde.
   if (isService(page)) return { text: ui.ai.nudges[page], yes: ui.ai.buttons.tell, entry: SERVICE_IDS.indexOf(page) };
   return { text: ui.ai.nudges[page], yes: ui.ai.buttons.yes };
@@ -256,7 +256,8 @@ function Assistant() {
 
   // Eén keer per sessie proactief: na 8 s niets doen, of als de muis het venster bovenaan verlaat.
   useEffect(() => {
-    if (intro !== "done" || readJSON<boolean>(PROACTIVE_KEY, "session") === true) return;
+    // Niet over de privacyverklaring heen: die komt iemand lezen.
+    if (intro !== "done" || page === "privacy" || readJSON<boolean>(PROACTIVE_KEY, "session") === true) return;
     let timer = 0;
     const fire = () => {
       if (touring.current || useDD.getState().assistantOpen || readJSON<boolean>(PROACTIVE_KEY, "session") === true) return;
@@ -284,7 +285,7 @@ function Assistant() {
     document.addEventListener("mouseout", exit);
     reset();
     return cleanup;
-  }, [intro, openAssistant, t]);
+  }, [page, intro, openAssistant, t]);
 
   // Rondleiding: pagina per pagina, met uitleg in de ballon.
   const tourStep = useCallback(

@@ -22,6 +22,8 @@ export type Ui = {
   pages: string;
   services: Record<ServiceId, string>;
   footer: string;
+  /** Tekst van de link naar de privacyverklaring. */
+  privacy: string;
   settings: { title: string; sound: Pair; voice: Pair; noVoice: string; motion: Pair; quality: Pair };
   hud: { core: string; cell: string; live: string; xw: string; zw: string; armor: string; time: string; frame: string; city: string; location: string; ticker: string[] };
   /** tagline is ook de titel van de homepage. */
@@ -94,7 +96,7 @@ export type ServiceText = {
 
 /** Teksten van de pagina's: blijven op de server. */
 export type Pages = {
-  meta: { home: Pair; services: Pair; about: Pair; contact: Pair };
+  meta: { home: Pair; services: Pair; about: Pair; contact: Pair; privacy: Pair };
   hero: { badge: string; text: string };
   cards: { title: string; text: string; more: string };
   concepts: { title: string; text: string; items: Three<{ kind: string; title: string; text: string }> };
@@ -106,6 +108,8 @@ export type Pages = {
   overview: { title: string; text: string; signs: string; cta: Pair };
   detail: { all: string; ask: string; what: string; signs: string; signsText: string; gets: string; exampleText: string; faq: string; others: string };
   contact: { title: string; text: string; whatsapp: string; call: string; mail: string; from: string };
+  /** In body mag [tekst](adres) staan voor een link. */
+  privacy: { title: string; text: string; updated: string; contents: string; sections: { title: string; body: string[]; list: Pair[] }[] };
   /** Teksten in de voorbeeldschermen: kort houden, ze staan in een klein vak. */
   screens: { question: string; answer: string; booked: string; when: string; flow: Four<string> };
   services: Record<ServiceId, ServiceText>;

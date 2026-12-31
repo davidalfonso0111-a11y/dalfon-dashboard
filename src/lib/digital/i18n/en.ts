@@ -18,6 +18,7 @@ export const ui: Ui = {
   pages: "Pages",
   services: { web: "Websites & online stores", app: "Apps", chatbot: "AI chatbots", automation: "Automation" },
   footer: "Custom software from Antwerp.",
+  privacy: "Privacy policy",
   settings: {
     title: "Settings",
     sound: ["Sound", "Soft interface sounds, generated live."],
@@ -148,6 +149,7 @@ export const pages: Pages = {
     services: ["Services", "Websites and online stores, apps, AI chatbots and automation. Explained in plain language: what it is, who it is for and what you get."],
     about: ["About us", "DALFON is a software company from Antwerp. Read who we are, how we work and how a project runs, from first meeting to launch."],
     contact: ["Contact", "Start a project with DALFON in Antwerp. Fill in the form, send a WhatsApp, call or email us. No obligation."],
+    privacy: ["Privacy policy", "What DALFON does with your data when you visit this website, send a request or email us, and how our internal mail tool uses our own Gmail account."],
   },
   hero: {
     badge: "Custom software · Antwerp",
@@ -223,6 +225,102 @@ export const pages: Pages = {
     call: "Call us",
     mail: "Email us",
     from: "We work from Antwerp, Belgium.",
+  },
+  privacy: {
+    title: "Privacy policy",
+    text: "What we do with your data when you visit this website, send us a request or email us. In plain language.",
+    updated: "Last updated: 31 December 2026",
+    contents: "On this page",
+    sections: [
+      {
+        title: "Who is responsible",
+        body: [
+          "DALFON Digital Technologies in Antwerp, Belgium, is responsible for your data. This policy covers this website, the messages you send us and our internal mail tool, Eunice mail.",
+          "Questions about your data? Email [dalfondigital@gmail.com](mailto:dalfondigital@gmail.com) or call [+32 456 89 39 59](tel:+32456893959).",
+        ],
+        list: [],
+      },
+      {
+        title: "Which data we use, and why",
+        body: [
+          "We only use your data to answer you, prepare a quote and carry out our work for you. The legal basis is that you ask us for something, or have an agreement with us. For the technical data and the sorting of our mailbox it is our legitimate interest in a working, secure website and a well-organised inbox.",
+          "We do not sell your data and do not use it for advertising.",
+        ],
+        list: [
+          ["Contact form", "Your name, email address, company, type of project, budget, timing, message and language. Company and message are optional. The request is stored in our database."],
+          ["DALFON AI assistant", "The assistant on this website follows fixed questions. Your answers stay in your browser until you leave your details and send the request. After that we treat it like the contact form."],
+          ["Email, WhatsApp and phone", "Your contact details and what you write or tell us. WhatsApp also processes your message under its own terms."],
+          ["Visiting the website", "Our hosting provider processes technical data such as your IP address, browser and the page you open, to show the site and keep it secure."],
+        ],
+      },
+      {
+        title: "Cookies and storage in your browser",
+        body: [
+          "The public website sets no advertising or tracking cookies and uses no visitor statistics. Your browser only remembers your settings, such as sound and animations, whether you have already seen the intro and whether the assistant has already greeted you. That stays on your device and you can clear it in your browser.",
+          "Only the private part, where we log in ourselves, uses cookies to stay logged in.",
+        ],
+        list: [],
+      },
+      {
+        title: "How we use AI",
+        body: [
+          "New emails to dalfondigital@gmail.com are sorted automatically. The sender, the subject and the first part of the text go to Claude, an AI model by Anthropic. It returns a category, an urgency and a short summary.",
+          "Our internal assistant, Eunice, can also look up emails and requests in our database for us. The data needed for that then goes to the same AI model. The AI makes no decisions about you: a person reads your message and decides what happens.",
+        ],
+        list: [],
+      },
+      {
+        title: "Our mail tool and Google data",
+        body: [
+          "Eunice mail is an internal tool of DALFON. It is connected to one Google account only: our own mailbox, dalfondigital@gmail.com. Visitors and customers cannot connect their Google account, and we never ask for access to it.",
+          "Eunice mail’s use and transfer of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements. We do not use data from Google Workspace APIs to develop, improve or train general AI models, and we do not sell it or use it for advertising.",
+        ],
+        list: [
+          ["Access", "Messages in our own mailbox: sender, subject, date and text. And permission to send emails from that mailbox."],
+          ["Use", "To sort and summarise incoming emails and to send emails. An email is only sent after we have approved the recipient, subject and text ourselves."],
+          ["Sharing", "Only with the providers the tool needs to work. They are listed under “Who processes data for us”."],
+          ["Storage and protection", "A copy of incoming emails and drafts is kept in our own database, behind a login. Logs of our automation server can contain this data too. The connections are encrypted."],
+          ["Stopping and deleting", "We can withdraw the tool’s access at any time in our Google account. If an email from you is stored, you can ask us to delete it."],
+        ],
+      },
+      {
+        title: "Who processes data for us",
+        body: [
+          "We work with the providers below. They only receive the data needed for their part.",
+          "Some of these companies are based outside the European Economic Area, for example in the United States, so your data can be processed there too. Would you like to know which safeguards apply to a provider? Email us.",
+        ],
+        list: [
+          ["Vercel", "Hosting of this website."],
+          ["Supabase", "The database with requests, emails and drafts."],
+          ["Google", "Our mailbox (Gmail)."],
+          ["Anthropic", "The AI model Claude, for sorting emails and for our assistant."],
+          ["Telegram", "The app in which we talk to our assistant. Summaries and drafts of emails can appear there."],
+          ["Groq", "Turns voice messages we record for our assistant into text."],
+          ["ZAP-Hosting and ngrok", "The server our mail tool runs on, and the connection to it."],
+        ],
+      },
+      {
+        title: "How long we keep data",
+        body: [
+          "We keep requests and emails for as long as we need them to answer you, for our work together or for follow-up questions. There is no automatic deletion: we remove data ourselves when we no longer need it, or sooner if you ask.",
+          "If you become a customer, we keep invoices and the data that goes with them for as long as the law requires.",
+        ],
+        list: [],
+      },
+      {
+        title: "Your rights",
+        body: [
+          "You can ask us to see, correct or delete your data, to limit its use or to receive it in a file. You can also object to our use of it. Email [dalfondigital@gmail.com](mailto:dalfondigital@gmail.com) and we will reply within one month. We may ask you to confirm who you are.",
+          "Not satisfied with our answer? You can file a complaint with the [Belgian Data Protection Authority](https://www.dataprotectionauthority.be).",
+        ],
+        list: [],
+      },
+      {
+        title: "Changes",
+        body: ["If we start using data differently, we update this page and the date at the top."],
+        list: [],
+      },
+    ],
   },
   screens: {
     question: "Can I come on Thursday?",

@@ -18,6 +18,7 @@ export const ui: Ui = {
   pages: "Seiten",
   services: { web: "Websites & Onlineshops", app: "Apps", chatbot: "KI-Chatbots", automation: "Automatisierung" },
   footer: "Software nach Maß aus Antwerpen.",
+  privacy: "Datenschutzerklärung",
   settings: {
     title: "Einstellungen",
     sound: ["Ton", "Leise Oberflächenklänge, live erzeugt."],
@@ -148,6 +149,7 @@ export const pages: Pages = {
     services: ["Leistungen", "Websites und Onlineshops, Apps, KI-Chatbots und Automatisierung. Einfach erklärt: was es ist, für wen es ist und was Sie bekommen."],
     about: ["Über uns", "DALFON ist ein Softwareunternehmen aus Antwerpen. Lesen Sie, wer wir sind, wie wir arbeiten und wie ein Projekt abläuft."],
     contact: ["Kontakt", "Starten Sie ein Projekt mit DALFON in Antwerpen. Per Formular, WhatsApp, Telefon oder E-Mail. Unverbindlich."],
+    privacy: ["Datenschutzerklärung", "Was DALFON mit Ihren Daten tut, wenn Sie die Website besuchen oder uns schreiben, und wie unser internes Mail-Tool unser eigenes Gmail-Konto nutzt."],
   },
   hero: {
     badge: "Software nach Maß · Antwerpen",
@@ -223,6 +225,103 @@ export const pages: Pages = {
     call: "Anrufen",
     mail: "E-Mail schreiben",
     from: "Wir arbeiten von Antwerpen in Belgien aus.",
+  },
+  privacy: {
+    // \u00ad: hier mag het woord afbreken op een smal scherm.
+    title: "Datenschutz\u00aderklärung",
+    text: "Was wir mit Ihren Daten tun, wenn Sie diese Website besuchen, eine Anfrage senden oder uns schreiben. In klarer Sprache.",
+    updated: "Zuletzt aktualisiert: 31. Dezember 2026",
+    contents: "Auf dieser Seite",
+    sections: [
+      {
+        title: "Wer verantwortlich ist",
+        body: [
+          "DALFON Digital Technologies in Antwerpen, Belgien, ist für Ihre Daten verantwortlich. Diese Erklärung gilt für diese Website, die Nachrichten, die Sie uns senden, und unser internes Mail-Tool Eunice mail.",
+          "Fragen zu Ihren Daten? Schreiben Sie an [dalfondigital@gmail.com](mailto:dalfondigital@gmail.com) oder rufen Sie an: [+32 456 89 39 59](tel:+32456893959).",
+        ],
+        list: [],
+      },
+      {
+        title: "Welche Daten wir nutzen und warum",
+        body: [
+          "Wir nutzen Ihre Daten nur, um Ihnen zu antworten, ein Angebot zu erstellen und unsere Arbeit für Sie auszuführen. Rechtsgrundlage ist Ihre Anfrage oder Ihr Vertrag mit uns. Bei den technischen Daten und dem Sortieren unseres Postfachs ist es unser berechtigtes Interesse an einer funktionierenden, sicheren Website und einem geordneten Postfach.",
+          "Wir verkaufen Ihre Daten nicht und nutzen sie nicht für Werbung.",
+        ],
+        list: [
+          ["Kontaktformular", "Ihr Name, Ihre E-Mail-Adresse, Firma, Art des Projekts, Budget, Zeitrahmen, Nachricht und Sprache. Firma und Nachricht sind freiwillig. Die Anfrage wird in unserer Datenbank gespeichert."],
+          ["Assistent DALFON AI", "Der Assistent auf dieser Website folgt festen Fragen. Ihre Antworten bleiben in Ihrem Browser, bis Sie Ihre Daten hinterlassen und die Anfrage senden. Danach behandeln wir sie wie das Kontaktformular."],
+          ["E-Mail, WhatsApp und Telefon", "Ihre Kontaktdaten und was Sie uns schreiben oder sagen. WhatsApp verarbeitet Ihre Nachricht auch nach eigenen Bedingungen."],
+          ["Besuch der Website", "Unser Hosting-Anbieter verarbeitet technische Daten wie Ihre IP-Adresse, Ihren Browser und die geöffnete Seite, um die Website anzuzeigen und zu schützen."],
+        ],
+      },
+      {
+        title: "Cookies und Speicher in Ihrem Browser",
+        body: [
+          "Die öffentliche Website setzt keine Werbe- oder Tracking-Cookies und führt keine Besucherstatistik. Ihr Browser merkt sich nur Ihre Einstellungen, etwa Ton und Animationen, ob Sie das Intro schon gesehen haben und ob der Assistent Sie schon begrüßt hat. Das bleibt auf Ihrem Gerät und Sie können es im Browser löschen.",
+          "Nur der private Bereich, in dem wir uns selbst anmelden, nutzt Cookies für die Anmeldung.",
+        ],
+        list: [],
+      },
+      {
+        title: "Wie wir KI nutzen",
+        body: [
+          "Neue E-Mails an dalfondigital@gmail.com werden automatisch sortiert. Absender, Betreff und der erste Teil des Textes gehen an Claude, ein KI-Modell von Anthropic. Es liefert eine Kategorie, eine Dringlichkeit und eine kurze Zusammenfassung.",
+          "Unsere interne Assistentin Eunice kann für uns auch E-Mails und Anfragen in unserer Datenbank nachschlagen. Die dafür nötigen Daten gehen dann an dasselbe KI-Modell. Die KI entscheidet nichts über Sie: Ein Mensch liest Ihre Nachricht und bestimmt, was geschieht.",
+        ],
+        list: [],
+      },
+      {
+        title: "Unser Mail-Tool und Google-Daten",
+        body: [
+          "Eunice mail ist ein internes Tool von DALFON. Es ist mit nur einem Google-Konto verbunden: unserem eigenen Postfach dalfondigital@gmail.com. Besucher und Kunden können ihr Google-Konto nicht verbinden, und wir bitten nie um Zugriff darauf.",
+          "Eunice mail nutzt und überträgt Informationen aus Google-APIs gemäß der [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), einschließlich der Anforderungen zur eingeschränkten Nutzung (Limited Use). Wir nutzen Daten aus Google-Workspace-APIs nicht, um allgemeine KI-Modelle zu entwickeln, zu verbessern oder zu trainieren. Wir verkaufen sie nicht und nutzen sie nicht für Werbung.",
+        ],
+        list: [
+          ["Zugriff", "Nachrichten in unserem eigenen Postfach: Absender, Betreff, Datum und Text. Und die Erlaubnis, E-Mails aus diesem Postfach zu senden."],
+          ["Nutzung", "Eingehende E-Mails sortieren und zusammenfassen sowie E-Mails senden. Eine E-Mail geht erst hinaus, wenn wir Empfänger, Betreff und Text selbst freigegeben haben."],
+          ["Weitergabe", "Nur an die Anbieter, die das Tool zum Funktionieren braucht. Sie stehen unter „Wer Daten für uns verarbeitet“."],
+          ["Speicherung und Schutz", "Eine Kopie eingehender E-Mails und Entwürfe liegt in unserer eigenen Datenbank, hinter einer Anmeldung. Auch Protokolle unseres Automatisierungsservers können diese Daten enthalten. Die Verbindungen sind verschlüsselt."],
+          ["Beenden und löschen", "Wir können den Zugriff des Tools jederzeit in unserem Google-Konto entziehen. Ist eine E-Mail von Ihnen gespeichert, können Sie uns bitten, sie zu löschen."],
+        ],
+      },
+      {
+        title: "Wer Daten für uns verarbeitet",
+        body: [
+          "Wir arbeiten mit den folgenden Anbietern. Sie erhalten nur die Daten, die sie für ihren Teil brauchen.",
+          "Einige dieser Unternehmen sitzen außerhalb des Europäischen Wirtschaftsraums, zum Beispiel in den USA. Ihre Daten können also auch dort verarbeitet werden. Möchten Sie wissen, welche Garantien für einen Anbieter gelten? Schreiben Sie uns.",
+        ],
+        list: [
+          ["Vercel", "Hosting dieser Website."],
+          ["Supabase", "Die Datenbank mit Anfragen, E-Mails und Entwürfen."],
+          ["Google", "Unser Postfach (Gmail)."],
+          ["Anthropic", "Das KI-Modell Claude, zum Sortieren von E-Mails und für unsere Assistentin."],
+          ["Telegram", "Die App, in der wir mit unserer Assistentin sprechen. Zusammenfassungen und Entwürfe von E-Mails können dort erscheinen."],
+          ["Groq", "Wandelt Sprachnachrichten, die wir für unsere Assistentin aufnehmen, in Text um."],
+          ["ZAP-Hosting und ngrok", "Der Server, auf dem unser Mail-Tool läuft, und die Verbindung dorthin."],
+        ],
+      },
+      {
+        title: "Wie lange wir Daten aufbewahren",
+        body: [
+          "Wir bewahren Anfragen und E-Mails so lange auf, wie wir sie für die Antwort, unsere Zusammenarbeit oder spätere Fragen brauchen. Es gibt keine automatische Löschung: Wir löschen Daten selbst, wenn wir sie nicht mehr brauchen, oder früher, wenn Sie es wünschen.",
+          "Werden Sie Kunde, bewahren wir Rechnungen und die zugehörigen Daten so lange auf, wie es das Gesetz verlangt.",
+        ],
+        list: [],
+      },
+      {
+        title: "Ihre Rechte",
+        body: [
+          "Sie können Ihre Daten einsehen, berichtigen oder löschen lassen, ihre Nutzung einschränken lassen oder sie als Datei erhalten. Sie können der Nutzung auch widersprechen. Schreiben Sie an [dalfondigital@gmail.com](mailto:dalfondigital@gmail.com), wir antworten innerhalb eines Monats. Wir können Sie bitten, Ihre Identität zu bestätigen.",
+          "Nicht zufrieden mit unserer Antwort? Sie können sich bei der [belgischen Datenschutzbehörde](https://www.dataprotectionauthority.be) beschweren.",
+        ],
+        list: [],
+      },
+      {
+        title: "Änderungen",
+        body: ["Wenn wir Daten anders nutzen, passen wir diese Seite und das Datum oben an."],
+        list: [],
+      },
+    ],
   },
   screens: {
     question: "Geht es am Donnerstag?",

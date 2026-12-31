@@ -18,6 +18,7 @@ export const ui: Ui = {
   pages: "Pagina's",
   services: { web: "Websites & webshops", app: "Apps", chatbot: "AI-chatbots", automation: "Automatisering" },
   footer: "Software op maat uit Antwerpen.",
+  privacy: "Privacyverklaring",
   settings: {
     title: "Instellingen",
     sound: ["Geluid", "Zachte interfacegeluiden, live gegenereerd."],
@@ -133,6 +134,7 @@ export const pages: Pages = {
     services: ["Diensten", "Websites en webshops, apps, AI-chatbots en automatisering. In gewone taal uitgelegd: wat het is, voor wie het is en wat je krijgt."],
     about: ["Over ons", "DALFON is een softwarebedrijf uit Antwerpen. Lees wie we zijn, hoe we werken en hoe een project verloopt, van kennismaking tot lancering."],
     contact: ["Contact", "Start een project met DALFON in Antwerpen. Vul het formulier in, stuur een WhatsApp, bel of mail ons. Vrijblijvend."],
+    privacy: ["Privacyverklaring", "Wat DALFON met je gegevens doet als je de website bezoekt, een aanvraag stuurt of mailt, en hoe onze interne mailtool ons eigen Gmail-account gebruikt."],
   },
   hero: {
     badge: "Software op maat · Antwerpen",
@@ -208,6 +210,102 @@ export const pages: Pages = {
     call: "Bel ons",
     mail: "Mail ons",
     from: "We werken vanuit Antwerpen, België.",
+  },
+  privacy: {
+    title: "Privacyverklaring",
+    text: "Wat we met je gegevens doen als je deze website bezoekt, een aanvraag stuurt of ons mailt. In gewone taal.",
+    updated: "Laatst bijgewerkt: 31 december 2026",
+    contents: "Op deze pagina",
+    sections: [
+      {
+        title: "Wie is verantwoordelijk",
+        body: [
+          "DALFON Digital Technologies in Antwerpen, België, is verantwoordelijk voor je gegevens. Deze verklaring gaat over deze website, de berichten die je ons stuurt en onze interne mailtool, Eunice mail.",
+          "Vragen over je gegevens? Mail naar [dalfondigital@gmail.com](mailto:dalfondigital@gmail.com) of bel [+32 456 89 39 59](tel:+32456893959).",
+        ],
+        list: [],
+      },
+      {
+        title: "Welke gegevens we gebruiken en waarom",
+        body: [
+          "We gebruiken je gegevens alleen om je te antwoorden, een offerte te maken en ons werk voor jou uit te voeren. De wettelijke grond is dat je ons iets vraagt of een overeenkomst met ons hebt. Voor de technische gegevens en het sorteren van onze mailbox is dat ons gerechtvaardigd belang bij een werkende, veilige website en een geordende mailbox.",
+          "We verkopen je gegevens niet en gebruiken ze niet voor reclame.",
+        ],
+        list: [
+          ["Contactformulier", "Je naam, e-mailadres, bedrijf, soort project, budget, timing, bericht en taal. Bedrijf en bericht zijn niet verplicht. De aanvraag wordt bewaard in onze database."],
+          ["Assistent DALFON AI", "De assistent op deze website volgt vaste vragen. Je antwoorden blijven in je browser tot je je gegevens achterlaat en de aanvraag verstuurt. Daarna behandelen we ze zoals het contactformulier."],
+          ["E-mail, WhatsApp en telefoon", "Je contactgegevens en wat je ons schrijft of vertelt. WhatsApp verwerkt je bericht ook volgens zijn eigen voorwaarden."],
+          ["Bezoek aan de website", "Onze hostingpartner verwerkt technische gegevens zoals je IP-adres, je browser en de pagina die je opent, om de site te tonen en te beveiligen."],
+        ],
+      },
+      {
+        title: "Cookies en opslag in je browser",
+        body: [
+          "De publieke website plaatst geen reclame- of volgcookies en houdt geen bezoekersstatistieken bij. Je browser onthoudt alleen je instellingen, zoals geluid en animaties, of je de intro al zag en of de assistent je al begroet heeft. Dat blijft op je toestel en je kunt het wissen in je browser.",
+          "Alleen het privégedeelte, waar we zelf inloggen, gebruikt cookies om ingelogd te blijven.",
+        ],
+        list: [],
+      },
+      {
+        title: "Hoe we AI gebruiken",
+        body: [
+          "Nieuwe mails naar dalfondigital@gmail.com worden automatisch gesorteerd. De afzender, het onderwerp en het eerste deel van de tekst gaan naar Claude, een AI-model van Anthropic. Dat geeft een categorie, een dringendheid en een korte samenvatting terug.",
+          "Onze interne assistent Eunice kan ook mails en aanvragen voor ons opzoeken in onze database. De gegevens die daarvoor nodig zijn, gaan dan naar hetzelfde AI-model. De AI beslist niets over jou: een mens leest je bericht en bepaalt wat er gebeurt.",
+        ],
+        list: [],
+      },
+      {
+        title: "Onze mailtool en gegevens van Google",
+        body: [
+          "Eunice mail is een interne tool van DALFON. Ze is met één Google-account verbonden: onze eigen mailbox dalfondigital@gmail.com. Bezoekers en klanten kunnen hun Google-account niet koppelen en we vragen er nooit toegang toe.",
+          "Eunice mail gebruikt en deelt informatie uit Google-API’s volgens het [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), inclusief de vereisten voor beperkt gebruik (Limited Use). We gebruiken gegevens uit Google Workspace-API’s niet om algemene AI-modellen te ontwikkelen, te verbeteren of te trainen, en we verkopen ze niet en gebruiken ze niet voor reclame.",
+        ],
+        list: [
+          ["Toegang", "Berichten in onze eigen mailbox: afzender, onderwerp, datum en tekst. En de toestemming om mails te versturen vanuit die mailbox."],
+          ["Gebruik", "Binnenkomende mails sorteren en samenvatten, en mails versturen. Een mail vertrekt pas nadat we zelf de ontvanger, het onderwerp en de tekst hebben goedgekeurd."],
+          ["Delen", "Alleen met de partners die de tool nodig heeft om te werken. Je vindt ze onder “Wie gegevens voor ons verwerkt”."],
+          ["Opslag en beveiliging", "Een kopie van binnenkomende mails en concepten staat in onze eigen database, achter een login. Ook logboeken van onze automatiseringsserver kunnen deze gegevens bevatten. De verbindingen zijn versleuteld."],
+          ["Stoppen en wissen", "We kunnen de toegang van de tool op elk moment intrekken in ons Google-account. Bewaren we een mail van jou, dan kun je ons vragen die te wissen."],
+        ],
+      },
+      {
+        title: "Wie gegevens voor ons verwerkt",
+        body: [
+          "We werken met de partners hieronder. Ze krijgen alleen de gegevens die nodig zijn voor hun deel.",
+          "Sommige van deze bedrijven zitten buiten de Europese Economische Ruimte, bijvoorbeeld in de Verenigde Staten. Je gegevens kunnen dus ook daar verwerkt worden. Wil je weten welke waarborgen voor een partner gelden? Mail ons.",
+        ],
+        list: [
+          ["Vercel", "Hosting van deze website."],
+          ["Supabase", "De database met aanvragen, mails en concepten."],
+          ["Google", "Onze mailbox (Gmail)."],
+          ["Anthropic", "Het AI-model Claude, om mails te sorteren en voor onze assistent."],
+          ["Telegram", "De app waarin we met onze assistent praten. Samenvattingen en concepten van mails kunnen daar verschijnen."],
+          ["Groq", "Zet spraakberichten die wij voor onze assistent inspreken om in tekst."],
+          ["ZAP-Hosting en ngrok", "De server waarop onze mailtool draait en de verbinding ernaartoe."],
+        ],
+      },
+      {
+        title: "Hoe lang we gegevens bewaren",
+        body: [
+          "We bewaren aanvragen en mails zolang we ze nodig hebben om je te antwoorden, voor onze samenwerking of voor latere vragen. Er is geen automatische verwijdering: we wissen gegevens zelf wanneer we ze niet meer nodig hebben, of eerder als je het vraagt.",
+          "Word je klant, dan bewaren we facturen en de gegevens die erbij horen zolang de wet dat vraagt.",
+        ],
+        list: [],
+      },
+      {
+        title: "Je rechten",
+        body: [
+          "Je kunt ons vragen om je gegevens in te kijken, te verbeteren of te wissen, het gebruik ervan te beperken of ze in een bestand te krijgen. Je kunt ook bezwaar maken tegen ons gebruik. Mail naar [dalfondigital@gmail.com](mailto:dalfondigital@gmail.com) en we antwoorden binnen een maand. We kunnen je vragen te bevestigen wie je bent.",
+          "Niet tevreden met ons antwoord? Dan kun je een klacht indienen bij de [Gegevensbeschermingsautoriteit](https://www.gegevensbeschermingsautoriteit.be).",
+        ],
+        list: [],
+      },
+      {
+        title: "Wijzigingen",
+        body: ["Gaan we gegevens anders gebruiken, dan passen we deze pagina en de datum bovenaan aan."],
+        list: [],
+      },
+    ],
   },
   screens: {
     question: "Kan ik donderdag komen?",

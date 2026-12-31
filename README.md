@@ -526,9 +526,8 @@ tests/                      Vitest-tests
 
 ## Publieke homepage: DALFON Digital Technologies (`/digital`)
 
-De homepage voor klanten staat in dezelfde app onder `/digital` (publiek, zonder login). Op het
-domein dalfonwork.shop wordt `/` later automatisch `/digital` (zie `landingRewrite` in
-`src/lib/aanvragen/logic.ts`); het domein is nog niet gekoppeld in Vercel.
+De homepage voor klanten staat in dezelfde app onder `/digital` (publiek, zonder login). Op
+www.dalfonwork.shop toont `/` automatisch `/digital` (zie `landingRewrite` in `src/lib/aanvragen/logic.ts`).
 
 **Pagina's**
 
@@ -538,6 +537,7 @@ domein dalfonwork.shop wordt `/` later automatisch `/digital` (zie `landingRewri
 | `/digital/services` | Overzicht van de diensten |
 | `/digital/services/websites`, `/apps`, `/chatbots`, `/automation` | Eén dienst, breed uitgelegd |
 | `/digital/about` | Wie we zijn, werkwijze, technologie |
+| `/digital/privacy` | Privacyverklaring (link onderaan elke pagina en bij het formulier) |
 | `/digital/contact` | WhatsApp, telefoon, e-mail en het formulier (`?service=app` zet de keuze klaar) |
 
 **Talen**
@@ -548,6 +548,8 @@ Engels is de standaard en staat op `/digital`. De andere talen hebben dezelfde p
 - Teksten: één bestand per taal in `src/lib/digital/i18n/` (`ui` = menu, formulier, assistent en intro; `pages` = de pagina's).
   Verander je iets in één taal, pas dan ook de andere aan. `tests/talen.test.ts` ziet het als er een tekst ontbreekt.
 - Adressen: `src/lib/digital/i18n/routes.ts`. De oude Nederlandse adressen (`/digital/diensten`, …) sturen door.
+- Privacyverklaring: `pages.privacy` per taal. Google verwijst naar `/digital/privacy` voor de mailtool, dus laat dat adres staan.
+  Komt er een dienst bij die gegevens ziet, of verandert de mailtool? Pas dan de tekst én de datum aan in alle talen.
 - Aanvragen komen altijd in het Nederlands binnen in het dashboard, met de taal van de bezoeker erbij.
 
 De 3D, het menu en de assistent staan in `src/app/digital/layout.tsx`. Ze blijven staan als je van

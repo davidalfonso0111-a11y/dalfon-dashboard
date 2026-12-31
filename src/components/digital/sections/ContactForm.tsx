@@ -5,6 +5,7 @@ import { BUDGETS, TIMINGS } from "@/lib/aanvragen/logic";
 import { LANG_NL } from "@/lib/digital/assistant";
 import { sfx } from "@/lib/digital/audio";
 import { useSite } from "@/lib/digital/i18n/useSite";
+import { PrivacyLink } from "../ui/PrivacyLink";
 import { sendLead, type LeadError } from "@/lib/digital/send-lead";
 
 const KINDS = ["website", "webshop", "app", "chatbot", "automation", "other"] as const;
@@ -132,7 +133,7 @@ export function ContactForm() {
       <button type="submit" disabled={status.state === "sending"} className="dd-btn dd-btn-primary w-full disabled:opacity-60 sm:w-auto">
         {status.state === "sending" ? t.sending : t.send}
       </button>
-      <p className="text-[13px] text-dd-muted">{t.privacy}</p>
+      <p className="text-[13px] text-dd-muted">{t.privacy} <PrivacyLink /></p>
     </form>
   );
 }

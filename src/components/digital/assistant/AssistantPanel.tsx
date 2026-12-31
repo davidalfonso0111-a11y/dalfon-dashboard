@@ -5,6 +5,7 @@ import type { Chat, Contact, FlowNode, FlowOption } from "@/lib/digital/assistan
 import { sfx } from "@/lib/digital/audio";
 import type { Ui } from "@/lib/digital/i18n/types";
 import type { LeadError } from "@/lib/digital/send-lead";
+import { PrivacyLink } from "../ui/PrivacyLink";
 
 export type Message = { id: number; from: "ai" | "user"; text: string };
 
@@ -185,6 +186,9 @@ export function AssistantPanel(p: Props) {
             <button type="submit" className="dd-btn dd-btn-primary w-full">
               {t.toSummary}
             </button>
+            <p className="text-[13px] leading-snug text-dd-muted">
+              {f.privacy} <PrivacyLink />
+            </p>
           </form>
         )}
 
