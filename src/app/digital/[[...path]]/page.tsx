@@ -5,6 +5,7 @@ import { pageMetadata } from "@/lib/digital/metadata";
 import { AboutPage } from "@/components/digital/pages/AboutPage";
 import { ContactPage } from "@/components/digital/pages/ContactPage";
 import { HomePage } from "@/components/digital/pages/HomePage";
+import { PrivacyPage } from "@/components/digital/pages/PrivacyPage";
 import { ServicePage } from "@/components/digital/pages/ServicePage";
 import { ServicesPage } from "@/components/digital/pages/ServicesPage";
 
@@ -28,5 +29,6 @@ export default async function DigitalPage({ params }: Props) {
   if (page === "services") return <ServicesPage lang={lang} />;
   if (page === "about") return <AboutPage lang={lang} />;
   if (page === "contact") return <ContactPage lang={lang} />;
+  if (page === "privacy") return <PrivacyPage lang={lang} />;
   return <HomePage lang={lang} />;
 }

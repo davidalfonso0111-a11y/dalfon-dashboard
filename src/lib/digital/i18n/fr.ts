@@ -18,6 +18,7 @@ export const ui: Ui = {
   pages: "Pages",
   services: { web: "Sites web & boutiques en ligne", app: "Applications", chatbot: "Chatbots IA", automation: "Automatisation" },
   footer: "Logiciels sur mesure, depuis Anvers.",
+  privacy: "Politique de confidentialité",
   settings: {
     title: "Réglages",
     sound: ["Son", "Sons d'interface discrets, générés en direct."],
@@ -148,6 +149,7 @@ export const pages: Pages = {
     services: ["Services", "Sites web et boutiques en ligne, applications, chatbots IA et automatisation. Expliqués simplement : ce que c'est, pour qui et ce que vous recevez."],
     about: ["À propos", "DALFON est une société de logiciels d'Anvers. Découvrez qui nous sommes, notre façon de travailler et le déroulement d'un projet."],
     contact: ["Contact", "Démarrez un projet avec DALFON à Anvers. Remplissez le formulaire, envoyez un WhatsApp, appelez ou écrivez-nous. Sans engagement."],
+    privacy: ["Politique de confidentialité", "Ce que DALFON fait de vos données quand vous visitez le site ou nous écrivez, et comment notre outil interne utilise notre propre compte Gmail."],
   },
   hero: {
     badge: "Logiciels sur mesure · Anvers",
@@ -223,6 +225,102 @@ export const pages: Pages = {
     call: "Appelez-nous",
     mail: "Écrivez-nous",
     from: "Nous travaillons depuis Anvers, en Belgique.",
+  },
+  privacy: {
+    title: "Politique de confidentialité",
+    text: "Ce que nous faisons de vos données lorsque vous visitez ce site, envoyez une demande ou nous écrivez. En langage clair.",
+    updated: "Dernière mise à jour : 31 décembre 2026",
+    contents: "Sur cette page",
+    sections: [
+      {
+        title: "Qui est responsable",
+        body: [
+          "DALFON Digital Technologies, à Anvers en Belgique, est responsable de vos données. Cette politique concerne ce site, les messages que vous nous envoyez et notre outil de messagerie interne, Eunice mail.",
+          "Une question sur vos données ? Écrivez à [dalfondigital@gmail.com](mailto:dalfondigital@gmail.com) ou appelez le [+32 456 89 39 59](tel:+32456893959).",
+        ],
+        list: [],
+      },
+      {
+        title: "Quelles données nous utilisons, et pourquoi",
+        body: [
+          "Nous utilisons vos données uniquement pour vous répondre, préparer un devis et réaliser notre travail pour vous. La base légale est votre demande ou le contrat que vous avez avec nous. Pour les données techniques et le tri de notre boîte mail, il s’agit de notre intérêt légitime à disposer d’un site sûr et fonctionnel et d’une boîte mail organisée.",
+          "Nous ne vendons pas vos données et ne les utilisons pas à des fins publicitaires.",
+        ],
+        list: [
+          ["Formulaire de contact", "Votre nom, adresse e-mail, entreprise, type de projet, budget, délai, message et langue. L’entreprise et le message sont facultatifs. La demande est enregistrée dans notre base de données."],
+          ["Assistant DALFON AI", "L’assistant de ce site suit des questions fixes. Vos réponses restent dans votre navigateur jusqu’à ce que vous laissiez vos coordonnées et envoyiez la demande. Ensuite, nous la traitons comme le formulaire de contact."],
+          ["E-mail, WhatsApp et téléphone", "Vos coordonnées et ce que vous nous écrivez ou dites. WhatsApp traite aussi votre message selon ses propres conditions."],
+          ["Visite du site", "Notre hébergeur traite des données techniques comme votre adresse IP, votre navigateur et la page ouverte, pour afficher le site et le sécuriser."],
+        ],
+      },
+      {
+        title: "Cookies et stockage dans votre navigateur",
+        body: [
+          "Le site public ne place aucun cookie publicitaire ou de suivi et n’établit pas de statistiques de visite. Votre navigateur retient seulement vos réglages, comme le son et les animations, si vous avez déjà vu l’intro et si l’assistant vous a déjà salué. Ces informations restent sur votre appareil et vous pouvez les effacer dans votre navigateur.",
+          "Seule la partie privée, où nous nous connectons nous-mêmes, utilise des cookies pour rester connecté.",
+        ],
+        list: [],
+      },
+      {
+        title: "Comment nous utilisons l’IA",
+        body: [
+          "Les nouveaux e-mails envoyés à dalfondigital@gmail.com sont triés automatiquement. L’expéditeur, l’objet et la première partie du texte sont transmis à Claude, un modèle d’IA d’Anthropic. Il renvoie une catégorie, un degré d’urgence et un court résumé.",
+          "Notre assistante interne, Eunice, peut aussi rechercher pour nous des e-mails et des demandes dans notre base de données. Les données nécessaires sont alors transmises au même modèle d’IA. L’IA ne prend aucune décision à votre sujet : une personne lit votre message et décide de la suite.",
+        ],
+        list: [],
+      },
+      {
+        title: "Notre outil de messagerie et les données Google",
+        body: [
+          "Eunice mail est un outil interne de DALFON. Il est relié à un seul compte Google : notre propre boîte mail, dalfondigital@gmail.com. Les visiteurs et les clients ne peuvent pas y connecter leur compte Google et nous n’en demandons jamais l’accès.",
+          "L’utilisation et le transfert par Eunice mail des informations reçues des API Google respectent les [règles de Google sur les données utilisateur des services API](https://developers.google.com/terms/api-services-user-data-policy), y compris les exigences d’utilisation limitée (Limited Use). Nous n’utilisons pas les données des API Google Workspace pour développer, améliorer ou entraîner des modèles d’IA généraux, et nous ne les vendons pas et ne les utilisons pas à des fins publicitaires.",
+        ],
+        list: [
+          ["Accès", "Les messages de notre propre boîte mail : expéditeur, objet, date et texte. Et l’autorisation d’envoyer des e-mails depuis cette boîte."],
+          ["Utilisation", "Trier et résumer les e-mails reçus, et envoyer des e-mails. Un e-mail ne part qu’après que nous avons approuvé nous-mêmes le destinataire, l’objet et le texte."],
+          ["Partage", "Uniquement avec les prestataires dont l’outil a besoin pour fonctionner. Ils figurent sous « Qui traite des données pour nous »."],
+          ["Stockage et protection", "Une copie des e-mails reçus et des brouillons est conservée dans notre propre base de données, protégée par un identifiant. Les journaux de notre serveur d’automatisation peuvent aussi contenir ces données. Les connexions sont chiffrées."],
+          ["Arrêt et suppression", "Nous pouvons retirer l’accès de l’outil à tout moment dans notre compte Google. Si nous conservons un e-mail de votre part, vous pouvez nous demander de le supprimer."],
+        ],
+      },
+      {
+        title: "Qui traite des données pour nous",
+        body: [
+          "Nous travaillons avec les prestataires ci-dessous. Ils ne reçoivent que les données nécessaires à leur tâche.",
+          "Certaines de ces entreprises sont établies hors de l’Espace économique européen, par exemple aux États-Unis. Vos données peuvent donc aussi y être traitées. Vous voulez savoir quelles garanties s’appliquent à un prestataire ? Écrivez-nous.",
+        ],
+        list: [
+          ["Vercel", "Hébergement de ce site."],
+          ["Supabase", "La base de données avec les demandes, les e-mails et les brouillons."],
+          ["Google", "Notre boîte mail (Gmail)."],
+          ["Anthropic", "Le modèle d’IA Claude, pour trier les e-mails et pour notre assistante."],
+          ["Telegram", "L’application dans laquelle nous parlons à notre assistante. Des résumés et des brouillons d’e-mails peuvent y apparaître."],
+          ["Groq", "Convertit en texte les messages vocaux que nous enregistrons pour notre assistante."],
+          ["ZAP-Hosting et ngrok", "Le serveur sur lequel tourne notre outil de messagerie, et la connexion vers celui-ci."],
+        ],
+      },
+      {
+        title: "Combien de temps nous conservons les données",
+        body: [
+          "Nous conservons les demandes et les e-mails aussi longtemps que nécessaire pour vous répondre, pour notre collaboration ou pour des questions ultérieures. Il n’y a pas de suppression automatique : nous effaçons nous-mêmes les données dont nous n’avons plus besoin, ou plus tôt si vous le demandez.",
+          "Si vous devenez client, nous conservons les factures et les données qui s’y rapportent aussi longtemps que la loi l’exige.",
+        ],
+        list: [],
+      },
+      {
+        title: "Vos droits",
+        body: [
+          "Vous pouvez nous demander de consulter, corriger ou supprimer vos données, d’en limiter l’utilisation ou de les recevoir dans un fichier. Vous pouvez aussi vous opposer à leur utilisation. Écrivez à [dalfondigital@gmail.com](mailto:dalfondigital@gmail.com) et nous répondrons dans un délai d’un mois. Nous pouvons vous demander de confirmer votre identité.",
+          "Notre réponse ne vous satisfait pas ? Vous pouvez introduire une plainte auprès de l’[Autorité de protection des données](https://www.autoriteprotectiondonnees.be).",
+        ],
+        list: [],
+      },
+      {
+        title: "Modifications",
+        body: ["Si nous utilisons les données autrement, nous adaptons cette page et la date en haut."],
+        list: [],
+      },
+    ],
   },
   screens: {
     question: "Je peux venir jeudi ?",

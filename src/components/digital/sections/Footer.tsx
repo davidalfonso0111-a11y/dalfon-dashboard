@@ -61,8 +61,11 @@ export function Footer() {
             </li>
           </ul>
         </div>
-        <p className="col-span-2 text-[13px] text-dd-muted lg:col-span-4">
-          © {new Date().getFullYear()} DALFON Digital Technologies
+        <p className="col-span-2 flex flex-wrap items-center gap-x-6 text-[13px] text-dd-muted lg:col-span-4">
+          <span>© {new Date().getFullYear()} DALFON Digital Technologies</span>
+          <Link href={href(lang, "privacy")} className="inline-block py-1.5 text-dd-soft underline underline-offset-4 transition-colors hover:text-dd-cyan">
+            {ui.privacy}
+          </Link>
         </p>
       </div>
     </footer>
