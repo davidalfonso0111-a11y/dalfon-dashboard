@@ -13,6 +13,8 @@ create table public.debts (
   monthly_cents bigint check (monthly_cents > 0),
   monthly_day smallint check (monthly_day between 1 and 31),
   interest_pct numeric(5, 2) check (interest_pct between 0 and 100),
+  -- Hoe dringend volgens jou. Leeg = Eunice leidt het af uit de deadline.
+  urgency text check (urgency in ('hoog', 'normaal', 'laag')),
   note text check (char_length(note) <= 500),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -75,7 +77,7 @@ declare
   vorige date := (date_trunc('month', now() at time zone 'Europe/Brussels') - interval '3 months')::date;
   tabel text := case p_soort when 'schuld' then 'debts' when 'spaardoel' then 'savings_goals' when 'budget' then 'budgets' end;
   velden jsonb := case p_soort
-    when 'schuld' then '{"naam":"name","totaal_euro":"total_cents","betaald_euro":"paid_cents","deadline":"due_date","per_maand_euro":"monthly_cents","dag_van_maand":"monthly_day","intrest_procent":"interest_pct","notitie":"note"}'
+    when 'schuld' then '{"naam":"name","totaal_euro":"total_cents","betaald_euro":"paid_cents","deadline":"due_date","per_maand_euro":"monthly_cents","dag_van_maand":"monthly_day","intrest_procent":"interest_pct","dringend":"urgency","notitie":"note"}'
     when 'spaardoel' then '{"naam":"name","doel_euro":"target_cents","gespaard_euro":"saved_cents","deadline":"due_date","per_maand_euro":"monthly_cents","notitie":"note"}'
     when 'budget' then '{"naam":"name","maximum_per_maand_euro":"month_cents"}' end::jsonb;
   v_schulden jsonb; v_sparen jsonb; v_budgetten jsonb; v_vast jsonb; v_uit jsonb := '{}';
@@ -86,14 +88,17 @@ begin
     with d as (
       select t.*, total_cents - paid_cents as rest, due_date - vandaag as dagen,
         case when due_date is null then monthly_cents
-          else least(total_cents - paid_cents, greatest(ceil((total_cents - paid_cents) / greatest(1, round((due_date - vandaag) / 30.44)))::bigint, coalesce(monthly_cents, 0))) end as nodig
+          else least(total_cents - paid_cents, greatest(ceil((total_cents - paid_cents) / greatest(1, round((due_date - vandaag) / 30.44)))::bigint, coalesce(monthly_cents, 0))) end as nodig,
+        -- Een deadline binnen 14 dagen (of voorbij) is altijd dringend, ook als er zelf iets anders gekozen is.
+        case when due_date <= vandaag + 14 then 'hoog' when urgency is not null then urgency
+          when due_date > vandaag + 45 then 'laag' else 'normaal' end as dringend
       from public.debts t where user_id = p_user)
     select coalesce(jsonb_agg(jsonb_build_object('id', id, 'naam', name, 'totaal_euro', round(total_cents / 100.0, 2),
         'betaald_euro', round(paid_cents / 100.0, 2), 'nog_te_betalen_euro', round(rest / 100.0, 2), 'deadline', due_date, 'dagen_tot_deadline', dagen,
-        'te_laat', coalesce(dagen < 0 and rest > 0, false), 'afgelost', rest = 0, 'afspraak_per_maand_euro', round(monthly_cents / 100.0, 2), 'dag_van_maand', monthly_day,
+        'dringend', case when rest > 0 then dringend end, 'te_laat', coalesce(dagen < 0 and rest > 0, false), 'afgelost', rest = 0, 'afspraak_per_maand_euro', round(monthly_cents / 100.0, 2), 'dag_van_maand', monthly_day,
         'nodig_per_maand_euro', case when rest > 0 then round(nodig / 100.0, 2) end, 'intrest_procent_per_jaar', interest_pct,
         'intrest_per_maand_ongeveer_euro', round(rest * interest_pct / 120000, 2), 'notitie', note)
-        order by rest = 0, due_date is null, due_date, interest_pct desc nulls last), '[]'),
+        order by rest = 0, array_position(array['hoog', 'normaal', 'laag'], dringend), due_date nulls last, interest_pct desc nulls last), '[]'),
       coalesce(sum(nodig) filter (where rest > 0), 0)
       into v_schulden, v_schuld_m from d;
 
