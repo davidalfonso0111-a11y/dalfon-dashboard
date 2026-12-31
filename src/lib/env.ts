@@ -85,7 +85,7 @@ export function btcWallet(): string | undefined {
  * Standaard: de alleen-lezen statusworkflow op je VPS-n8n
  * ("Dashboard – Workflowstatus (alleen lezen)", webhook /webhook/dashboard-workflows).
  */
-export const DEFAULT_N8N_STATUS_URL = "https://reginia-chronogrammatic-elidia.ngrok-free.dev/webhook/dashboard-workflows";
+export const DEFAULT_N8N_STATUS_URL = "https://n8n.dalfonwork.shop/webhook/dashboard-workflows";
 
 /**
  * Adres(sen) die de n8n-status leveren. Zonder N8N_STATUS_URL in Vercel wordt de statusworkflow
@@ -159,7 +159,7 @@ export function mailWebhookKey(): string | undefined {
  * AICLIPPER_FEED_URL: https://…/webhook/clipper-dashboard. AICLIPPER_FEED_KEY: dezelfde geheime sleutel als in die workflow.
  */
 /** Standaard: de feed op je VPS (workflow "AI Clipper – Dashboard feed (Studio)"). Overschrijfbaar via AICLIPPER_FEED_URL. */
-const DEFAULT_AICLIPPER_FEED_URL = "https://reginia-chronogrammatic-elidia.ngrok-free.dev/webhook/clipper-dashboard";
+const DEFAULT_AICLIPPER_FEED_URL = "https://n8n.dalfonwork.shop/webhook/clipper-dashboard";
 
 export function aiclipperFeedUrl(): string | undefined {
   const value = read("AICLIPPER_FEED_URL");

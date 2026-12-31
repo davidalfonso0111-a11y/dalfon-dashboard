@@ -1,6 +1,7 @@
 # n8n op je eigen VPS achter een eigen domein
 
-Nu draait n8n achter een gratis ngrok-adres. Verandert dat adres, dan vallen je bots en koppelingen uit.
+Sinds 31 december 2026 draait n8n op `https://n8n.dalfonwork.shop` (Windows-VPS, met Caddy ervoor). Het oude ngrok-adres wordt niet meer gebruikt.
+Hieronder staat hoe je n8n met Docker naar een andere VPS verhuist.
 Deze stappen doe je zelf: er komen wachtwoorden en sleutels aan te pas, die nooit in een chat horen.
 
 ## 1. Domein
@@ -54,7 +55,7 @@ Open alleen poort 80, 443 en je SSH-poort in de firewall.
 1. Zet de **oude** n8n helemaal uit. Twee tegelijk geeft dubbele berichten en Telegram kiest er maar één.
 2. Zet in de nieuwe n8n je workflows even uit en weer aan. Zo meldt Telegram het nieuwe adres aan.
 3. Pas in Vercel aan: `N8N_STATUS_URL`, `MAIL_WEBHOOK_URL`, `N8N_WEBHOOK_URL` en eventuele clipper-adressen. Daarna **Redeploy**.
-4. Vraag Claude om het oude ngrok-adres in de workflows en in de code (`src/lib/env.ts`) te vervangen.
+4. Verandert het adres, vraag Claude dan om het oude adres in de workflows en in de code (`src/lib/env.ts`) te vervangen, en pas het aan in de NinjaTrader-add-on.
 5. Test: stuur Eunice "hoi", kijk op Overzicht of n8n "Draait" toont.
 
 ## 5. Back-up
