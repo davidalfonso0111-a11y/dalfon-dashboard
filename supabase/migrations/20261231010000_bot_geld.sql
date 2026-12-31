@@ -1,8 +1,10 @@
 -- Eunice helpt met geld: schulden met deadlines, spaardoelen en maandbudgetten.
 -- Alleen bijhouden, rekenen en herinneren. Er wordt nooit geld overgemaakt.
--- Alleen toevoegingen: het dashboard blijft gewoon werken. Bedragen in eurocent.
+-- Alleen toevoegingen: het dashboard blijft gewoon werken. Bedragen in eurocent. Veilig om opnieuw te draaien.
 
-create table public.debts (
+begin;
+
+create table if not exists public.debts (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   name text not null check (char_length(btrim(name)) between 1 and 80),
@@ -20,7 +22,7 @@ create table public.debts (
   updated_at timestamptz not null default now(),
   check (paid_cents <= total_cents)
 );
-create table public.savings_goals (
+create table if not exists public.savings_goals (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   name text not null check (char_length(btrim(name)) between 1 and 80),
@@ -32,42 +34,48 @@ create table public.savings_goals (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create table public.budgets (
+create table if not exists public.budgets (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   name text not null check (char_length(btrim(name)) between 1 and 80),
   month_cents bigint not null check (month_cents between 1 and 1000000000),
+  -- Uitgaven in deze categorie van de boekhouding tellen vanzelf mee. Leeg = alleen uitgaven met budget_id.
+  category text check (category in ('tools', 'advice', 'food', 'transport', 'office', 'housing', 'leisure', 'other')),
   -- Laatste waarschuwing (80 of 100 procent), zodat ze maar één keer per maand komt.
   warned_month date,
   warned_level smallint,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create unique index budgets_user_name_idx on public.budgets (user_id, lower(btrim(name)));
-create index debts_user_idx on public.debts (user_id);
-create index savings_goals_user_idx on public.savings_goals (user_id);
+create unique index if not exists budgets_user_category_idx on public.budgets (user_id, category) where category is not null;
+create unique index if not exists budgets_user_name_idx on public.budgets (user_id, lower(btrim(name)));
+create index if not exists debts_user_idx on public.debts (user_id);
+create index if not exists savings_goals_user_idx on public.savings_goals (user_id);
 
 -- Een uitgave in de boekhouding kan bij een budget horen.
-alter table public.ledger_entries add column budget_id uuid references public.budgets (id) on delete set null;
-create index ledger_entries_budget_idx on public.ledger_entries (budget_id, entry_date) where budget_id is not null;
+alter table public.ledger_entries add column if not exists budget_id uuid references public.budgets (id) on delete set null;
+create index if not exists ledger_entries_budget_idx on public.ledger_entries (budget_id, entry_date) where budget_id is not null;
 
 do $$
 declare t text;
 begin
   foreach t in array array['debts', 'savings_goals', 'budgets'] loop
+    execute format('drop trigger if exists %I on public.%I', t || '_set_updated_at', t);
     execute format('create trigger %I before update on public.%I for each row execute function public.set_updated_at()', t || '_set_updated_at', t);
     execute format('alter table public.%I enable row level security', t);
     execute format('alter table public.%I force row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
     execute format('grant select on public.%I to authenticated', t);
+    execute format('drop policy if exists %I on public.%I', t || '_select_own', t);
     execute format('create policy %I on public.%I for select to authenticated using (user_id = (select auth.uid()))', t || '_select_own', t);
+    execute format('drop policy if exists mfa_vereist on public.%I', t);
     execute format('create policy mfa_vereist on public.%I as restrictive for all to authenticated using ((select public.mfa_in_orde())) with check ((select public.mfa_in_orde()))', t);
   end loop;
 end $$;
 
 -- Acties: lees, opslaan, aflossen, sparen, verwijderen, herinneringen, gemeld.
 -- Wijzigingen komen in bot_log, zodat bot_dashboard('herstel') ze kan terugdraaien.
-create function public.bot_geld(
+create or replace function public.bot_geld(
   p_user uuid, p_actie text, p_soort text default null, p_id text default null, p_data jsonb default '{}'::jsonb
 ) returns jsonb
 language plpgsql security definer set search_path = '' as $$
@@ -79,7 +87,7 @@ declare
   velden jsonb := case p_soort
     when 'schuld' then '{"naam":"name","totaal_euro":"total_cents","betaald_euro":"paid_cents","deadline":"due_date","per_maand_euro":"monthly_cents","dag_van_maand":"monthly_day","intrest_procent":"interest_pct","dringend":"urgency","notitie":"note"}'
     when 'spaardoel' then '{"naam":"name","doel_euro":"target_cents","gespaard_euro":"saved_cents","deadline":"due_date","per_maand_euro":"monthly_cents","notitie":"note"}'
-    when 'budget' then '{"naam":"name","maximum_per_maand_euro":"month_cents"}' end::jsonb;
+    when 'budget' then '{"naam":"name","maximum_per_maand_euro":"month_cents","categorie":"category"}' end::jsonb;
   v_schulden jsonb; v_sparen jsonb; v_budgetten jsonb; v_vast jsonb; v_uit jsonb := '{}';
   v_inkomen bigint; v_maanden int; v_vast_m bigint; v_schuld_m bigint; v_spaar_m bigint; v_budget_m bigint;
   k text; w jsonb; cols text; v_voor jsonb; v_na jsonb; bedrag bigint; ledger_id uuid;
@@ -113,9 +121,10 @@ begin
       into v_sparen, v_spaar_m from s;
 
     with b as (
-      select t.*, coalesce((select -sum(l.amount_cents) from public.ledger_entries l where l.budget_id = t.id and l.user_id = p_user and l.entry_month = maand), 0) as op
+      select t.*, coalesce((select -sum(l.amount_cents) from public.ledger_entries l where l.user_id = p_user and l.entry_month = maand
+        and (l.budget_id = t.id or l.budget_id is null and l.amount_cents < 0 and l.category = t.category)), 0) as op
       from public.budgets t where user_id = p_user)
-    select coalesce(jsonb_agg(jsonb_build_object('id', id, 'naam', name, 'maximum_per_maand_euro', round(month_cents / 100.0, 2), 'uitgegeven_deze_maand_euro', round(op / 100.0, 2),
+    select coalesce(jsonb_agg(jsonb_build_object('id', id, 'naam', name, 'categorie', category, 'maximum_per_maand_euro', round(month_cents / 100.0, 2), 'uitgegeven_deze_maand_euro', round(op / 100.0, 2),
         'nog_over_euro', round((month_cents - op) / 100.0, 2), 'procent', round(op * 100.0 / month_cents),
         'waarschuwing', case when op >= month_cents then 100 when op * 100 >= month_cents * 80 then 80 end,
         'al_gemeld', case when warned_month = maand then warned_level end) order by name), '[]'), coalesce(sum(month_cents), 0)
@@ -129,7 +138,9 @@ begin
       coalesce(sum(case repeat when 'monthly' then amount_cents when 'yearly' then amount_cents / 12 end), 0)
       into v_vast, v_vast_m from public.payments where user_id = p_user and (paid_at is null or repeat <> 'none');
     select coalesce(sum(amount_cents), 0), count(distinct entry_month) into v_inkomen, v_maanden
-      from public.ledger_entries where user_id = p_user and amount_cents > 0 and entry_month >= vorige and entry_month < maand;
+      from public.ledger_entries where user_id = p_user and amount_cents > 0 and entry_month >= vorige and entry_month < maand
+      -- Eigen geld en investeringen zijn geen inkomen of uitgave.
+      and category not in ('capital_in', 'capital_out', 'investment');
     if v_maanden > 0 then v_inkomen := v_inkomen / 3; end if;
     return jsonb_build_object('vandaag', vandaag, 'schulden', v_schulden, 'spaardoelen', v_sparen, 'budgetten', v_budgetten, 'betalingen_komende_31_dagen', v_vast,
       'per_maand', jsonb_build_object(
@@ -140,7 +151,7 @@ begin
         'over_voor_sparen_euro', case when v_maanden > 0 then round((v_inkomen - v_vast_m - v_schuld_m - v_budget_m) / 100.0, 2) end),
       'deze_maand', (select jsonb_build_object('inkomsten_euro', round(coalesce(sum(amount_cents) filter (where amount_cents > 0), 0) / 100.0, 2),
           'uitgaven_euro', round(coalesce(-sum(amount_cents) filter (where amount_cents < 0), 0) / 100.0, 2))
-        from public.ledger_entries where user_id = p_user and entry_month = maand),
+        from public.ledger_entries where user_id = p_user and entry_month = maand and category not in ('capital_in', 'capital_out', 'investment')),
       'let_op', 'Gerekend met wat in Boekhouding en Betalingen staat. Wise en ING zitten hier niet automatisch in. Intrest is niet bij het restbedrag geteld.');
   end if;
 
@@ -237,3 +248,5 @@ begin
 end $$;
 revoke all on function public.bot_geld(uuid, text, text, text, jsonb) from public, anon, authenticated;
 grant execute on function public.bot_geld(uuid, text, text, text, jsonb) to service_role;
+
+commit;
