@@ -62,16 +62,23 @@ begin
   foreach t in array array['debts', 'savings_goals', 'budgets'] loop
     execute format('drop trigger if exists %I on public.%I', t || '_set_updated_at', t);
     execute format('create trigger %I before update on public.%I for each row execute function public.set_updated_at()', t || '_set_updated_at', t);
-    execute format('alter table public.%I enable row level security', t);
     execute format('alter table public.%I force row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
     execute format('grant select on public.%I to authenticated', t);
-    execute format('drop policy if exists %I on public.%I', t || '_select_own', t);
-    execute format('create policy %I on public.%I for select to authenticated using (user_id = (select auth.uid()))', t || '_select_own', t);
     execute format('drop policy if exists mfa_vereist on public.%I', t);
     execute format('create policy mfa_vereist on public.%I as restrictive for all to authenticated using ((select public.mfa_in_orde())) with check ((select public.mfa_in_orde()))', t);
   end loop;
 end $$;
+
+alter table public.debts enable row level security;
+drop policy if exists debts_select_own on public.debts;
+create policy debts_select_own on public.debts for select to authenticated using (user_id = (select auth.uid()));
+alter table public.savings_goals enable row level security;
+drop policy if exists savings_goals_select_own on public.savings_goals;
+create policy savings_goals_select_own on public.savings_goals for select to authenticated using (user_id = (select auth.uid()));
+alter table public.budgets enable row level security;
+drop policy if exists budgets_select_own on public.budgets;
+create policy budgets_select_own on public.budgets for select to authenticated using (user_id = (select auth.uid()));
 
 -- Acties: lees, opslaan, aflossen, sparen, verwijderen, herinneringen, gemeld.
 -- Wijzigingen komen in bot_log, zodat bot_dashboard('herstel') ze kan terugdraaien.
