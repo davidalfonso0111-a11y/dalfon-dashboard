@@ -101,9 +101,10 @@ async function priceAt(time: number): Promise<number | null> {
 }
 
 /** Saldo en transacties van je eigen wallet (adressen en/of xpub uit BTC_WALLET). */
-export async function loadBtcWallet(): Promise<BtcWalletResult> {
-  const viewer = await getAuthorizedUser();
-  if (!viewer?.isAdmin) return { state: "off", detail: "Alleen voor de beheerder" };
+export async function loadBtcWallet({ asOwner = false } = {}): Promise<BtcWalletResult> {
+  // asOwner: alleen voor het kwartaalbestand van Eunice, na controle van de bot-sleutel (geen login-sessie).
+  const viewer = asOwner ? null : await getAuthorizedUser();
+  if (!asOwner && !viewer?.isAdmin) return { state: "off", detail: "Alleen voor de beheerder" };
   const config = parseWalletConfig(btcWallet());
   if (!config) return { state: "off", detail: "BTC_WALLET ontbreekt in Vercel" };
 

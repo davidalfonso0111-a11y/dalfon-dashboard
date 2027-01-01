@@ -119,10 +119,11 @@ async function loadTransactions(token: string, profileId: string): Promise<WiseT
  * Je Wise-saldi (rekeningen en potjes), omgerekend naar euro.
  * Met `withTransactions` ook je inkomsten en uitgaven op Wise sinds WISE_HISTORY_START.
  */
-export async function loadWiseAccount({ withTransactions = false } = {}): Promise<WiseResult> {
+export async function loadWiseAccount({ withTransactions = false, asOwner = false } = {}): Promise<WiseResult> {
   // De token is van de beheerder: andere gebruikers zien nooit zijn saldo.
-  const viewer = await getAuthorizedUser();
-  if (!viewer?.isAdmin) return { state: "off", detail: "Alleen voor de beheerder" };
+  // asOwner: alleen voor het kwartaalbestand van Eunice, na controle van de bot-sleutel (geen login-sessie).
+  const viewer = asOwner ? null : await getAuthorizedUser();
+  if (!asOwner && !viewer?.isAdmin) return { state: "off", detail: "Alleen voor de beheerder" };
 
   const token = wiseToken();
   if (!token) return { state: "off", detail: "WISE_API_TOKEN ontbreekt in Vercel" };

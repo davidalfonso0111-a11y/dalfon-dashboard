@@ -356,11 +356,15 @@ Een test (`tests/appearance-colors.test.ts`) controleert dat elke combinatie lee
 
 ## Boekhouding
 
-Menu **Boekhouding**: trading-inkomsten en -uitgaven per maand, in euro. Een bedrag met een min is een uitgave, zonder min een inkomst (knop ± op gsm).
-- Per regel: maand, bedrag, categorie (Accounts en challenges, Payouts, Software en tools, Advies en boekhouding, Overig) en omschrijving.
-- Overzicht: netto sinds de eerste maand, totaal inkomsten en uitgaven, **Waaraan** (per categorie) en **Per maand** (saldo van de maand en totaal tot dan).
-- Eigen functie `accounting`: standaard **uit** voor nieuwe gebruikers; de superadmin zet ze aan bij Gebruikers.
-- Database: `supabase/migrations/20261115010000_ledger.sql` (tabel `ledger_entries` en de functie toegelaten in `user_access`).
+Menu **Boekhouding**: wat binnenkwam en buitenging, met bonnetjes. Telt niet mee in je vermogen.
+- Regels van jezelf, plus Wise- en ING-betalingen die nog niet geboekt zijn. Geboekt en bank worden gekoppeld op bedrag en datum.
+- Bonnetjes (foto of pdf, privébucket `receipts`), "Even nakijken" bij twijfel, ontvangen per maand per bron en klant, schulden.
+- Eigen geld en investeringen tellen niet mee als inkomst of uitgave.
+- **Kwartaalbestand** (pdf en Excel): knoppen op de pagina, of voor Eunice `GET /api/bot/kwartaal?q=2026-Q4&soort=pdf|xlsx` met header `x-bot-key`.
+- Eigen functie `accounting`: standaard **uit** voor nieuwe gebruikers. Banken zijn alleen voor de superadmin.
+- Database: `20261115010000_ledger.sql`, daarna `20261231020000_boekhouding_bonnen.sql` (Supabase → SQL Editor → Run).
+- **ING (alleen lezen, via Enable Banking)**: zet `ENABLE_BANKING_APP_ID` en `ENABLE_BANKING_PRIVATE_KEY` (de inhoud van het .pem-bestand) als Sensitive
+  in Vercel, registreer `<SITE_URL>/boekhouding/ing` als redirect-URL en klik op de pagina op **Koppel ING**. De toestemming vervalt na hooguit 180 dagen.
 
 ## Mobiel menu
 
