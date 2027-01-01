@@ -9,9 +9,12 @@ import {
   CATEGORY_LABEL,
   SOURCES,
   SOURCE_LABEL,
+  PAID_LABEL,
+  PAID_WITH,
   incomeCategoryFor,
   normalizeCategory,
   type Category,
+  type PaidWith,
   type Source,
 } from "@/lib/ledger/logic";
 
@@ -24,6 +27,10 @@ export function LedgerFields({
   source = "trading",
   description = "",
   projectId = null,
+  extended = false,
+  client = null,
+  paidWith = null,
+  bankRef = null,
 }: {
   idPrefix: string;
   date: string;
@@ -33,6 +40,11 @@ export function LedgerFields({
   description?: string;
   /** Gekoppeld project (blijft behouden bij bewerken). */
   projectId?: string | null;
+  /** Toon klant en betaalwijze (na de nieuwe SQL). */
+  extended?: boolean;
+  client?: string | null;
+  paidWith?: PaidWith | null;
+  bankRef?: string | null;
 }) {
   const [value, setValue] = useState(amount);
   const [src, setSrc] = useState<Source>(source);
@@ -122,6 +134,32 @@ export function LedgerFields({
           ))}
         </select>
       </div>
+      {extended ? (
+        <>
+          <input type="hidden" name="bankRef" value={bankRef ?? ""} />
+          {positive && src === "projects" ? (
+            <div>
+              <label htmlFor={`${idPrefix}-client`} className="mb-1 block text-xs text-muted">
+                Klant of project
+              </label>
+              <input id={`${idPrefix}-client`} name="client" maxLength={80} defaultValue={client ?? ""} placeholder="bv. Belles Creator" className={field} />
+            </div>
+          ) : null}
+          <div>
+            <label htmlFor={`${idPrefix}-paid`} className="mb-1 block text-xs text-muted">
+              Betaald met
+            </label>
+            <select id={`${idPrefix}-paid`} name="paidWith" defaultValue={paidWith ?? ""} className={field}>
+              <option value="">Weet ik niet</option>
+              {PAID_WITH.map((v) => (
+                <option key={v} value={v}>
+                  {PAID_LABEL[v]}
+                </option>
+              ))}
+            </select>
+          </div>
+        </>
+      ) : null}
       <div className="sm:col-span-2">
         <label htmlFor={`${idPrefix}-description`} className="mb-1 block text-xs text-muted">
           Omschrijving

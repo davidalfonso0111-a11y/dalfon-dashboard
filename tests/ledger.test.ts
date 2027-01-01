@@ -97,7 +97,7 @@ describe("boekhouding: bedragen", () => {
 
   it("valideert een volledige regel", () => {
     const ok = ledgerFields.parse({ date: "2026-09-14", amount: "-138,15", category: "account", source: "clipping", projectId: "", description: " Topstep 100k " });
-    expect(ok).toEqual({ date: "2026-09-14", amount: -13815, category: "account", source: "clipping", projectId: null, description: "Topstep 100k" });
+    expect(ok).toEqual({ date: "2026-09-14", amount: -13815, category: "account", source: "clipping", projectId: null, description: "Topstep 100k", client: null, paidWith: null, bankRef: null });
     const bad = (x: object) =>
       ledgerFields.safeParse({ date: "2026-09-01", amount: "-1", category: "account", source: "trading", projectId: "", description: "x", ...x }).success;
     expect(bad({})).toBe(true);

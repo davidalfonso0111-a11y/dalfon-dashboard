@@ -1,200 +1,290 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireFeature } from "@/lib/auth";
-import { todayISO } from "@/lib/dates";
-import { loadLedger } from "@/lib/ledger/data";
-import {
-  CATEGORY_LABEL,
-  formatSignedEuro,
-  groupByMonth,
-  monthLabel,
-  sinceLabel,
-  totalsByCategory,
-  totalsOf,
-} from "@/lib/ledger/logic";
+import { formatDayMonth, todayISO } from "@/lib/dates";
+import { createClient } from "@/lib/supabase/server";
+import { CATEGORY_LABEL, countsInResult, formatSignedEuro, monthLabel, totalsOf, type Category } from "@/lib/ledger/logic";
+import { formatEuro } from "@/lib/finance/logic";
 import { PageHeader, cx } from "@/components/ui";
 import { PeriodFilter } from "@/components/period-filter";
 import { PERIOD_PHRASE, inRange, parsePeriod, periodRange } from "@/lib/period";
 import { LoadError } from "@/components/load-error";
-import { AddEntryForm } from "@/components/ledger/add-entry-form";
-import { EntryRow } from "@/components/ledger/entry-row";
-import { AutoLedger, CompareTable } from "@/components/finance/auto-ledger";
-import { loadWiseAccount } from "@/lib/wise/client";
+import { Books, CheckList } from "@/components/boekhouding/books";
+import { AutoLedger } from "@/components/finance/auto-ledger";
+import { loadBooks } from "@/lib/boekhouding/data";
+import { badgeOf, lastMonths, openDebts, receivedByMonth } from "@/lib/boekhouding/logic";
+import { parseQuarter, previousQuarter, quarterOf } from "@/lib/boekhouding/report";
 import { loadCryptoChanges } from "@/lib/finance/crypto-data";
 import { loadBtcPriceEur } from "@/lib/finance/btc-price";
-import { buildAuto } from "@/lib/finance/auto-data";
 import { loadBtcWallet } from "@/lib/btcwallet/client";
-import { compareByMonth } from "@/lib/finance/auto";
-import { WISE_HISTORY_START } from "@/lib/wise/rules";
+import { buildAuto } from "@/lib/finance/auto-data";
+import { connectIng } from "./actions";
 
 export const metadata: Metadata = { title: "Boekhouding" };
 
-function tone(cents: number) {
-  return cents > 0 ? "text-ok" : cents < 0 ? "text-bad-text" : "text-text";
-}
+const card = "card rounded-2xl border border-line bg-panel p-4";
+const URGENCY = { hoog: "bg-bad/15 text-bad-text", normaal: "bg-warn/15 text-warn", laag: "bg-raised text-muted" } as const;
 
-export default async function LedgerPage({ searchParams }: { searchParams: Promise<{ periode?: string }> }) {
-  await requireFeature("accounting");
-  const period = parsePeriod((await searchParams).periode);
-  const [result, wise, crypto, btcPrice, wallet] = await Promise.all([
-    loadLedger(),
-    loadWiseAccount({ withTransactions: true }),
-    loadCryptoChanges(),
-    loadBtcPriceEur(),
-    loadBtcWallet(),
-  ]);
+export default async function LedgerPage({ searchParams }: { searchParams: Promise<{ periode?: string; ing?: string }> }) {
+  const user = await requireFeature("accounting");
+  const params = await searchParams;
+  const period = parsePeriod(params.periode);
+  const [books, crypto, btcPrice, wallet] = await Promise.all([loadBooks(), loadCryptoChanges(), loadBtcPriceEur(), loadBtcWallet()]);
 
-  if (!result.ok) {
+  const header = (
+    <PageHeader eyebrow="Verdienen" title="Boekhouding">
+      Wat er binnenkwam en buitenging, met je bonnetjes. De Boekhouding telt niet mee in je vermogen.
+    </PageHeader>
+  );
+  if (!books.ok) {
     return (
       <>
-        <PageHeader eyebrow="Verdienen" title="Boekhouding">Je inkomsten en uitgaven per maand (trading, AI, clipping, projecten).</PageHeader>
+        {header}
         <LoadError what="Je boekhouding" />
       </>
     );
   }
+  const { lines, receipts, debts, extended, ing, notes } = books.data;
 
-  const all = result.data;
-  const range = periodRange(period, todayISO());
-  const entries = all.filter((e) => inRange(e.entry_date, range));
-  const total = totalsOf(entries);
-  // Maandtotalen en "totaal tot hier" blijven over alles berekend; de filter toont alleen de regels in de periode.
-  const months = groupByMonth(all)
-    .map((m) => ({ ...m, entries: m.entries.filter((e) => inRange(e.entry_date, range)) }))
-    .filter((m) => m.entries.length > 0);
-  const categories = totalsByCategory(entries);
-  const since = period === "alles" ? sinceLabel(groupByMonth(all)) : PERIOD_PHRASE[period];
-  const maxCategory = Math.max(1, ...categories.map((c) => Math.abs(c.net)));
-  const auto = buildAuto(wise, crypto, btcPrice, wallet);
-  const autoInPeriod = auto.items.filter((a) => inRange(a.date, range));
   const today = todayISO();
-  // Vergelijken per maand: vanaf 1 september, of later als de gekozen periode later begint.
-  const compareFrom = (range.from > WISE_HISTORY_START ? range.from : WISE_HISTORY_START).slice(0, 7);
-  const compareRows = compareByMonth(
-    auto.items,
-    all.map((e) => ({ date: e.entry_date, cents: e.amount_cents })),
-    compareFrom,
-    today.slice(0, 7),
-  );
+  const range = periodRange(period, today);
+  const shown = lines.filter((l) => inRange(l.date, range));
+  const total = totalsOf(shown.map((l) => ({ amount_cents: l.cents, category: l.category })));
+  const costs = shown.filter((l) => l.cents < 0 && countsInResult(l.category));
+  const withReceipt = costs.filter((l) => badgeOf(l) === "bon").length;
+
+  const byCategory = new Map<Category, number>();
+  for (const l of costs) byCategory.set(l.category, (byCategory.get(l.category) ?? 0) - l.cents);
+  const categories = [...byCategory].sort((a, b) => b[1] - a[1]);
+  const top = Math.max(1, ...categories.map(([, v]) => v));
+
+  const months = lastMonths(today.slice(0, 7), 3);
+  const received = receivedByMonth(lines, months);
+  const owed = openDebts(debts, today);
+  const check = receipts.filter((r) => r.status === "check");
+
+  const urls: Record<string, string> = {};
+  const withImage = receipts.filter((r) => r.image_path).slice(0, 200);
+  if (withImage.length) {
+    const supabase = await createClient();
+    const { data } = await supabase.storage.from("receipts").createSignedUrls(withImage.map((r) => r.image_path as string), 3600);
+    withImage.forEach((r, i) => {
+      const url = data?.[i]?.signedUrl;
+      if (url) urls[r.id] = url;
+    });
+  }
+
+  // Het lopende kwartaal en het vorige (afgesloten).
+  const quarters = [quarterOf(today), previousQuarter(quarterOf(today))];
+  const crypt = buildAuto({ state: "off", detail: "" }, crypto, btcPrice, wallet);
+  const money = (cents: number) => (cents ? formatEuro(cents).replace("€", "").trim() : "–");
 
   return (
     <>
-      <PageHeader eyebrow="Verdienen" title="Boekhouding">
-        Je logboek. Wise en crypto komen er automatisch in; zelf ingeven doe je om te controleren of alles klopt.
-        De Boekhouding telt niet mee in je vermogen.
-      </PageHeader>
-
+      {header}
+      {params.ing ? (
+        <p role="status" className="mb-4 rounded-lg border border-line bg-raised px-3 py-2 text-sm">
+          {params.ing === "gekoppeld" ? "ING is gekoppeld." : "ING koppelen is niet gelukt. Probeer het opnieuw."}
+        </p>
+      ) : null}
+      {!extended ? (
+        <p role="status" className="mb-4 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-sm">
+          Bonnetjes, klanten en ING werken na het uitvoeren van het SQL-bestand in Supabase.
+        </p>
+      ) : null}
+      {notes.map((n) => (
+        <p key={n} role="status" className="mb-2 text-sm text-muted">
+          {n}
+        </p>
+      ))}
       <PeriodFilter path="/boekhouding" active={period} />
 
-      <section aria-labelledby="totaal-titel" className="mb-8">
-        <h2 id="totaal-titel" className="sr-only">
-          Totaal
-        </h2>
-        <div className="grid grid-cols-3 gap-2 sm:gap-3 [&>*]:min-w-0">
-          <div className="card rounded-2xl border border-line bg-panel px-2.5 py-3 sm:p-4">
-            <p className="truncate text-xs text-muted sm:text-sm">Netto<span className="hidden sm:inline"> {since ?? ""}</span></p>
-            <p className={cx("mt-1 truncate text-[14px] font-semibold tabular-nums sm:text-3xl", tone(total.net))}>
-              {formatSignedEuro(total.net)}
-            </p>
-          </div>
-          <div className="card rounded-2xl border border-line bg-panel px-2.5 py-3 sm:p-4">
-            <p className="text-xs text-muted sm:text-sm">Inkomsten</p>
-            <p className="mt-1 truncate text-[14px] font-semibold tabular-nums text-ok sm:text-2xl">{formatSignedEuro(total.income)}</p>
-          </div>
-          <div className="card rounded-2xl border border-line bg-panel px-2.5 py-3 sm:p-4">
-            <p className="text-xs text-muted sm:text-sm">Uitgaven</p>
-            <p className="mt-1 truncate text-[14px] font-semibold tabular-nums sm:text-2xl">{formatSignedEuro(total.expenses)}</p>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="controle-titel" className="mb-8">
-        <h2 id="controle-titel" className="mb-1 text-lg font-semibold">
-          Controle
-        </h2>
-        <p className="mb-3 text-sm text-muted">
-          Automatisch (Wise + crypto) naast wat je zelf ingaf, per maand sinds 1 september. Een verschil tot € 1 of 1% telt als klopt.
-        </p>
-        <CompareTable rows={compareRows} />
-      </section>
-
-      <h2 className="mb-3 text-lg font-semibold">Zelf ingegeven</h2>
-      <div className="mb-8">
-        <AddEntryForm date={todayISO()} />
-      </div>
-
-      {entries.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line px-4 py-8 text-center text-muted">
-          {all.length === 0
-            ? "Nog geen regels. Voeg hierboven je eerste inkomst of uitgave toe."
-            : `Geen regels ${PERIOD_PHRASE[period]}. Kies een langere periode hierboven.`}
-        </p>
-      ) : (
-        <>
-          <section aria-labelledby="categorie-titel" className="mb-10">
-            <h2 id="categorie-titel" className="mb-3 text-lg font-semibold">
-              Waaraan
-            </h2>
-            <ul className="space-y-2 card rounded-2xl border border-line bg-panel p-4">
-              {categories.map((c) => (
-                <li key={c.category}>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-[15px]">
-                      {CATEGORY_LABEL[c.category]} <span className="text-xs text-faint">{c.count}×</span>
-                    </span>
-                    <span className={cx("text-[15px] font-semibold tabular-nums", tone(c.net))}>
-                      {formatSignedEuro(c.net)}
-                    </span>
-                  </div>
-                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden="true">
-                    <div
-                      className={cx("h-full rounded-full", c.net > 0 ? "bg-ok" : "bg-line-strong")}
-                      style={{ width: `${Math.round((Math.abs(c.net) / maxCategory) * 100)}%` }}
-                    />
-                  </div>
-                </li>
+      <Books
+        lines={shown}
+        today={today}
+        extended={extended}
+        urls={urls}
+        top={
+          <>
+            <section aria-label="Totalen" className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {[
+                ["Uitgaven", formatSignedEuro(total.expenses), ""],
+                ["Inkomsten", formatSignedEuro(total.income), "text-ok"],
+                [`Netto ${PERIOD_PHRASE[period]}`, formatSignedEuro(total.net), total.net < 0 ? "text-bad-text" : ""],
+                ["Uitgaven met bon", `${withReceipt} van ${costs.length}`, ""],
+              ].map(([label, value, tone]) => (
+                <div key={label} className={cx(card, "min-w-0")}>
+                  <p className="text-sm text-muted">{label}</p>
+                  <p className={cx("mt-1 truncate text-lg font-semibold tabular-nums sm:text-2xl", tone)}>{value}</p>
+                </div>
               ))}
-            </ul>
-          </section>
+            </section>
 
-          <section aria-labelledby="maanden-titel">
-            <h2 id="maanden-titel" className="mb-3 text-lg font-semibold">
-              Per maand
-            </h2>
-            <div className="space-y-4">
-              {months.map((m) => (
-                <article key={m.month} className="card rounded-2xl border border-line bg-panel p-4">
-                  <header className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-2">
-                    <h3 className="text-[16px] font-semibold capitalize">{monthLabel(m.month)}</h3>
-                    <p className="text-sm text-muted">
-                      Maand{" "}
-                      <span className={cx("font-semibold tabular-nums", tone(m.net))}>{formatSignedEuro(m.net)}</span>
-                      <span className="mx-2 text-faint">·</span>
-                      Totaal tot hier{" "}
-                      <span className={cx("font-semibold tabular-nums", tone(m.cumulative))}>
-                        {formatSignedEuro(m.cumulative)}
-                      </span>
-                    </p>
-                  </header>
-                  <ul className="divide-y divide-line">
-                    {m.entries.map((e) => (
-                      <EntryRow key={e.id} entry={e} />
-                    ))}
-                  </ul>
-                </article>
-              ))}
-            </div>
-          </section>
-        </>
-      )}
+            <CheckList receipts={check} urls={urls} />
 
-      <section aria-labelledby="auto-titel" className="mt-10">
-        <h2 id="auto-titel" className="mb-1 text-lg font-semibold">
-          Automatisch: Wise en crypto
-        </h2>
-        <p className="mb-3 text-sm text-muted">
-          Rechtstreeks uit Wise (sinds 1 september), je bitcoin-wallet en je BTC-aanpassingen in Financiën. Alleen lezen.
-        </p>
-        <AutoLedger items={autoInPeriod} notes={auto.notes} />
-      </section>
+            <section aria-labelledby="maand-titel" className={cx(card, "mb-6")}>
+              <h2 id="maand-titel" className="text-lg font-semibold">
+                Ontvangen per maand
+              </h2>
+              <p className="mb-2 text-sm text-muted">Alleen wat echt binnenkwam, in euro.</p>
+              {received.rows.length === 0 ? (
+                <p className="py-3 text-sm text-muted">Nog niets ontvangen in de laatste drie maanden.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-[13px] tabular-nums sm:text-sm">
+                    <thead>
+                      <tr className="text-muted">
+                        <th scope="col" className="py-2 text-left font-medium">Van</th>
+                        {months.map((m) => (
+                          <th key={m} scope="col" className="px-1 py-2 text-right font-medium capitalize">
+                            {monthLabel(m).slice(0, 3)}
+                          </th>
+                        ))}
+                        <th scope="col" className="py-2 text-right font-semibold text-text">3 mnd</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {received.rows.map((r, i) => (
+                        <tr key={`${r.label}-${i}`} className="border-t border-line">
+                          <th scope="row" className={cx("py-2 text-left", r.sub ? "pl-4 font-normal text-muted" : "font-semibold")}>
+                            {r.label}
+                          </th>
+                          {r.values.map((v, k) => (
+                            <td key={months[k]} className="whitespace-nowrap px-1 py-2 text-right">{money(v)}</td>
+                          ))}
+                          <td className="whitespace-nowrap py-2 text-right font-semibold">{money(r.total)}</td>
+                        </tr>
+                      ))}
+                      <tr className="border-t border-line-strong font-semibold text-ok">
+                        <th scope="row" className="py-2 text-left">Totaal</th>
+                        {received.totals.map((v, k) => (
+                          <td key={months[k]} className="whitespace-nowrap px-1 py-2 text-right">{money(v)}</td>
+                        ))}
+                        <td className="whitespace-nowrap py-2 text-right">{money(received.totals.reduce((a, b) => a + b, 0))}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+
+            {owed.length ? (
+              <section aria-labelledby="schuld-titel" className={cx(card, "mb-6")}>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 id="schuld-titel" className="text-lg font-semibold">Schulden</h2>
+                  <p className="text-lg font-semibold tabular-nums">{formatEuro(owed.reduce((s, d) => s + d.restCents, 0))}</p>
+                </div>
+                <p className="mb-3 text-sm text-muted">Dringendste eerst. Aanpassen doe je via Eunice.</p>
+                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {owed.map((d) => (
+                    <li key={d.name} className="rounded-xl bg-raised p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="min-w-0 break-words font-medium">{d.name}</span>
+                        <span className={cx("pill", URGENCY[d.label])}>{d.label}</span>
+                      </div>
+                      <p className="mt-1">Nog {formatEuro(d.restCents)}</p>
+                      <p className="text-[13px] text-muted">
+                        {d.due === null || d.days === null
+                          ? "Geen deadline"
+                          : d.days < 0
+                            ? `Te laat: ${formatDayMonth(d.due)}`
+                            : `Vóór ${formatDayMonth(d.due)}, nog ${d.days} ${d.days === 1 ? "dag" : "dagen"}`}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+          </>
+        }
+        side={
+          <>
+            <section className={card}>
+              <h2 className="mb-3 text-lg font-semibold">Waar je geld naartoe gaat</h2>
+              {categories.length === 0 ? (
+                <p className="text-sm text-muted">Geen uitgaven {PERIOD_PHRASE[period]}.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {categories.map(([c, v]) => (
+                    <li key={c}>
+                      <div className="flex justify-between gap-3">
+                        <span>{CATEGORY_LABEL[c]}</span>
+                        <span className="font-semibold tabular-nums">{formatEuro(v)}</span>
+                      </div>
+                      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden="true">
+                        <div className="h-full rounded-full bg-accent" style={{ width: `${Math.round((v / top) * 100)}%` }} />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            {user.isAdmin && extended ? (
+              <section className={card}>
+                <h2 className="mb-2 text-lg font-semibold">Je banken</h2>
+                <p className="text-sm text-muted">Alleen lezen: het dashboard kan niets betalen.</p>
+                <p className="mt-2 text-sm">Wise: {books.data.wise === "ok" ? "gekoppeld" : "niet beschikbaar"}</p>
+                {ing.state === "ok" ? (
+                  <p className="text-sm">
+                    ING: gekoppeld ({ing.data.accounts.join(", ")}). Opnieuw bevestigen vóór {formatDayMonth(ing.data.validUntil.slice(0, 10))}{" "}
+                    {ing.data.validUntil.slice(0, 4)}.
+                  </p>
+                ) : (
+                  <p className="text-sm">
+                    ING: {ing.state === "off" ? "sleutel niet ingesteld" : ing.state === "error" ? "laden lukte niet" : ing.expired ? "toestemming verlopen" : "nog niet gekoppeld"}
+                  </p>
+                )}
+                {ing.state !== "off" ? (
+                  <form action={connectIng} className="mt-3">
+                    <button type="submit" className="press h-11 w-full rounded-lg border border-line-strong text-sm font-medium hover:bg-raised">
+                      {ing.state === "ok" ? "ING opnieuw bevestigen" : "Koppel ING"}
+                    </button>
+                  </form>
+                ) : null}
+              </section>
+            ) : null}
+
+            <section className={card}>
+              <h2 className="mb-2 text-lg font-semibold">Kwartaalbestand</h2>
+              <p className="mb-3 text-sm text-muted">Inkomsten, uitgaven, eigen geld, bitcoin, schulden en je bonnen.</p>
+              <ul className="space-y-2">
+                {quarters.map((q) => (
+                  <li key={q} className="flex items-center justify-between gap-2">
+                    <span>
+                      Q{parseQuarter(q)?.q} {parseQuarter(q)?.year}
+                    </span>
+                    <span className="flex gap-2">
+                      {(["pdf", "xlsx"] as const).map((kind) => (
+                        <Link key={kind} prefetch={false} href={`/boekhouding/kwartaal?q=${q}&soort=${kind}`} className="press inline-flex h-10 items-center rounded-lg border border-line-strong px-3 text-sm hover:bg-raised">
+                          {kind === "pdf" ? "Pdf" : "Excel"}
+                        </Link>
+                      ))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className={card}>
+              <h2 className="mb-2 text-lg font-semibold">Alles ook via Eunice</h2>
+              <p className="text-sm text-muted">Typ of spreek in Telegram, bijvoorbeeld:</p>
+              <ul className="mt-2 space-y-1.5 text-sm">
+                <li>“Belles heeft me 850 euro betaald voor de website.”</li>
+                <li>“Hoeveel kwam er deze maand binnen uit trading?”</li>
+                <li>“Van welke uitgaven ontbreekt de bon?”</li>
+              </ul>
+            </section>
+          </>
+        }
+      />
+
+      {crypt.items.length ? (
+        <section aria-labelledby="btc-titel" className="mt-8">
+          <h2 id="btc-titel" className="mb-3 text-lg font-semibold">Bitcoin in en uit</h2>
+          <AutoLedger items={crypt.items.filter((a) => inRange(a.date, range))} notes={[]} />
+        </section>
+      ) : null}
     </>
   );
 }

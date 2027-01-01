@@ -276,11 +276,9 @@ keer werkt. Verandert het adres van de app, pas het dan ook aan in de functie `q
 
 ## Voorstellen (wat de bot mag toevoegen)
 
-Menu **Voorstellen** (heette vroeger AI-postvak; het adres voor de bot is nog `/api/bot/postvak`). De Telegram-assistent kan nergens in je taken, ideeën, trades, betalingen of projecten schrijven. Hij
-kan wel een **voorstel** klaarzetten in het postvak ("zet een taak klaar: bel de boekhouder voor 5 november"). Jij ziet het
-daar en kiest: **Toevoegen aan taken / ideeën** (dan pas wordt het een echte taak of idee), **Gelezen** (bij een notitie)
-of **Negeren**. Verwerkte en genegeerde voorstellen staan ingeklapt onderaan en zijn te verwijderen. Het menu toont een getal
-bij nieuwe voorstellen.
+Menu **Voorstellen** (heette vroeger AI-postvak; het adres voor de bot is nog `/api/bot/postvak`). Hier zie je de mails die Eunice
+klaarzette en hun status. Goedkeuren doe je in Telegram; hier kun je iets enkel **Weghalen**. Afgehandelde voorstellen staan
+ingeklapt onderaan en zijn te verwijderen. Het menu toont een getal bij nieuwe voorstellen.
 
 1. **Database**: Supabase → SQL Editor → plak `supabase/migrations/20261031010000_ai_inbox.sql` → **Run**.
    Ingelogde gebruikers kunnen in die tabel niets zelf toevoegen, alleen lezen, afhandelen en verwijderen.
@@ -302,23 +300,11 @@ Header Auth-credential `x-bot-key`:
 - `app_postvak`: GET `…/api/bot/postvak`, alleen lezen.
 - `postvak_toevoegen`: POST `…/api/bot/postvak`, *Send Body* aan, JSON, velden `kind`, `title`, `text`, `due_date` laten invullen door het model.
 
-### Mailconcepten verzenden (via je eigen n8n)
+### Mails goedkeuren en verzenden
 
-De assistent kan ook een **mailconcept** klaarzetten (`kind: "email"`, met `to`, `title` = onderwerp, `text` = mailtekst). Het
-staat in het postvak met **Aan: …**. Jij kunt het **Bewerken** en daarna op **Verzenden naar …** klikken. Pas dan doet de app
-één vaste POST naar jouw n8n-webhook, die de mail verstuurt vanuit een apart mailadres. De assistent verstuurt niets zonder jouw bevestiging.
-Het concept blijft in het postvak staan: **Verzonden** of **Mislukt** (met foutmelding en "Opnieuw proberen").
-
-1. **Database**: Supabase → SQL Editor → plak `supabase/migrations/20261031020000_ai_inbox_email.sql` → **Run**.
-2. **n8n**: importeer `ab-mail-verzenden.json`, koppel bij *Mail verzenden* een SMTP-credential (apart mailadres, app-wachtwoord),
-   vul daar het afzenderadres in, maak bij *Webhook* een Header Auth-credential met naam `x-mail-key` en een lange waarde, en publiceer.
-3. **Vercel** (Production + redeploy): `MAIL_WEBHOOK_URL` (productie-webhook-URL) en `MAIL_WEBHOOK_KEY` (dezelfde waarde als in n8n, minimaal 32 tekens).
-4. In n8n bij de Telegram-workflow: voeg bij `postvak_toevoegen` het veld `to` toe (zie bijgewerkte `TG_AGENT.json`).
-
-Veiligheid: dit is de enige uitzondering op "de app belt niet naar buiten met schrijfacties". Alleen `src/lib/mail/send.ts` doet de
-aanroep (POST, geen redirects, adres uit je eigen omgeving, sleutel alleen server-side), alleen na jouw klik. Maximaal 10 verzonden mails per 24 uur.
-De ontvanger, het onderwerp (geen regeleinden) en de tekst worden gecontroleerd, en een rij wordt eerst op "bezig" gezet zodat dubbel klikken niet twee mails geeft.
-Tests bewaken dit (`tests/security.test.ts`).
+Goedkeuren kan **alleen in Telegram**: Eunice toont ontvanger, onderwerp en tekst met **Verstuur** en **Annuleer**. Na Verstuur
+verstuurt n8n de mail (maximaal 10 per 24 uur). *Voorstellen* toont alleen de status: **Nieuw**, **Verzonden** of **Mislukt**.
+Bij Mislukt tik je in Telegram opnieuw op Verstuur. In het dashboard kun je een concept enkel weghalen.
 
 ## Gebruikers (superadmin)
 
@@ -370,11 +356,15 @@ Een test (`tests/appearance-colors.test.ts`) controleert dat elke combinatie lee
 
 ## Boekhouding
 
-Menu **Boekhouding**: trading-inkomsten en -uitgaven per maand, in euro. Een bedrag met een min is een uitgave, zonder min een inkomst (knop ± op gsm).
-- Per regel: maand, bedrag, categorie (Accounts en challenges, Payouts, Software en tools, Advies en boekhouding, Overig) en omschrijving.
-- Overzicht: netto sinds de eerste maand, totaal inkomsten en uitgaven, **Waaraan** (per categorie) en **Per maand** (saldo van de maand en totaal tot dan).
-- Eigen functie `accounting`: standaard **uit** voor nieuwe gebruikers; de superadmin zet ze aan bij Gebruikers.
-- Database: `supabase/migrations/20261115010000_ledger.sql` (tabel `ledger_entries` en de functie toegelaten in `user_access`).
+Menu **Boekhouding**: wat binnenkwam en buitenging, met bonnetjes. Telt niet mee in je vermogen.
+- Regels van jezelf, plus Wise- en ING-betalingen die nog niet geboekt zijn. Geboekt en bank worden gekoppeld op bedrag en datum.
+- Bonnetjes (foto of pdf, privébucket `receipts`), "Even nakijken" bij twijfel, ontvangen per maand per bron en klant, schulden.
+- Eigen geld en investeringen tellen niet mee als inkomst of uitgave.
+- **Kwartaalbestand** (pdf en Excel): knoppen op de pagina, of voor Eunice `GET /api/bot/kwartaal?q=2026-Q4&soort=pdf|xlsx` met header `x-bot-key`.
+- Eigen functie `accounting`: standaard **uit** voor nieuwe gebruikers. Banken zijn alleen voor de superadmin.
+- Database: `20261115010000_ledger.sql`, daarna `20261231020000_boekhouding_bonnen.sql` (Supabase → SQL Editor → Run).
+- **ING (alleen lezen, via Enable Banking)**: zet `ENABLE_BANKING_APP_ID` en `ENABLE_BANKING_PRIVATE_KEY` (de inhoud van het .pem-bestand) als Sensitive
+  in Vercel, registreer `<SITE_URL>/boekhouding/ing` als redirect-URL en klik op de pagina op **Koppel ING**. De toestemming vervalt na hooguit 180 dagen.
 
 ## Mobiel menu
 
@@ -470,7 +460,7 @@ De sleutel blijft op de server en komt nooit in de browser.
 | `requireUser()` in elke pagina en actie | De echte controle, server-side, bij de Supabase Auth-server |
 | Row Level Security | De database zelf geeft alleen jouw rijen terug, ook als de code ooit een fout bevat |
 | Server Actions | Ingebouwde CSRF-controle (Origin vs Host), alleen POST |
-| Headers | CSP, geen iframes, geen indexering door zoekmachines, HSTS |
+| Headers | CSP, geen iframes, geen indexering door zoekmachines (behalve `/digital`), HSTS |
 | Inlogpogingen | Supabase beperkt zelf het aantal pogingen (instelbaar bij **Authentication → Rate Limits**) |
 | Geheimen | Geen enkel geheim in de browser. De service-role key staat alleen in Vercel en wordt alleen door de alleen-lezen bot-lezer gebruikt; een test bewaakt dat |
 
@@ -551,6 +541,11 @@ Engels is de standaard en staat op `/digital`. De andere talen hebben dezelfde p
 - Privacyverklaring: `pages.privacy` per taal. Google verwijst naar `/digital/privacy` voor de mailtool, dus laat dat adres staan.
   Komt er een dienst bij die gegevens ziet, of verandert de mailtool? Pas dan de tekst én de datum aan in alle talen.
 - Aanvragen komen altijd in het Nederlands binnen in het dashboard, met de taal van de bezoeker erbij.
+
+**Vindbaar in Google**
+
+Alleen de publieke site mag in Google staan. Al de rest krijgt `noindex` (`src/lib/digital/seo.ts`), ook nieuwe pagina's.
+`/sitemap.xml` somt alle pagina's in alle talen op en `/robots.txt` verwijst ernaar. Het vaste adres is www.dalfonwork.shop (`SITE_ORIGIN`).
 
 De 3D, het menu en de assistent staan in `src/app/digital/layout.tsx`. Ze blijven staan als je van
 pagina wisselt; de camera vliegt gewoon door.

@@ -203,7 +203,7 @@ describe("overzicht: verdiend per dag en periode", () => {
   it("telt vandaag en deze maand", () => {
     expect(periodTotals(rows, "2026-12-02", "2026-12-02")).toEqual({ income: 10000, expenses: -2500, net: 7500 });
     expect(periodTotals(rows, "2026-12-01", "2026-12-31").net).toBe(11500);
-    expect(incomeBySource(rows, "2026-12-01", "2026-12-31").map((s) => s.income)).toEqual([10000, 0, 4000, 0, 0]);
+    expect(incomeBySource(rows, "2026-12-01", "2026-12-31").map((s) => s.income)).toEqual([10000, 0, 4000, 0, 0, 0]);
   });
 
   it("vergelijkt met vorige maand en groet volgens het uur", () => {

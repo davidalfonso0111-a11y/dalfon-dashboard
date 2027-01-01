@@ -19,6 +19,7 @@ const SOURCE_COLORS = [
   { fill: "fill-chart-3", dot: "bg-chart-3" },
   { fill: "fill-chart-4", dot: "bg-chart-4" },
   { fill: "fill-chart-5", dot: "bg-chart-5" },
+  { fill: "fill-orange", dot: "bg-orange" },
 ] as const;
 import { LoadError } from "@/components/load-error";
 import { AddHoldingForm } from "@/components/finance/add-holding-form";
