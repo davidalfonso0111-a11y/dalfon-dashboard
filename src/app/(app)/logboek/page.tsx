@@ -12,7 +12,7 @@ const ACTION: Record<string, string> = { toevoegen: "Toegevoegd", wijzigen: "Gew
 const PART: Record<string, string> = {
   tasks: "taak", ideas: "idee", payments: "betaling", calendar_events: "agenda", ledger_entries: "boekhouding", projects: "project",
   project_links: "projectlink", trades: "trade", leads: "aanvraag", clips: "clip", clip_campaigns: "campagne",
-  certificates: "certificaat", holdings: "vermogen", credentials: "token", mails: "mail",
+  certificates: "certificaat", holdings: "vermogen", credentials: "token", mails: "mail", debts: "schuld", savings_goals: "spaardoel", budgets: "budget",
 };
 
 type Row = { id: number; at: string; actie: string; tabel: string; voor: Record<string, unknown> | null; row_id: string; hersteld_at: string | null };

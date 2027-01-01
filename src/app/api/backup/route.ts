@@ -6,7 +6,7 @@ import { todayISO } from "@/lib/dates";
 const TABLES = [
   "tasks", "ideas", "projects", "project_links", "calendar_events", "payments", "ledger_entries", "holdings",
   "crypto_changes", "trades", "trade_images", "coach_messages", "certificates", "clip_campaigns", "clips", "leads",
-  "mails", "ai_inbox", "credentials", "user_settings",
+  "mails", "ai_inbox", "credentials", "debts", "savings_goals", "budgets", "user_settings",
   // Alleen de gegevens van de bonnetjes, niet de foto's. bank_links gaat bewust niet mee (bevat de banksessie).
   "receipts",
 ] as const;
